@@ -2,6 +2,7 @@
 import json
 
 pg = page(480, 300)
+pg.evaluate("realEnv = () => {}")  # hours pass here: do not draw new reflections for every height of the sun
 pg.click("#go")
 r = json.loads(pg.evaluate("""(()=>{P.x=60;P.z=-330;const Z={},lim=(n)=>{const x=n.x,z=n.z;if(n.way===main){const i=n.i;return i<SI[0]?80:i<SI[1]?30:i<SI[2]?50:60}return 80};const at=(x,z)=>main.reduce((b,p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z);return d<b[0]?[d,i]:b},[1e9,0])[1];window.SI=[at(-386,13),at(-6,-204),at(-7,-610)];for(let t=0;t<30*1500;t++){if(t%9000===0)tod=.4;step(1/30);if(t<300)continue;for(const n of NPC){if(n.idle)continue;const k=(n.way===main?'dorf ':'B8 ')+lim(n)+(n.bus?' bus':''),q=Z[k]||(Z[k]=[0,0,0,0]),v=n.v*3.6;q[0]=Math.max(q[0],v);q[1]+=v;q[2]++;if(v>lim(n)+1)q[3]++}}for(const k in Z){const q=Z[k];Z[k]=[+q[0].toFixed(1),+(q[1]/q[2]).toFixed(1),q[3]]}return JSON.stringify([Z,BUS.lead])})()"""))
 for zone, (top, mean, over) in r[0].items():

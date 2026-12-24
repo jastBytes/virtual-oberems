@@ -1,7 +1,8 @@
 # An autopilot plays all five missions
 import json
 
-pg = page(960, 600)
+pg = page(480, 300)
+pg.evaluate("realEnv = () => {}")  # hours pass here: do not draw new reflections for every height of the sun
 pg.click("#go")
 pg.evaluate("sim(.5)")
 r = json.loads(pg.evaluate("""(()=>{const out={};
