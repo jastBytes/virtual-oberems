@@ -6,6 +6,7 @@ const LMat = o => REAL ? new THREE.MeshStandardMaterial(Object.assign({ roughnes
 // Material number by vertex colour: 1 plaster, 2 wood, 3 slate, 4 concrete and stone, 5 brick; anything else stays plain
 const MATOF = {}; [['#8a6240 #7b5637 #956c48 #7a5a3e #6b4e36 #84644a #735440 #4b3429 #5b4230 #6b4a33 #8a6a4a #6d5b48 #7b5f45 #5d4a3c #a8672f #9a7350 #8d6948 #b9803f #a06c34 #8a6a45 #5e4231 #4b3527 #c8872f #d59a4c #7a5a3c #8f6c48 #7a6248', 2], ['#454b54 #4d545e #3e444c #4d545f #424851 #474d57 #3f444c #4a4f57 #535962', 3], ['#a19a90 #8f8a84 #b0a596 #7f858a #a39b90 #b7b0a3 #8f897e #b5aca0 #a59d92 #aea79c #cdc8bd #c4bdb0 #b8b1a5 #a8a196 #9b958b #b3ada1 #9c958a #8d9296', 4], ['#8a5a48 #94614c #9b7b68 #8d6f5e', 5], ['#f4eed3 #b88b95 #d3dce6 #f6f5f0 #f5f1e6 #d8b7a2', 1]].forEach(([s, id]) => s.split(' ').forEach(c => { MATOF[c] = id; }));
 MATOF['#98938b'] = 10; MATOF['#857f76'] = 10; // paving stones on pavements and cobbled lanes
+['#7d7870', '#4c5056', '#b2926a'].forEach(c => { MATOF[c] = 13; }); // rough natural stone: walls and the stone house on the main road
 const plaster = c => { if (typeof c === 'string' && !MATOF[c]) MATOF[c] = 1; return c; };
 const RTEX = {}, LEAFT = REAL ? SEA === 2 ? new THREE.Texture(TEXI.leaf) : seasonLeaves(TEXI.leaf) : null;
 if (REAL) {

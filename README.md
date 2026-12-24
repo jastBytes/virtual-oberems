@@ -68,7 +68,7 @@ python3 tests/run.py start sky  # nur einzelne
 
 ## Bekannte Grenzen
 
-- Fenster, Türen und Farben der meisten Häuser sind erfunden.
+- Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
 - Die Abfahrten des Busses sind nicht der echte Fahrplan.
 - Geprüft wurde bisher nur mit Software-Grafik im Testbrowser. Rückmeldungen zu echten Grafikkarten und Handys sind willkommen.
