@@ -95,9 +95,9 @@ check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200
 
 ph = page(390, 780, phone=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
-check("phone: painted look, no capture", ph.evaluate("touch && !REAL && !locked()"))
-check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
-ph.screenshot(path=str(OUT / "phone.png"))
+check("phone: realistic look, no capture", ph.evaluate("touch && REAL && !locked()"))
+check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
+ph.screenshot(path=str(OUT / "phone_real.png"))
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 
 # View distance: automatic follows the frame rate, a picked level stays, further from the air
@@ -117,15 +117,24 @@ ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evalu
 check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
 ph.evaluate("delete S.vd")
 
-# Phone: switch to the realistic look in the menu and back again after a failed start
 READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
-reload(lambda: ph.tap("#bSt"))
-check("phone: realistic look", ph.evaluate("touch && REAL"))
+
+# Phone: the level that held is the start of the next visit, lost graphics forget it
+ph.evaluate(f"(()=>{{{fast};{slow}}})()")
+check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
+reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("REAL && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
+reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
+check("phone: lost graphics forget the level", ph.evaluate("REAL && !S.lv && viewDist() === 90"))
+
+# Phone: switch to the painted look in the menu, and painted again after a failed start
+ph.tap("#go"); ph.tap("#bM"); reload(lambda: ph.tap("#bSt"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
-check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
-ph.screenshot(path=str(OUT / "phone_real.png"))
-reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("REAL"))
+check("phone: painted look", ph.evaluate("touch && !REAL"))
+check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
+ph.screenshot(path=str(OUT / "phone.png"))
+reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("!REAL"))
+ph.evaluate("S.painted = 0; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: painted again after a failed start", ph.evaluate("!REAL && S.painted === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('stT').textContent"))

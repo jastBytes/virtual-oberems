@@ -2,7 +2,7 @@
 """Browser tests. Usage: python3 tests/run.py [case ...]   (no case = all)
 
 Needs: pip install playwright && playwright install chromium  (or set CHROME=/path/to/chrome)
-Each file in tests/cases runs with: page(width, height, phone=False, season=None) -> loaded game page, check(name, ok, info), OUT (picture folder).
+Each file in tests/cases runs with: page(width, height, phone=False, season=None, painted=False) -> loaded game page, check(name, ok, info), OUT (picture folder).
 The render loop is held (window.__hold); sim(seconds) advances the game, draw() renders one frame.
 """
 import functools, http.server, json, os, pathlib, sys, threading, time
@@ -40,7 +40,7 @@ def main():
                 if not ok:
                     failed.append(f"{name}: {what}")
 
-            def page(width=960, height=600, phone=False, season=None):
+            def page(width=960, height=600, phone=False, season=None, painted=False):
                 ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, is_mobile=phone)
                 pg = ctx.new_page()
                 pages.append(ctx)
@@ -50,6 +50,8 @@ def main():
                 pg.add_init_script("window.__hold = 1;")
                 if season is not None:
                     pg.add_init_script(f"localStorage.setItem('emsbachtal', JSON.stringify({{sea: {json.dumps(season)}}}));")
+                if painted:
+                    pg.add_init_script("localStorage.setItem('emsbachtal', JSON.stringify({painted: 1}));")
                 pg.goto(url, timeout=120000)
                 pg.wait_for_function("!document.getElementById('go').disabled || /fehl/.test(document.getElementById('go').textContent)", timeout=180000)
                 check("game loads", pg.evaluate("!document.getElementById('go').disabled"))

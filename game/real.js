@@ -1,5 +1,5 @@
 // Realistic look: scanned CC0 materials (Poly Haven, ambientCG), physical light with a sky environment, trees made of leaf cards.
-// Desktops start with it, phones with the painted look. The menu switches both.
+// The default everywhere. The menu switches to the painted look and back.
 'use strict';
 const REAL = !!window.TEXI, LOWEND = matchMedia('(pointer:coarse)').matches;
 const LMat = o => { const m = REAL ? new THREE.MeshStandardMaterial(Object.assign({ roughness: .88, metalness: 0 }, o)) : new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => air(s); m.customProgramCacheKey = () => 'air'; return m; };

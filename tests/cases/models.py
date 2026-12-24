@@ -7,5 +7,5 @@ feet = pg.evaluate("""RM.P.h.who.map((w, i) => { const g = realPerson(i), m = g.
 check("feet on the ground, size of a grown-up", all(abs(lo) < .07 and 1.5 < hi < 2.05 for w in feet for lo, hi in w), feet)
 size = pg.evaluate("NPC.filter(n => !n.bus).map(n => n.g.lamp)")
 check("traffic has lamps at its front", all(1.9 < z < 2.8 for z in size), size)
-painted = page(480, 300, phone=True)
+painted = page(480, 300, phone=True, painted=True)
 check("painted look keeps its own models", painted.evaluate("!RM && !window.REALM"))
