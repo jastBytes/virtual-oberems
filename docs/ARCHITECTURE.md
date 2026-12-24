@@ -5,6 +5,7 @@
 | `index.html` | HUD, menu, credits, loader (geodata, models, materials, then the scripts in order) |
 | `season.js` | Season by date or menu, leaf atlas and bare trees per season |
 | `real.js` | Realistic desktop look: texture arrays, materials, leaf-card trees, sky light |
+| `models.js` | Realistic look: cars, bus, tractor and people. Reads `cars.bin` and `people.bin` |
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`; everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
@@ -17,7 +18,8 @@
 | `game.js` | Player, vehicles, traffic, missions, clock, sun and moon, camera, input, HUD, main loop |
 | `bench.js` | Benchmark from the menu: measures, reloads into the other look, writes the report |
 | `data.json`, `osm.json` | World data, see [DATA.md](DATA.md) |
-| `models.json` | KayKit models as base64 GLB with vertex colours |
+| `models.json` | KayKit models as base64 GLB with vertex colours: cars and people of the painted look, pines |
+| `cars.bin`, `cars.webp`, `bus.webp`, `people.bin`, `people0-8.webp` | Realistic cars and people, made by `tools/models/`. Only loaded in the realistic look |
 | `map.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, eight tiles, detail of the village |
 | `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds for the desktop look |
 | `three-r188.js` | Three.js, GLTFLoader and SkeletonUtils as one global script |
@@ -25,6 +27,7 @@
 ## Main ideas
 
 - **Two looks, one world.** `REAL` is the realistic look: default on desktops, off on phones, switched in the menu (`painted` in the save). `LOWEND` (touch devices) is independent of it and means fewer objects, smaller materials and no anti-aliasing. If a phone dies while starting in the realistic look, the next start is painted again (`emsbachtal-try`).
+- **Cars and people.** In the realistic look they come from `models.js`: one draw call per person and per car body. In the alpha channel of `cars.webp` and `bus.webp` 1 is paint (takes the vertex colour), one half is glass, 0 the rest. All people share one skeleton and the movements for men or women; `walk` in `realPerson` mixes standing, walking and running by speed. Which car has which shape comes from its colour (`realKind`). If the files do not load, the KayKit models take over.
 - **Roads** are ribbons laid over the terrain. `ROADS` holds centre lines, `roadAt(x, z)` the distance to the nearest road edge (negative = on the road), `surf(x, z)` the drawn height. Where walls are close, the ribbon gets narrower.
 - **Forest.** Trees near the camera are real meshes, all others are cards showing a picture of the same mesh. The picture is taken at start-up, so seasons work for both.
 - **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.

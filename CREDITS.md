@@ -31,7 +31,9 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 |---|---|---|
 | [Poly Haven](https://polyhaven.com) | `plastered_wall`, `brown_planks_03`, `roof_slates_03`, `concrete_wall_008`, `brick_wall_10`, `clay_roof_tiles_03`, `roof_tiles_14`, `asphalt_04`, `concrete_pavers_02`, `forest_leaves_02`, `withered_grass`, `rock_face_03`, `bark_brown_02`, Zweige aus `fir_sapling_medium`, Himmel `kloofendal_48d_partly_cloudy_puresky` | CC0 1.0 |
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
-| [KayKit von Kay Lousberg](https://kaylousberg.com) | Figuren (Adventurers), Autos (City Builder Bits), Kiefern (Halloween Bits), angepasst | CC0 1.0 |
+| [KayKit von Kay Lousberg](https://kaylousberg.com) | Gemalter Stil: Figuren (Adventurers), Autos (City Builder Bits), Kiefern (Halloween Bits), angepasst | CC0 1.0 |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Realistischer Stil: neun Figuren und ihre Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
+| [Open Robotics](https://app.gazebosim.org/OpenRobotics/fuel/models) (Gazebo Fuel) | Realistischer Stil: Autos (`Hatchback`, `Prius Hybrid`), angepasst, Markenzeichen entfernt. Bus, Kastenwagen und Traktor sind selbst gebaut | CC0 1.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
