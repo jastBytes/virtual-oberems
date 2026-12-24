@@ -1,0 +1,11 @@
+# Realistic cars and people: loaded, standing on their wheels and feet, moving; the painted look stays without them
+pg = page(480, 300)
+check("realistic models are used", pg.evaluate("!!RM && FOLK.every(f => f.g.children[0].isSkinnedMesh)"))
+low = pg.evaluate("""['hatch', 'estate', 'hybrid', 'van'].map(k => new THREE.Box3().setFromObject(realCar(k, '#5d6b78')).min.y)""")
+check("cars touch the ground with their tyres", all(abs(y) < .03 for y in low), low)
+feet = pg.evaluate("""RM.P.h.who.map((w, i) => { const g = realPerson(i), m = g.children[0], v = new THREE.Vector3(), o = []; for (const s of [0, 1.3, 5]) { let lo = 9, hi = -9; for (let t = 0; t < 60; t++) { g.walk(s, 1 / 30); if (t < 40 || t % 3) continue; g.updateMatrixWorld(true); const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) { v.fromBufferAttribute(P, k); m.applyBoneTransform(k, v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } o.push([+lo.toFixed(2), +hi.toFixed(2)]); } return o; })""")
+check("feet on the ground, size of a grown-up", all(abs(lo) < .07 and 1.5 < hi < 2.05 for w in feet for lo, hi in w), feet)
+size = pg.evaluate("NPC.filter(n => !n.bus).map(n => n.g.lamp)")
+check("traffic has lamps at its front", all(1.9 < z < 2.8 for z in size), size)
+painted = page(480, 300, phone=True)
+check("painted look keeps its own models", painted.evaluate("!RM && !window.REALM"))
