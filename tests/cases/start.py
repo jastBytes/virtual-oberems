@@ -73,6 +73,9 @@ check("brightness is measured", E("EYE.l > .001 && EYE.l < 1"), E("[EYE.l, Math.
 E("EYE.cut = false; EYE.v = 1; EYE.night = 0; EYE.seen(.03); EYE.step(.1, 0)"); check("dark: slowly brighter", E("EYE.to > 1.3 && EYE.v > 1 && EYE.v < 1.1"), E("[EYE.to, EYE.v]"))
 E("EYE.seen(.6); for (let i = 0; i < 50; i++) EYE.step(.1, 0)"); check("bright: darker, within limits", E("EYE.v < .9 && EYE.v > .8"), E("EYE.v")); E("EYE.cut = true")
 
+# Smoke over the chimneys in winter, none in summer
+check("chimneys smoke in the cold", E("(() => { const s = SEA; smoke.update(9); return CHIM.length > 200 && CHIM.flat().every(Number.isFinite) && CHIM.every(c => c[1] > H(c[0], c[2]) + 2) && (s === 2 || smoke.geometry.instanceCount > 0); })()"), E("[SEA, CHIM.length, smoke.geometry.instanceCount]"))
+
 # Weather button: clear, rain, snow, clear. The ground gets wet, dries slowly and is dry at once in snow
 E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('bS').textContent === 'Schnee'"))
 E("sim(.1); draw()"); E("rain = false; for (let i = 0; i < 10; i++) weather(1)"); check("rain stops, ground still wet", E("!drops.visible && GU.uWet.value > .5"))
@@ -121,20 +124,31 @@ READY = "window.R0 === undefined && !document.getElementById('go').disabled && t
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
 
+# On the way: Christmas decoration on, off, and on again in the painted look at the end
+XM = "xmas && xmas.chains > 50 && xmas.stars > 20 && xmas.n > 1000 && world.fountain && Math.hypot(xmas.tree[0] - world.fountain[0], xmas.tree[1] - world.fountain[1]) < 15 && roadAt(...xmas.tree).d > 2.5"
+check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,29],[2026,11,31],[2027,0,6],[2027,0,7],[2028,11,2],[2028,11,3]].map(q => +xmasTime(new Date(...q))).join('') === '0111001'"))
+
 # Phone: the level that held is the start of the next visit, lost graphics forget it
 ph.evaluate(f"(()=>{{{fast};{slow}}})()")
 check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
 reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("REAL && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
+ph.evaluate("S.sea = 0; S.xmas = 1; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
 check("phone: lost graphics forget the level", ph.evaluate("REAL && !S.lv && viewDist() === 90"))
+check("Christmas decoration, realistic", ph.evaluate(XM), ph.evaluate("xmas"))
+ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
+check("phone: realistic triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
+ph.evaluate("S.xmas = 0; save()")
 
 # Phone: switch to the painted look in the menu, and painted again after a failed start
 ph.tap("#go"); ph.tap("#bM"); reload(lambda: ph.tap("#bSt"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: painted look", ph.evaluate("touch && !REAL"))
+check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas"))
 check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("!REAL"))
-ph.evaluate("S.painted = 0; save()"); reload(lambda: ph.reload())
+ph.evaluate("S.painted = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: painted again after a failed start", ph.evaluate("!REAL && S.painted === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('stT').textContent"))
+check("Christmas decoration, painted", ph.evaluate(XM), ph.evaluate("xmas"))

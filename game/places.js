@@ -3,7 +3,7 @@
 'use strict';
 const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 190, 334]); // generic buildings replaced below
 const REAL_SKIP = new Set([109, 434, 564, 171, 689]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows
-const noFence = (x, z) => x > -350 && x < -297 && z > -.58 * x - 188 && z < 34; // open grass and car park of the "Deutsches Haus"
+const noFence = (x, z) => x > -350 && x < -297 && z > -.58 * x - 188 && z < 34 || x > -14 && x < 12 && z > -9 && z < 18; // open grass and car park of the "Deutsches Haus", forecourt of the car workshop
 const WELLS = [];
 const SAND = [[-110, -31.4], [-108.3, -30.7], [-107.6, -26.6], [-106.7, -24.9], [-106.7, -21], [-111.6, -20.3], [-114.6, -21.6], [-114.8, -25], [-112.2, -25.6], [-111, -28.3]]; // sand pit of the playground, outline from the aerial photo
 const CHESTNUT = [-48.4, 7.2]; // centre of the crown in the aerial photo
@@ -138,8 +138,8 @@ function buildPlaces(scene, cell) {
     for (let u = -12; u <= 13; u += 1.05) { const [px, pz] = at2(u, 19), Y = H(px, pz); if (roadAt(px, pz).d < .6 || collide({ x: px, z: pz }, .3)) continue; turn(C, px, Y, pz, r); C.w.box(-.5, 0, 0, .06, 1.1, .06, '#6d8a7c'); for (const v of [.15, .55, 1]) C.w.box(0, v, 0, 1.05, .04, .03, '#6d8a7c'); addCol({ x: px, z: pz, r: .25, low: 1 }); } }
 
   // --- "Deutsches Haus": hotel with balcony gable and loggias, in front of it the half-timbered inn at the road.
-  // Places from the survey and the aerial photo, looks from a dash camera video (own recording, December 2026)
-  { const x = -288.8, z = 14, w = 18.8, d = 9.4, r = 2.404, [lo, hi] = base(x, z, w, d, r), y = (lo + hi) / 2, C = cell(x, z), white = '#f5f1e6', slate = '#474d57', dark = '#33251f', roof = '#5d463d', rose = '#d8b7a2', h = 5.7, ro = 3.4, f = d / 2, a = w / 2;
+  // Places from the survey and the aerial photo, looks from a dash camera video (own recording, December 2026), roof and car park side after the aerial picture on the inn's website
+  { const x = -288.8, z = 14, w = 18.8, d = 9.4, r = 2.404, [lo, hi] = base(x, z, w, d, r), y = (lo + hi) / 2, C = cell(x, z), white = '#f5f1e6', slate = '#474d57', dark = '#33251f', roof = '#5d463d', h = 5.7, ro = 3.4, f = d / 2, a = w / 2;
     turn(C, x, y, z, r); C.w.box(0, -1.8, 0, w, h + 1.8, d, white); C.w.box(0, -1.8, 0, w + .1, 2.2, d + .1, '#8d6f5e');
     const ov = 1, e = ro / f * ov; for (const s of [-1, 1]) C.r.quad([-a - .9, h - e + .15, s * (f + ov)], [a + 1.5, h - e + .15, s * (f + ov)], [a + 1.5, h + ro + .15, 0], [-a - .9, h + ro + .15, 0], roof); for (const k of [-1, 1]) C.w.tri([k * (a + .06), h, f], [k * (a + .06), h, -f], [k * (a + .06), h + ro, 0], dark);
     for (const s of [-1, 1]) C.w.box(.3, h - e, s * (f + ov), w + 2.4, .14, .14, '#5b4230');
@@ -152,10 +152,11 @@ function buildPlaces(scene, cell) {
     // the wall painting is only hinted at
     C.w.fbox(2.7, 1.1, a + .02, 3.2, 3.2, .04, '#ecd9ae'); for (const [u, v, l, k] of [[2.1, 2.2, 1.1, .5], [2.75, 2.45, .4, .4], [3.5, 2.2, .8, .6]]) C.w.fbox(u, v, a + .05, l, k, .02, '#b98b55'); for (const u of [1.7, 2.5, 3.3, 3.75]) C.w.fbox(u, 1.75, a + .05, .1, .5, .02, '#8a6a45');
     // car park side (south-west): loggias on two floors, long dormer
-    turn(C, x, y, z, r + Math.PI); const g0 = f + .02; { const u0 = -a + .1, u1 = a - .2, p = f + 1.5, L = u1 - u0, n = 6, bw = L / n; C.w.box((u0 + u1) / 2, -1.6, f + .75, L, 1.7, 1.5, '#8d6f5e'); C.w.box((u0 + u1) / 2, 2.55, f + .75, L, .22, 1.6, rose); C.w.box((u0 + u1) / 2, 4.75, f + .8, L + .2, .5, 1.7, dark); for (let i = 0; i <= n; i++) C.w.box(u0 + i * bw, 0, f + .75, .22, 4.8, 1.6, rose);
+    turn(C, x, y, z, r + Math.PI); const g0 = f + .02; { const u0 = -a + .1, u1 = a - .2, p = f + 1.5, L = u1 - u0, n = 6, bw = L / n; C.w.box((u0 + u1) / 2, -1.6, f + .75, L, 1.7, 1.5, '#8d6f5e'); C.w.box((u0 + u1) / 2, 2.55, f + .75, L, .22, 1.6, dark); C.w.box((u0 + u1) / 2, 4.75, f + .8, L + .2, .5, 1.7, dark); for (let i = 0; i <= n; i++) { C.w.box(u0 + i * bw, 0, f + .72, .18, 4.8, 1.44, white); if (i % 2 === 0) C.w.box(u0 + i * bw, -.4, f + 1.52, .3, 5.2, .16, dark); }
       for (let i = 0; i < n; i++) for (const v of [.1, 2.77]) { const u = u0 + (i + .5) * bw; win(C, u - .4, v + .05, g0, 1, 1.95, dark); for (let k = 0; k < 9; k++) C.w.fbox(u - bw / 2 + .28 + k * (bw - .4) / 8.5, v, p, .2, .85, .05, '#3d2d26'); C.w.box(u, v + .85, p, bw - .2, .1, .16, dark); }
-      const dx = 1.8, dw = 11; C.w.box(dx, h + .4, f - 2.4, dw, 1.5, 2.6, dark); C.r.quad([dx - dw / 2 - .4, h + 1.95, f - .8], [dx + dw / 2 + .4, h + 1.95, f - .8], [dx + dw / 2 + .4, h + 2.75, f - 4], [dx - dw / 2 - .4, h + 2.75, f - 4], roof); for (let i = 0; i < 9; i++) win(C, dx - dw / 2 + (i + .5) * dw / 9, h + .75, f - 1.08, .85, .9, '#e9e6df'); }
-    { const [px, pz] = gx(f + .75, a + .06); board('PENSION', px, y + 3.4, pz, r + Math.PI / 2, 2.6, .5, rose, '#7a4a38', '700 $px "Baloo 2",serif').rotation.z = -Math.PI / 2; }
+      const dx = 1.8, dw = 11; C.w.box(dx, h + .4, f - 2.4, dw, 1.5, 2.6, dark); { const a0 = dx - dw / 2 - .25, a1 = dx + dw / 2 + .25, y0 = h + 1.95, y1 = h + ro + .22; C.w.quad([a0, y0, f - .8], [a1, y0, f - .8], [a1, y1, .05], [a0, y1, .05], '#a19888'); C.w.quad([a0, y0 - .16, f - .8], [a1, y0 - .16, f - .8], [a1, y0, f - .8], [a0, y0, f - .8], '#6d6a66'); for (const [k, e] of [[-1, a0], [1, a1]]) C.w.quad([e - k * .2, h + .4, f - 1.1], [e - k * .2, y0, f - 1.1], [e - k * .2, y1, .05], [e - k * .2, h + ro - .6, .05], slate); }
+      for (let i = 0; i < 3; i++) { const p = (u, z, o) => [u, h + ro * (1 - z / f) + .2 + o, z]; C.w.quad(p(-7.6 + i * 1.05, 2.7, .06), p(-6.6 + i * 1.05, 2.7, .06), p(-6.6 + i * 1.05, .7, .06), p(-7.6 + i * 1.05, .7, .06), '#3a4a6b'); } for (let i = 0; i < 9; i++) win(C, dx - dw / 2 + (i + .5) * dw / 9, h + .75, f - 1.08, .85, .9, dark); }
+    { const [px, pz] = gx(f + .75, a + .06); board('PENSION', px, y + 3.4, pz, r + Math.PI / 2, 2.6, .5, white, '#a8433a', '700 $px "Baloo 2",serif').rotation.z = -Math.PI / 2; }
     turn(C, x, y, z, r); for (const u of [-7.6, -3.8, 0, 3.8, 7.6]) for (const v of [.9, 3.2]) win(C, u, v, g0, 1.1, 1.25, '#b98b55'); turn(C, x, y, z, r - Math.PI / 2); for (const u of [-2.6, 2.6]) for (const v of [.9, 3.2]) win(C, u, v, a + .02, 1.1, 1.25, '#b98b55');
     solid(x, z, w, d + 1.5, r); const at3 = (u, v) => [x + u * Math.cos(r) + v * Math.sin(r), z - u * Math.sin(r) + v * Math.cos(r)];
     // flower boxes on the balcony, parasol on the lawn, small shed at the end of the car park

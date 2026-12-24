@@ -3,6 +3,9 @@
 // 0 winter, 1 spring, 2 summer, 3 autumn: by today's date, or as chosen in the menu
 const SEA_AUTO = (d => { const k = (d.getMonth() + 1) * 100 + d.getDate(); return k < 401 || k > 1119 ? 0 : k < 515 ? 1 : k < 1005 ? 2 : 3; })(new Date());
 const SEA = (() => { try { const s = JSON.parse(localStorage.getItem('emsbachtal') || '{}').sea; return s >= 0 && s < 4 ? +s : SEA_AUTO; } catch (e) { return SEA_AUTO; } })();
+// Christmas decoration (xmas.js): from the first Sunday in Advent to the 6th of January, or as chosen in the menu
+const xmasTime = d => { const y = d.getFullYear(), a = new Date(y, 11, 24); a.setDate(a.getDate() - a.getDay() - 21); return d >= a || d < new Date(y, 0, 7); };
+const XMAS = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('emsbachtal') || '{}'); } catch (e) {} return s.xmas === 1 || s.xmas !== 0 && SEA === 0 && xmasTime(new Date()); })();
 // flowers outdoors: only greenery is left in winter
 const blooms = a => SEA ? a : a.map(() => '#48583a');
 // meadows and fields fade in winter
