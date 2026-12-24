@@ -1,6 +1,6 @@
 # Realistic cars and people
 
-Makes `game/cars.bin`, `game/cars.webp`, `game/people.bin` and `game/people0.webp` to `people8.webp`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
+Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin` and `game/people0.webp` to `people8.webp`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
 
 ```bash
 # people: Microsoft Rocketbox (MIT), about 5200 triangles each, one picture and one shared skeleton without face bones
@@ -15,4 +15,4 @@ pip install pillow numpy scipy
 python3 cars.py cars ../../game
 ```
 
-The estate is the hatchback made longer. The panel van and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.
+The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.

@@ -33,7 +33,7 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
 | [KayKit von Kay Lousberg](https://kaylousberg.com) | Gemalter Stil: Figuren (Adventurers), Autos (City Builder Bits), Kiefern (Halloween Bits), angepasst | CC0 1.0 |
 | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Realistischer Stil: neun Figuren und ihre Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
-| [Open Robotics](https://app.gazebosim.org/OpenRobotics/fuel/models) (Gazebo Fuel) | Realistischer Stil: Autos (`Hatchback`, `Prius Hybrid`), angepasst, Markenzeichen entfernt. Kastenwagen und Traktor sind selbst gebaut | CC0 1.0 |
+| [Open Robotics](https://app.gazebosim.org/OpenRobotics/fuel/models) (Gazebo Fuel) | Realistischer Stil: Autos (`Hatchback`, `Prius Hybrid`), angepasst, Markenzeichen entfernt. Bus, Kastenwagen und Traktor sind selbst gebaut | CC0 1.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |

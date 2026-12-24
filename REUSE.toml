@@ -41,7 +41,7 @@ precedence = "override"
 SPDX-FileCopyrightText = "Kay Lousberg (KayKit)"
 SPDX-License-Identifier = "CC0-1.0"
 
-# People from Microsoft Rocketbox; cars from Open Robotics, the van on the same sheet is our own
+# People from Microsoft Rocketbox; cars from Open Robotics, the van and the bus are our own
 [[annotations]]
 path = ["game/people.bin", "game/people*.webp", "game/rocketbox-LICENSE.txt"]
 precedence = "override"
@@ -49,7 +49,7 @@ SPDX-FileCopyrightText = "2020 Microsoft"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["game/cars.bin", "game/cars.webp"]
+path = ["game/cars.bin", "game/cars.webp", "game/bus.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Open Robotics", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC0-1.0 AND MIT"

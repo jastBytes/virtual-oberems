@@ -4,20 +4,28 @@ const RM = REAL && window.REALM ? (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
   const tex = im => { const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LOWEND ? 2 : 8; t.needsUpdate = true; return t; };
   // whole numbers in the file -> plain floats
-  const geo = (F, m) => { const g = new THREE.BufferGeometry(), f = (T, r, s, k, d) => { const a = F.get(T, r), o = new Float32Array(m.n * k); for (let i = 0; i < m.n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a[i * d + j] * s; return new THREE.BufferAttribute(o, k); }; g.setIndex(new THREE.BufferAttribute(F.get(Uint16Array, m.i), 1)); g.setAttribute('position', f(Int16Array, m.pos, 1e-4, 3, 3)); g.setAttribute('normal', f(Int8Array, m.nrm, 1 / 127, 3, 4)); g.setAttribute('uv', f(Uint16Array, m.uv, 1 / 65535, 2, 2)); return g; };
-  return { C: open(REALM.cars), P: open(REALM.people), carT: tex(REALM.carT), manT: REALM.manT.map(tex), geo };
+  const geo = (F, m) => { const g = new THREE.BufferGeometry(), f = (T, r, s, k, d) => { const a = F.get(T, r), o = new Float32Array(m.n * k); for (let i = 0; i < m.n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a[i * d + j] * s; return new THREE.BufferAttribute(o, k); }; g.setIndex(new THREE.BufferAttribute(F.get(Uint16Array, m.i), 1)); g.setAttribute('position', f(Int16Array, m.pos, m.q || 1e-4, 3, 3)); g.setAttribute('normal', f(Int8Array, m.nrm, 1 / 127, 3, 4)); g.setAttribute('uv', f(Uint16Array, m.uv, 1 / 65535, 2, 2)); return g; };
+  return { C: open(REALM.cars), P: open(REALM.people), carT: tex(REALM.carT), busT: tex(REALM.busT), manT: REALM.manT.map(tex), geo };
 })() : null;
 
-// ---- cars: hatch | estate | hybrid | van. Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
-let CARM = null;
-const RCAR = {}, carMat = () => CARM = CARM || patch(new THREE.MeshPhysicalMaterial({ map: RM.carT, vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
+// ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
+const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
   fc: 'vec4 ct=texture2D(map,vMapUv);float pm=smoothstep(.72,.95,ct.a),gl=1.-smoothstep(.12,.24,abs(ct.a-.5));diffuseColor=vec4(ct.rgb*mix(vec3(1.),vColor.rgb,pm),1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),uSnow*.55*pm*smoothstep(.75,.97,normalize(vWn).y));',
   fr: 'roughnessFactor=mix(mix(.62,.4,pm),.06,gl);', fl: 'material.clearcoat*=max(pm,gl*.6);float dl=mix(.3,1.,max(pm,gl));material.specularColor*=dl;material.specularColorBlended*=dl;material.specularF90*=dl;' });
 const realKind = col => ['hatch', 'estate', 'hybrid'][parseInt(col.slice(1), 16) % 3];
 function realParts(kind, col) { const m = RM.C.h.cars[kind], key = kind + col; if (!RCAR[key]) { const c = LC(col), G = k => { const b = RCAR[kind + k] = RCAR[kind + k] || RM.geo(RM.C, m[k]), g = b.clone(), n = b.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }; RCAR[key] = { body: G('body'), wheel: G('wheel'), m }; } return RCAR[key]; }
 function realCar(kind, col) {
-  const { body, wheel, m } = realParts(kind, col), g = new THREE.Group(), add = q => { const o = new THREE.Mesh(q, carMat()); o.castShadow = true; g.add(o); return o; }; add(body); g.W = []; g.lamp = m.len / 2;
+  const { body, wheel, m } = realParts(kind, col), g = new THREE.Group(), add = q => { const o = new THREE.Mesh(q, carMat(kind === 'bus' ? 'busT' : 'carT')); o.castShadow = true; g.add(o); return o; }; add(body); g.W = []; g.lamp = m.len / 2;
   for (const [x, y, z] of m.w) { const w = new THREE.Group(), o = add(wheel); if (x < 0) o.rotation.y = Math.PI; w.add(o); w.position.set(x, y, z); w.rotation.order = 'YXZ'; g.add(w); g.W.push(w); } return g;
+}
+// Line bus with everything bus.js moves: lamps, lit windows and destination displays
+function realBus() {
+  const g = realCar('bus', '#ffffff'), L = 4.7, lamps = new THREE.Group(), lg = new THREE.CircleGeometry(.075, 16); g.lamp = new THREE.MeshBasicMaterial({ color: 0xffffff }); for (const x of [-.92, -.71, .71, .92]) { const o = new THREE.Mesh(lg, g.lamp); o.position.set(x, .625, L + .012); lamps.add(o); } g.add(lamps); g.lamps = lamps;
+  // passenger room at night: ceiling lights, poles and seat backs; invented and empty
+  const c = document.createElement('canvas'); c.width = 256; c.height = 192; const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 192); gr.addColorStop(0, '#fff3d2'); gr.addColorStop(.14, '#d9bf8d'); gr.addColorStop(.7, '#a58a60'); gr.addColorStop(1, '#5a4a36'); q.fillStyle = gr; q.fillRect(0, 0, 256, 192); q.fillStyle = '#fffbe9'; q.fillRect(0, 10, 256, 7); q.fillStyle = '#20414a'; for (const x of [18, 100, 182]) { q.beginPath(); q.roundRect(x, 108, 50, 100, 12); q.fill(); } q.fillStyle = '#e2aa3c'; q.fillRect(84, 14, 5, 178); q.fillRect(0, 34, 256, 4); q.fillStyle = 'rgba(20,18,14,.85)'; q.fillRect(0, 60, 256, 3);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; g.win = new THREE.MeshBasicMaterial({ map: t }); g.wins = new THREE.Group(); const P = RM.C.h.cars.bus.panes;
+  for (const [k, S] of [[1, P.left], [-1, P.right]]) for (const [a, b] of S) { const p = new THREE.PlaneGeometry(b - a - .06, 1.1), u = p.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, u.getX(i) * (b - a) / 1.45); const o = new THREE.Mesh(p, g.win); o.position.set(k * 1.222, 1.86, (a + b) / 2); o.rotation.order = 'YXZ'; o.rotation.set(-.033, k * Math.PI / 2, 0); g.wins.add(o); }
+  g.add(g.wins); g.at = [[0, 2.54, L - .106, -.09, 0], [-1.217, 2.33, 2.525, -.033, -Math.PI / 2, .74]]; return g;
 }
 // car and wheels in one geometry (parked cars)
 function realStatic(kind, col) {

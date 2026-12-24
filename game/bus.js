@@ -9,6 +9,7 @@ function busTimes(kind) { const L = []; for (let h = 5; h < 24; h++) for (const 
 const hm = t => String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 function busInfo(ms, min) { const L = busTimes(dayKind(BUSD(ms))), n = to => { const q = L.find(q => q[1] === to && q[0] >= min - 1); return q ? 'nach ' + to + ' gegen ' + hm(q[0]) : 'nach ' + to + ' heute nicht mehr'; }; const o = ['Königstein', 'Idstein'].map(to => [(L.find(q => q[1] === to && q[0] >= min - 1) || [1e4])[0], n(to)]).sort((a, b) => a[0] - b[0]); return 'Linie 223 ' + o[0][1] + ', ' + o[1][1] + '. Vereinfachter Takt, echte Zeiten auf rmv.de.'; }
 function busMesh() {
+  if (RM) return busSigns(realBus());
   const g = new THREE.Group(), S = new Soft(), G = new Geo(), L = 4.7, W = 1.24, body = '#f1efe6', red = '#2b8c86', dark = '#1c2329';
   S.hull([[-L, 1.55, 1.12, W * .95], [-L + .12, 1.55, 1.2, W], [L - .35, 1.55, 1.2, W], [L - .08, 1.5, 1.12, W * .97], [L, 1.4, .98, W * .92]], 9, body, 28);
   G.box(0, .42, 0, W * 2 + .02, .42, L * 2 - .7, red); G.box(0, 2.74, -1.2, 1.5, .2, 3.2, '#dcdad0');
@@ -22,9 +23,12 @@ function busMesh() {
   // lamps, and warm windows at night
   const lg = new Geo(); for (const k of [-1, 1]) lg.box(k * .92, .72, L - .01, .34, .2, .06, '#ffffff'); g.lamp = new THREE.MeshBasicMaterial({ color: 0xffffff }); g.add(new THREE.Mesh(lg.make(), g.lamp));
   const ig = new Geo(); for (const k of [-1, 1]) for (let i = 0; i < 5; i++) ig.box(k * (W + .022), 1.5, -3.25 + i * 1.5, .02, .82, 1.36, '#ffffff'); g.win = new THREE.MeshBasicMaterial({ color: 0xffdf9c }); g.wins = new THREE.Mesh(ig.make(), g.win); g.add(g.wins);
-  // destination display
+  g.at = [[0, 2.52, L + .03, -.05, 0], [-W - .035, 2.56, 1.9, 0, -Math.PI / 2]]; return busSigns(g);
+}
+// destination displays in front and on the door side; g.at = place, turn and size
+function busSigns(g) {
   g.dest = {}; for (const to of ['Königstein', 'Idstein']) { const c = document.createElement('canvas'); c.width = 512; c.height = 80; const q = c.getContext('2d'); q.fillStyle = '#101214'; q.fillRect(0, 0, 512, 80); q.fillStyle = '#ffb52e'; q.font = '700 58px "Baloo 2",sans-serif'; q.textBaseline = 'middle'; q.textAlign = 'center'; q.fillText('223  ' + to, 256, 44, 490); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; g.dest[to] = t; }
-  const sg = new THREE.PlaneGeometry(1.9, .3); g.sm = new THREE.MeshBasicMaterial({ map: g.dest.Königstein }); const a = new THREE.Mesh(sg, g.sm); a.position.set(0, 2.52, L + .03); a.rotation.x = -.05; const b = new THREE.Mesh(sg, g.sm); b.position.set(-W - .035, 2.56, 1.9); b.rotation.y = -Math.PI / 2; g.add(a, b);
+  const sg = new THREE.PlaneGeometry(1.9, .3); g.sm = new THREE.MeshBasicMaterial({ map: g.dest.Königstein }); for (const [x, y, z, rx, ry, s = 1] of g.at) { const m = new THREE.Mesh(sg, g.sm); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); m.scale.setScalar(s); g.add(m); }
   return g;
 }
 // The bus comes in from Glashütten or Oberrod by Frankfurter Straße, turns at the north end and leaves the same way
@@ -39,6 +43,6 @@ function makeBus(scene, way, pace) {
   n.clock = (min, kind, live) => { if (!n.idle) return; for (const [t, to] of busTimes(kind)) { const w = t - min; if (t !== done && w < (live ? n.lead : .5) && w > (live ? n.lead - 3 : -4)) { done = t; Object.assign(n, { idle: 0, i: 1.5, d: 1, v: 9, k: 0, wait: 0, to, y: surf(...way[1]), a: Math.atan2(way[2][0] - way[1][0], way[2][1] - way[1][1]) }); g.sm.map = g.dest[to]; } } };
   // speed limit before the next stop
   n.limit = (dt, top) => { if (n.wait > 0) { n.wait -= dt; return 0; } const s = n.run[n.k]; if (!s || s[1] !== n.d) return top; const d = (s[0] - n.i) * n.d * 3; if (d < -9) { n.k++; return top; } if (d < .6) { n.wait = 7; n.k++; return 0; } return Math.min(top, Math.sqrt(2.6 * d) + .4); };
-  n.light = night => { g.lamp.color.setHex(night > .2 ? 0xfff2cf : 0xc8c8c0); g.wins.visible = night > .3; };
+  n.light = night => { g.lamp.color.setHex(night > .2 ? 0xfff2cf : 0xc8c8c0); g.wins.visible = night > .3; if (g.lamps) g.lamps.visible = night > .2; };
   return n;
 }
