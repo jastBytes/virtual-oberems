@@ -34,9 +34,9 @@ function makeBus(scene, way, pace) {
   // stops on the right-hand side for each direction
   n.stops = []; for (const s of OSM.stops) { const i = clamp(at(s), 1, way.length - 2), a = way[i - 1], b = way[i + 1], side = (b[0] - a[0]) * (s[1] - way[i][1]) - (b[1] - a[1]) * (s[0] - way[i][0]); n.stops.push([i, side > 0 ? 1 : -1, s[2]]); }
   n.run = [...n.stops.filter(s => s[1] > 0).sort((a, b) => a[0] - b[0]), ...n.stops.filter(s => s[1] < 0).sort((a, b) => b[0] - a[0])];
-  let len = 0; for (let i = 1; i < n.run[0][0]; i++) len += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]) / Math.min(16.5, pace[i]); n.lead = (len + 4) / 60; let done = -1;
-  // clock in minutes, day kind; live: the first stop is reached on time
-  n.clock = (min, kind, live) => { if (!n.idle) return; for (const [t, to] of busTimes(kind)) { const w = t - min; if (t !== done && w < (live ? n.lead : .5) && w > (live ? n.lead - 3 : -4)) { done = t; Object.assign(n, { idle: 0, i: 1.5, d: 1, v: 9, k: 0, wait: 0, to, y: surf(...way[1]), a: Math.atan2(way[2][0] - way[1][0], way[2][1] - way[1][1]) }); g.sm.map = g.dest[to]; } } };
+  let len = 0; for (let i = 1; i < n.run[0][0]; i++) len += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]) / Math.min(16.5, pace[i]); n.lead = (len + 4) / 60; let done = -1, day = -1, times = [];
+  // clock in minutes; live: the first stop is reached on time
+  n.clock = (min, live, ms) => { if (!n.idle) return; const D = BUSD(ms), d = D.getTime(); if (d !== day) { day = d; done = -1; times = busTimes(dayKind(D)); } for (const [t, to] of times) { const w = t - min; if (t !== done && w < (live ? n.lead : .5) && w > (live ? n.lead - 3 : -4)) { done = t; Object.assign(n, { idle: 0, i: 1.5, d: 1, v: 9, k: 0, wait: 0, to, y: surf(...way[1]), a: Math.atan2(way[2][0] - way[1][0], way[2][1] - way[1][1]) }); g.sm.map = g.dest[to]; } } };
   // speed limit before the next stop
   n.limit = (dt, top) => { if (n.wait > 0) { n.wait -= dt; return 0; } const s = n.run[n.k]; if (!s || s[1] !== n.d) return top; const d = (s[0] - n.i) * n.d * 3; if (d < -9) { n.k++; return top; } if (d < .6) { n.wait = 7; n.k++; return 0; } return Math.min(top, Math.sqrt(2.6 * d) + .4); };
   n.light = night => { g.lamp.color.setHex(night > .2 ? 0xfff2cf : 0xc8c8c0); g.wins.visible = night > .3; };

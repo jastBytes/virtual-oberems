@@ -15,3 +15,5 @@ n, hit, side, opp, _ = pg.evaluate("""(()=>{let hit=0,n=0,m=9,opp=9,W=[];P.x=60;
 check("clear of parked cars", hit == 0, f"{side} m")
 check("every vehicle has a valid height", pg.evaluate("NPC.every(n => n.idle || !n.g.visible || Number.isFinite(n.g.position.y))"))
 check("some vehicle is drawn", pg.evaluate("NPC.some(n => n.g.visible)"))
+r = pg.evaluate("""(()=>{cur=null;ride=null;playing=false;live=false;tod0=0;tod=378/1440;t0=Date.parse('2026-12-22T00:00:00Z');BUS.idle=1;step(1/30);const first=!BUS.idle;BUS.idle=1;t0+=864e5;step(1/30);return [first,!BUS.idle,BUS.to]})()""")
+check("bus runs again on the next day", all(r[:2]), r)

@@ -12,3 +12,6 @@ for iso, ut in (("2026-12-24T18:00:00Z", "2026/12/24 18:00:00"), ("2027-06-21T01
         want = (math.sin(az) * math.cos(alt), math.sin(alt), -math.cos(az) * math.cos(alt))
         err = math.degrees(math.acos(min(1, sum(a * b for a, b in zip(got[name], want)))))
         check(f"{iso[:10]} {name}", err < 1, f"{err:.2f} deg off")
+
+r = pg.evaluate("""(()=>{playing=true;live=false;t0=Date.parse('2026-12-22T12:00:00Z');tod0=.5;tod=1-1e-5;const before=simMs();step(.05);return [before,simMs(),new Date(simMs()).toISOString(),tod]})()""")
+check("simulated clock crosses midnight forward", 0 < r[1] - r[0] < 10000 and r[2].startswith("2026-12-23") and r[3] < .001, f"delta {r[1] - r[0]} ms, {r[2]}")
