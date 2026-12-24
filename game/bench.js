@@ -26,14 +26,15 @@
     const picture = dt => { u += dt; dragT = 9; PLACE[place](u); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
     for (;;) { const t = await frame(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else F.push(ms);
       const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 2 : 8) && t - s0 > 1500 * X) t0 = t; } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > 3000 * X && F.length > 3) break; } }
-    // Without the screen's frame limit. As in the game the processor works on the next picture while the graphics chip draws the last one: every picture copies a pixel, then we wait for the pixel of the picture before
-    const PB = gl.PIXEL_PACK_BUFFER, px = new Uint8Array(4), B = [0, 1].map(() => { const b = gl.createBuffer(); gl.bindBuffer(PB, b); gl.bufferData(PB, 4, gl.STREAM_READ); return b; }); gl.bindBuffer(PB, null); let k = 0;
-    const shot = () => { picture(1 / 60); gl.bindBuffer(PB, B[k % 2]); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, 0); if (k++) { gl.bindBuffer(PB, B[k % 2]); gl.getBufferSubData(PB, 0, px); } gl.bindBuffer(PB, null); };
-    shot(); shot(); const b0 = now(); let m = 0; do { shot(); m++; } while (now() - b0 < 1000 * X || m < 3); const raw = (now() - b0) / m; B.forEach(b => gl.deleteBuffer(b));
     if (gl.isContextLost()) throw new Error('Grafikkontext verloren');
     const N = F.length, all = F.reduce((x, y) => x + y, 0); F.sort((x, y) => x - y); const f1 = v => +v.toFixed(1), [lo, dr, calls, tri] = sum.map(v => v / N);
-    return [place, f1(1000 * N / all), f1(all / N), f1(F[Math.floor((N - 1) * .95)]), f1(F[N - 1]), f1(raw), f1(lo), f1(dr), Math.round(calls), Math.round(tri), $('gl').width + 'x' + $('gl').height, viewDist(), Math.round(hitch)];
+    return [place, f1(1000 * N / all), f1(all / N), f1(F[Math.floor((N - 1) * .95)]), f1(F[N - 1]), f1(lo), f1(dr), Math.round(calls), Math.round(tri), $('gl').width + 'x' + $('gl').height, viewDist(), Math.round(hitch)];
   }
+
+  // Load test: more and more pixels until the frame rate really drops. A step that fails is measured again, so that one hiccup does not end the test.
+  // measure(f) = pictures per second with f times the pixels, 0 = the device cannot make a picture that large. first = without additional load
+  const ramp = async (measure, first, goal) => { if (first < goal) return { f: 0 }; let f = 1; for (const k of [1.5, 2, 3, 4, 6, 8, 12, 16]) { let v = await measure(k); if (v && v < goal) v = await measure(k); if (!v) return { f, end: 1 }; if (v < goal) return { f }; f = k; } return { f, end: 1 }; };
+  window.BENCH = { ramp };
 
   async function device() {
     const gl = R.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'), n = navigator, u = n.userAgentData; let h = {}, b = null; try { if (u) h = await u.getHighEntropyValues(['platform', 'platformVersion', 'model', 'architecture', 'bitness']); } catch (_) {} try { if (n.getBattery) b = await n.getBattery(); } catch (_) {}
@@ -43,8 +44,8 @@
       `Anzeige: Bildschirm ${screen.width}x${screen.height}, Fenster ${innerWidth}x${innerHeight}, Pixelfaktor ${+devicePixelRatio.toFixed(2)}, Touch ${touch ? 'ja' : 'nein'}`, 'Akku: ' + (b ? Math.round(b.level * 100) + ' %, ' + (b.charging ? 'am Strom' : 'nicht am Strom') : 'keine Angabe')];
   }
 
-  const report = info => ['Emsbachtal Leistungsbericht 2, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, Auflösung und Sichtweite je Stufe fest',
-    ...st.runs.flatMap(r => ['', `Stil ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms möglich | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
+  const report = info => ['Emsbachtal Leistungsbericht 3, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, Auflösung und Sichtweite je Stufe fest',
+    ...st.runs.flatMap(r => ['', `Stil ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.load2 ? ['Belastungstest: ' + r.load2] : []), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
   const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show('Messung fertig', 'Bericht kopieren und einfügen, wo du ihn brauchst.', 'Kopieren', 'Zurück zum Spiel'); };
 
   async function run() {
@@ -61,6 +62,11 @@
       const top = touch ? 1 : 2, qs = [[top, 1], ...(touch ? [1, 0] : [2, 1, 0]).map(q => [q, 0])], all = qs.length * Object.keys(PLACE).length, p0 = pi, v0 = vi; let n = st.runs.length * all; // the first level is the most the automatic can reach: finest resolution, widest view
       for (const [q, full] of qs) { pi = full ? PR.length - 1 : p0; vi = full ? VD.length - 1 : v0; quality(q); const name = QN[q] + (full ? ' voll' : '') + (q === 2 && !fxOn ? ' (ohne Effekte)' : '');
         for (const p in PLACE) { r.now = name + ', ' + p; put(); $('beP').textContent = `${++n} von ${2 * all}: Stil ${LOOK[look]}, Grafik ${name}, ${p}`; let c; do { hid = false; c = await cell(p); } while (hid); r.cells.push([name, ...c]); } }
+      const goal = window.__benchGoal || .93 * Math.min(60, r.hz), hold = Math.min(60, r.hz), gl = R.getContext(), side = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); pi = PR.length - 1; vi = VD.length - 1; quality(top);
+      const gw = $('gl').width, gh = $('gl').height, l = await ramp(async f => { const k = Math.sqrt(f); if (gw * gh * f > 16e6 || Math.max(gw, gh) * k > side) return 0; // more than 16 million pixels could use up the memory
+        r.now = 'Belastungstest x' + f; put(); $('beP').textContent = `Stil ${LOOK[look]}, Belastungstest: ${f}-fache Pixelzahl`; R.setPixelRatio(PR[pi] * k); size(); if (gl.drawingBufferWidth !== $('gl').width || gl.drawingBufferHeight !== $('gl').height) return 0;
+        let c; do { hid = false; c = await cell('Regen'); } while (hid); r.cells.push(['Last x' + f, ...c]); return c[1]; }, r.cells.find(c => c[1] === 'Regen')[2], goal);
+      r.load2 = !l.f ? `schon die höchste Stufe schafft bei Regen keine ${hold} Bilder/s` : `hält ${hold} Bilder/s bis zur ${l.f}-fachen Pixelzahl der höchsten Stufe` + (l.end ? ' (mindestens, mehr Pixel lässt der Test nicht zu)' : '');
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);
     } catch (e) { r.err = e.message + ' bei ' + r.now; }
     return next(r);

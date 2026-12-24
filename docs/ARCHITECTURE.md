@@ -48,8 +48,9 @@
 ## Reading a benchmark report
 
 - `Bilder/s` and `ms Mittel / 95% / max` are what the player sees. They cannot beat the refresh rate given as `Bildschirm … Hz`.
-- `ms möglich` is the time per picture without that limit, logic included, with processor and graphics chip working at the same time. Below 1000 / refresh rate there is room for more; `1000 / ms möglich` estimates the pictures per second the device could do. It is an estimate: chips change their clock speed with the load. Report 1 had `ms ungebremst` instead, where both waited for each other, so its values are too high and cannot be compared.
-- `ms Logik` (`step`, `hud`) and `ms Zeichnen (CPU)` (draw calls) are processor time. If they are small and `ms möglich` is large, the graphics chip is the limit.
+- `Belastungstest` and the lines `Last x…` show the reserve: the highest level in rain with more and more pixels until the pictures per second drop below 60 (or the refresh rate, if lower). It stops at 16 million pixels. It loads the graphics chip per pixel, so it says how much costlier the surfaces may get, not how many more objects fit.
+- Reports 1 and 2 had `ms ungebremst` and `ms möglich`. Ignore both: reading a pixel back makes browsers wait, the values were higher than the real time per picture.
+- `ms Logik` (`step`, `hud`) and `ms Zeichnen (CPU)` (draw calls) are processor time. If they are small and the pictures per second are low, the graphics chip is the limit.
 - `voll` is the best the automatic can reach on the device: finest resolution, widest view. The other levels use the values the game starts with.
 - `Regen` is the way through the village again, with wet streets.
 - `ms Ruckler beim Umschalten` is the longest picture while warming up, mostly shaders being compiled.
