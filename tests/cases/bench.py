@@ -7,7 +7,7 @@ def report(pg):
     return pg.input_value("#beT")
 
 
-pg = page(320, 300)
+pg = page(320, 300, full=True)
 RAMP = "async ([fps, first]) => { let n = 0; const r = await BENCH.ramp(async f => { n++; const v = fps[f]; return Array.isArray(v) ? v.shift() : v; }, first, 55); return [r.f, r.end || 0, n]; }"
 for what, fps, first, want in (("drop", {1.5: 60, 2: 60, 3: 41}, 60, [2, 0, 4]), ("hiccup", {1.5: [50, 60], 2: 30}, 60, [1.5, 0, 4]), ("limit", {1.5: 60, 2: 60, 3: 0}, 60, [2, 1, 3]), ("too slow before", {}, 40, [0, 0, 0])):
     got = pg.evaluate(RAMP, [fps, first]); check("load test: " + what, got == want, got)

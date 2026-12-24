@@ -2,7 +2,8 @@
 """Browser tests. Usage: python3 tests/run.py [case ...]   (no case = all)
 
 Needs: pip install playwright && playwright install chromium  (or set CHROME=/path/to/chrome)
-Each file in tests/cases runs with: page(width, height, phone=False, season=None) -> loaded game page, check(name, ok, info), OUT (picture folder).
+Each file in tests/cases runs with: page(width, height, phone=False, season=None, full=False) -> loaded game page, check(name, ok, info), OUT (picture folder).
+The page runs with the saver graphics (no shadows, effects, grass), which is much faster without a graphics card. full=True keeps what the game picks; use it, or quality(1 or 2), where the picture itself is tested.
 The render loop is held (window.__hold); sim(seconds) advances the game, draw() renders one frame.
 """
 import functools, http.server, json, os, pathlib, sys, threading, time
@@ -40,7 +41,7 @@ def main():
                 if not ok:
                     failed.append(f"{name}: {what}")
 
-            def page(width=960, height=600, phone=False, season=None):
+            def page(width=960, height=600, phone=False, season=None, full=False):
                 ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, is_mobile=phone)
                 pg = ctx.new_page()
                 pages.append(ctx)
@@ -56,6 +57,7 @@ def main():
                 pg.wait_for_function("PHOTO.ok")
                 pg.evaluate(HELPERS)
                 pg.evaluate("live = false")
+                full or pg.evaluate("quality(0)")
                 return pg
 
             print(name, flush=True)
