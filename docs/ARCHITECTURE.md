@@ -13,6 +13,7 @@
 | `stars.js` | Star catalogue, planet positions, star shader |
 | `bus.js` | Bus 223: model, simplified departures, stops, public holidays |
 | `game.js` | Player, vehicles, traffic, missions, clock, sun and moon, camera, input, HUD, main loop |
+| `bench.js` | Benchmark from the menu: measures, reloads into the other look, writes the report |
 | `data.json`, `osm.json` | World data, see [DATA.md](DATA.md) |
 | `models.json` | KayKit models as base64 GLB with vertex colours |
 | `map.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, eight tiles, detail of the village |
@@ -37,3 +38,12 @@
 - **Rain.** `weather()` in `game.js` moves `uRain` (how hard it rains) and `uWet` (how wet the ground is, dries slowly). Materials with `wet` in `patch()` get dark, form puddles with rings and mirror the sky and the four nearest street lamps (`WETF` in `gfx.js`). With desktop effects on, the wet surfaces also write the strength of the mirror into the alpha channel (`uMir`) and `fx.js` mirrors houses and cars by following the ray through the depth buffer. Phones only mirror sky and lamps. Where puddles lie is invented.
 - **Sound** is synthetic (`audio()`): engine, wind, tyres by surface, and the three nearest vehicles with direction and Doppler shift (`traffic`). The audio context is suspended while the game is paused or in the background (`hush`).
 - **Lost graphics.** On `webglcontextlost` the page loads again and puts the player back at the same place. Twice within two minutes a phone in the realistic look falls back to the painted one.
+- **Benchmark** (`bench.js`, menu: "Leistung messen"). Every quality level in both looks at three fixed places (village, forest, air), with fixed resolution, view distance and time of day; `adapt` is off. The state is in `sessionStorage` under `emsbachtal-bench`, and `todo[0]` overrides the look while loading, so the save stays untouched. If the page dies, the next start notes it and goes on. Nothing is sent, the player copies the report.
+
+## Reading a benchmark report
+
+- `Bilder/s` and `ms Mittel / 95% / max` are what the player sees. They cannot beat the refresh rate given as `Bildschirm … Hz`.
+- `ms ungebremst` is one picture without that limit, processor and graphics chip one after the other. Use it to compare devices. The budget is 16.7 ms for 60 pictures per second.
+- `ms Logik` (`step`, `hud`) and `ms Zeichnen (CPU)` (draw calls) are processor time. If they are small and `ms ungebremst` is large, the graphics chip is the limit.
+- `ms Ruckler beim Umschalten` is the longest picture while warming up, mostly shaders being compiled.
+- Compare the resolution too: levels and devices draw different numbers of pixels. Safari reports neither the exact graphics chip nor the model, hence the field for the device name.
