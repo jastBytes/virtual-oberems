@@ -41,6 +41,14 @@ check("sounds know every vehicle", E("UP.length >= VEH.length && UP.flat().every
 E("P.x = CHURCH.x + 5; P.z = CHURCH.z; window.TD = tod; window.LV = live; live = false; AMB.log = {}; tod = 9.999 / 24; ambT = 0; sim(.05); tod = 10.001 / 24; ambT = 0; sim(.05); tod = TD; live = LV")
 check("the church strikes ten in the game", E("AMB.log.bell") == 10, E("AMB.log"))
 
+# Birds: they sit, fly up when somebody comes, land somewhere else, and are away at night
+E("""window.BS = (o) => ({ x: 9e3, y: 0, z: 9e3, fast: false, air: false, sun: .5, rain: 0, ...o }); window.CF = birds.F.find(f => f.kind === 'crow'); window.CA = CF.at; for (let i = 0; i < 2400; i++) birds.update(1 / 30, BS())""")
+check("birds sit on the ground", E("birds.F.length === 3 && birds.F.every(f => f.B.every(b => !b.s && Math.abs(b.y - surf(b.x, b.z)) < .3))"))
+E("{ const b = CF.B[0], s = BS({ x: b.x + 4, y: b.y, z: b.z }); for (let i = 0; i < 60; i++) birds.update(1 / 30, s); }"); check("crows fly up", E("CF.at !== CA && CF.B.every(b => b.s && b.y > surf(b.x, b.z) + 2)"))
+E("for (let i = 0; i < 2400; i++) birds.update(1 / 30, BS({ x: CF.at[0] + 60, z: CF.at[1] }))"); check("crows land on another field", E("CF.B.every(b => !b.s && Math.hypot(b.x - CF.at[0], b.z - CF.at[1]) < 25)"), E("CF.B.map(b => [b.s, Math.round(Math.hypot(b.x - CF.at[0], b.z - CF.at[1])), Math.round(b.y - surf(b.x, b.z))])"))
+E("GLB = TH[1]; for (let i = 0; i < 900; i++) birds.update(1 / 30, BS({ x: GLB[0], y: H(...GLB) + 200, z: GLB[1], fast: true, air: true }))"); check("buzzards circle in the thermal of the glider", E("(b => Math.hypot(b.x - GLB[0], b.z - GLB[1]) < 60 && Math.abs(b.y - H(...GLB) - 214) < 25)(birds.soar[1])"))
+E("birds.update(.03, BS({ sun: -.5 }))"); check("no birds at night", E("Array.from(birds.mesh.geometry.attributes.iC.array).every((v, i) => i % 4 < 3 || v === 0) && Array.from(birds.mesh.geometry.attributes.iP.array).every(Number.isFinite)"))
+
 # Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
 E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))

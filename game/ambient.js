@@ -25,11 +25,14 @@ function makeAmbient(C, to) {
     crow(n, t) { for (let i = 0, k = 2 + Math.random() * 3; i < k; i++, t += .48) { const f = band(n, 1500, 1.6), d = rnd(.22, .3); wobble(note(f, t, 620, 480, d, 1.4, 'sawtooth'), 70, 90, t, d); } },
     owl(n, t) { note(n, t, 780, 830, .7, .8); note(n, t + 2.6, 760, 780, .12, .5); wobble(note(n, t + 3.1, 840, 740, 1.3, .9), 11, 22, t + 3.1, 1.3); },
     sheep(n, t) { const d = rnd(.55, .95), f = rnd(190, 270), a = band(n, 750, 2), b = band(n, 1750, 3); for (const q of [a, b]) wobble(note(q, t, f, f * .86, d, 1.5, 'sawtooth'), 8.5, 16, t, d); },
+    buzzard(n, t) { const o = note(n, t, 2350, 1500, .95, .9); wobble(o, 26, 45, t, .95); note(n, t, 4700, 3000, .8, .12); },
+    wings(n, t) { for (let i = 0; i < 16; i++, t += rnd(.035, .075)) { const s = C.createBufferSource(), f = band(n, rnd(500, 1300), .8), g = C.createGain(), v = 1.6 * (1 - i / 17); s.buffer = noise; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.linearRampToValueAtTime(0, t + .05); s.connect(g).connect(f); s.start(t, Math.random() * 2, .06); } },
     bell(n, t) { for (const [r, v, d] of [[.5, .5, 5], [1, .9, 3.6], [1.19, .55, 2.6], [1.5, .3, 2], [2, .55, 1.7], [2.67, .2, 1], [4.1, .14, .5]]) { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = 466 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(n); o.start(t); o.stop(t + d); } } };
   const play = (kind, o, s, vol, far, t) => { const n = spot(o, s, vol, far); if (n) { SING[kind](n, t); A.log[kind] = (A.log[kind] || 0) + 1; } return !!n; };
   let bird = 1, bleat = 3, hour = -1, last = 0;
   // Call now and then (twice a second is enough). s: x, z, yaw, up = height above ground, shut = 0..1 how much a car keeps out, sun = sine of its height, sea, rain, snow, trees = [[x, z], ...] close by, wood = 0..1, hour = clock in hours, fountain, church, sheep = places, stream = distance
-  const A = { out, log: {}, L, update(now, s) {
+  let S = null; const A = { out, log: {}, L, call(kind, o, vol, far) { if (S) play(kind, o, S, vol, far, C.currentTime + .03); }, update(now, s) {
+    S = s;
     const dt = Math.min(1, now - last); last = now; const set = (g, v) => g.setTargetAtTime(v, now, .5), near = (o, far) => Math.max(0, 1 - Math.hypot(o[0] - s.x, o[1] - s.z, s.up) / far) ** 2, low = Math.max(0, 1 - s.up / 60);
     out.gain.setTargetAtTime(1 - s.shut * .75, now, .3); const dry = 1 - .85 * s.rain, light = Math.max(0, Math.min(1, (s.sun + .1) * 6));
     set(L.fountain.g, near(s.fountain, 32) * .16); set(L.stream.g, Math.max(0, 1 - Math.hypot(s.stream, s.up) / 24) ** 2 * .13);
