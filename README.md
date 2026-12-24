@@ -16,6 +16,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
+- Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Knopfdruck
 - Sichtweite automatisch nach Bildrate oder fest eingestellt

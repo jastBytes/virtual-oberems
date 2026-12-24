@@ -30,13 +30,14 @@ const DARK = ['#35302d', '#3b3532', '#2f2b29'], SEEN = {
 };
 // Flat roofs keep their colour from the orthophoto, with the haze taken out
 const flatCol = h => { const q = new THREE.Color(h).getHSL({}, THREE.SRGBColorSpace); return new THREE.Color().setHSL(q.h, Math.min(.5, q.s * 1.5), clamp((q.l - .2) * 1.05 + .08, .1, .82), THREE.SRGBColorSpace); };
+const CHIM = []; // tops of the chimneys, for the smoke in game.js
 // Solar panels, roof windows and chimneys at their place in the orthophoto; roof plane axes: u level, v uphill
 function roofItems(C, info, n, flat) {
   const [o, u, v] = info[4], P = (a, b, h) => [0, 1, 2].map(k => o[k] + u[k] * a + v[k] * b + n[k] * h), rect = (G, a, b, w, d, h, col) => G.quad(P(a, b, h), P(a + w, b, h), P(a + w, b + d, h), P(a, b + d, h), col);
   for (const [t, a, b, w, d] of info[3]) {
     if (t === 'p') { const up = flat ? .3 : .2, tall = d / 1.72 % 1 < w / 1.72 % 1 || w < 3, mw = tall ? 1.05 : 1.75, mh = tall ? 1.75 : 1.05, nx = Math.max(1, Math.round(w / mw)), ny = Math.max(1, Math.round(d / mh)), x = w / nx, y = d / ny; rect(C.w, a, b, w, d, up, '#aeb6bc'); for (const [p, q] of [[P(a, b, up), P(a + w, b, up)], [P(a, b + d, up), P(a, b, up)], [P(a + w, b, up), P(a + w, b + d, up)]]) C.w.quad(p.map((c, k) => c - n[k] * .1), q.map((c, k) => c - n[k] * .1), q, p, '#8d959b'); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) rect(C.w, a + i * x + .035, b + j * y + .035, x - .07, y - .07, up + .02, (i + j) % 2 ? '#1d2b45' : '#22314d'); }
     else if (t === 's') { const W = clamp(w, .6, 1.2), D = clamp(d, .8, 1.5), x = a + (w - W) / 2, y = b + (d - D) / 2; rect(C.w, x - .1, y - .1, W + .2, D + .2, .2, '#50565c'); rect(C.g, x, y, W, D, .225, '#fff'); }
-    else { const c = P(a + w / 2, b + d / 2, 0), W = clamp(w, .45, .8), D = clamp(d, .45, .8), h = 1.15, k = pick(['#8a5a48', '#6f6a66', '#94614c', '#5b6068']); C.w.box(c[0], c[1] - .6, c[2], W, h + .6, D, k); C.w.box(c[0], c[1] + h, c[2], W + .14, .09, D + .14, '#6d6a66'); C.w.box(c[0], c[1] + h + .09, c[2], W * .4, .22, D * .4, '#8d5a48'); }
+    else { const c = P(a + w / 2, b + d / 2, 0), W = clamp(w, .45, .8), D = clamp(d, .45, .8), h = 1.15, k = pick(['#8a5a48', '#6f6a66', '#94614c', '#5b6068']); C.w.box(c[0], c[1] - .6, c[2], W, h + .6, D, k); C.w.box(c[0], c[1] + h, c[2], W + .14, .09, D + .14, '#6d6a66'); C.w.box(c[0], c[1] + h + .09, c[2], W * .4, .22, D * .4, '#8d5a48'); CHIM.push([C.w.x + c[0], C.w.y + c[1] + h + .3, C.w.z + c[2]]); }
   }
 }
 function buildReal(cell, out, walls, roofCol, scene) {
