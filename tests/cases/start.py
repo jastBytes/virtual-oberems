@@ -29,6 +29,11 @@ check("sound goes on", E("!paused && AC.state === 'running'"))
 E("NPC[0].idle = 0; for (const c of CARS) c.of = null; sim(.2); { const n = NPC[0]; P.x = n.x + 4; P.z = n.z; } sim(.3)")
 check("vehicle close by is heard", E("CARS.some(c => c.of === NPC[0])"))
 
+# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
+E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
+check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
+E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
+
 # Gamepad: stick walks, start pauses
 E("""window.G0 = { connected: true, mapping: 'standard', axes: [0, -1, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) }; navigator.getGamepads = () => [G0]; pad(.03); sim(.5)""")
 check("gamepad walks", E("padY > .9 && P.v > 2"), E("P.v"))
