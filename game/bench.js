@@ -20,7 +20,7 @@
   const PLACE = { Dorf: u => along(street, u * 8), Wald: u => along(track, u * 8), Luft: u => { const a = u * .07, r = 350; ride = GL; P.g.visible = false; Object.assign(GL, { x: START[0] + Math.sin(a) * r, z: START[1] + Math.cos(a) * r, a: a + Math.PI / 2 + .5, v: 25, p: 0, b: 0, air: 1, w: 0 }); GL.y = H(...START) + 130; yaw = GL.a; pitch = .2; } };
 
   async function cell(place) {
-    ride = null; P.g.visible = true; tod = .5; snow = false; const gl = R.getContext(), px = new Uint8Array(4), F = []; let a = await frame(), t0 = 0; const s0 = a; let u = 0, n = 0, hitch = 0, lo = 0, dr = 0;
+    ride = null; P.g.visible = true; tod = .5; snow = rain = false; GU.uRain.value = GU.uWet.value = 0; const gl = R.getContext(), px = new Uint8Array(4), F = []; let a = await frame(), t0 = 0; const s0 = a; let u = 0, n = 0, hitch = 0, lo = 0, dr = 0;
     for (;;) { const t = await frame(), ms = t - a, dt = Math.min(.05, ms / 1000); a = t; u += dt; dragT = 9; PLACE[place](u);
       const warm = !t0; if (warm) hitch = Math.max(hitch, ms); else F.push(ms);
       const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); const c2 = now();
@@ -41,12 +41,12 @@
       `Anzeige: Bildschirm ${screen.width}x${screen.height}, Fenster ${innerWidth}x${innerHeight}, Pixelfaktor ${+devicePixelRatio.toFixed(2)}, Touch ${touch ? 'ja' : 'nein'}`, 'Akku: ' + (b ? Math.round(b.level * 100) + ' %, ' + (b.charging ? 'am Strom' : 'nicht am Strom') : 'keine Angabe')];
   }
 
-  const report = info => ['Emsbachtal Leistungsbericht 1, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, kein Schnee, Auflösung und Sichtweite fest',
+  const report = info => ['Emsbachtal Leistungsbericht 1, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, trocken, Auflösung und Sichtweite fest',
     ...st.runs.flatMap(r => ['', `Stil ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz, Sichtweite ${r.vd} m` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms ungebremst | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
   const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show('Messung fertig', 'Bericht kopieren und einfügen, wo du ihn brauchst.', 'Kopieren', 'Zurück zum Spiel'); };
 
   async function run() {
-    window.__hold = 1; addEventListener('keydown', e => e.stopImmediatePropagation(), true); $('start').classList.add('off'); if (st.text) return finish();
+    window.__hold = 1; addEventListener('keydown', e => e.stopImmediatePropagation(), true); addEventListener('webglcontextlost', e => e.stopPropagation(), true); /* game.js would save the borrowed stamps; cell() notes the loss */ $('start').classList.add('off'); if (st.text) return finish();
     const next = async r => { st.runs.push(r); delete st.at; st.todo.shift(); if (!st.todo.length) st.text = report(await device()); put(); if (st.todo.length) location.reload(); else finish(); };
     const look = st.todo[0]; if (st.at) return next(Object.assign(st.at, { err: 'Seite neu geladen oder abgestürzt bei ' + st.at.now })); // the page died while measuring: note it and go on with the next look
     if ((look === 'real') !== REAL) return next({ look, cells: [], err: 'Der Stil startet auf diesem Gerät nicht' });

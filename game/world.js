@@ -91,6 +91,8 @@ class Geo {
   cone(x, y, z, r, h, n, col, r2 = 0) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, A = [x + Math.sin(a) * r, y, z + Math.cos(a) * r], B = [x + Math.sin(b) * r, y, z + Math.cos(b) * r]; if (r2) { const C = [x + Math.sin(b) * r2, y + h, z + Math.cos(b) * r2], D = [x + Math.sin(a) * r2, y + h, z + Math.cos(a) * r2]; this.quad(A, B, C, D, col); this.tri(D, C, [x, y + h, z], col); } else this.tri(A, B, [x, y + h, z], col); } }
   make() { return packGeo(this.v, null, this.c, this.h, this.m); }
 }
+// Window panes: the colour carries the place in the pane (across together with a random number of the window, up) and its size, for the room behind it (ROOM in gfx.js)
+class Panes extends Geo { quad(a, b, c, d) { super.quad(a, b, c, d, '#fff'); const L = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), s = (Math.min(14, L(a, b) * 4 | 0) * 16 + Math.min(15, L(a, d) * 5 | 0)) / 255, n = this.v.length - 18, k = Math.abs(Math.round(this.v[n] * 7 + this.v[n + 1] * 13 + this.v[n + 2] * 11)) % 127, l = k / 255, r = (k + 128) / 255; this.c.splice(-18, 18, l, 0, s, r, 0, s, r, 1, s, l, 0, s, r, 1, s, l, 1, s); } }
 
 // ---- collision -----------------------------------------------------------
 const GRID = new Map(), gk = (i, j) => i * 1000 + j;
@@ -129,7 +131,7 @@ function buildWorld(scene) {
   };
   for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) {
     const t = ld.load('p' + a + b + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;', fc: REAL ? GROUND_R : GROUND_FC, fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
+    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;', fc: (REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
     for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j]), f = ([i, j]) => FINE.has(j * 16 + i); if (!T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
@@ -170,7 +172,7 @@ function buildWorld(scene) {
   const rm = new THREE.Mesh(roadG.make(), MATS.road()); rm.receiveShadow = true; rm.renderOrder = 1; scene.add(rm); scene.add(new THREE.Mesh(lineG.make(), lam())); scene.add(new THREE.Mesh(postG.make(), lam())); scene.add(new THREE.Mesh(waterG.make(), MATS.water()));
 
   // buildings: real footprint, height class and roof colour from the aerial photo
-  const cells = new Map(), cell = (x, z) => { const k = Math.floor(x / 160) + ',' + Math.floor(z / 160); return cells.get(k) || cells.set(k, { w: new Geo(), r: new Geo(), g: new Geo(), d: new Geo() }).get(k); };
+  const cells = new Map(), cell = (x, z) => { const k = Math.floor(x / 160) + ',' + Math.floor(z / 160); return cells.get(k) || cells.set(k, { w: new Geo(), r: new Geo(), g: new Panes(), d: new Geo() }).get(k); };
   // Small parts are only drawn close to the camera
   out.near = []; const near = (m, d = 0) => { m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().add(m.position); out.near.push({ m, x: c.x, z: c.z, r: m.geometry.boundingSphere.radius, d }); };
   const walls = ['#f3ead2', '#f0d9a4', '#efe6d4', '#f6f1e4', '#e9c98f', '#f0cfae', '#cfdcd6', '#e8b98f', '#f3e3b8', '#dfe4d2', '#f6f1e4', '#e6d3b8'];

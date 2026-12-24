@@ -15,7 +15,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
 - Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
-- Jahreszeiten nach Datum, Schnee auf Knopfdruck
+- Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Knopfdruck
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Leistungsmessung im Menü: misst alle Grafikstufen und Stile und schreibt einen Bericht zum Kopieren
 - Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
@@ -40,10 +40,10 @@ Dann <http://localhost:8000> öffnen.
 | Umschalt / Leertaste | Rennen / Springen, Bremsen |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
 | C / H | Kamera / Hupe |
-| T / N | Uhrzeit / Schnee |
+| T / N | Uhrzeit / Wetter (klar, Regen, Schnee) |
 | Escape, M | Pause und Menü |
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm.
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.
 
 ## Aufbau
 
