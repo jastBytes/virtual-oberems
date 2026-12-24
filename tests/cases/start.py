@@ -27,3 +27,16 @@ check("phone: painted look, no capture", ph.evaluate("touch && !REAL && !locked(
 check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
+
+# Phone: switch to the realistic look in the menu and back again after a failed start
+READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"
+def reload(act):
+    ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
+reload(lambda: ph.tap("#bSt"))
+check("phone: realistic look", ph.evaluate("touch && REAL"))
+ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
+check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
+ph.screenshot(path=str(OUT / "phone_real.png"))
+reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("REAL"))
+ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
+reload(lambda: ph.reload()); check("phone: painted again after a failed start", ph.evaluate("!REAL && S.painted === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('stT').textContent"))

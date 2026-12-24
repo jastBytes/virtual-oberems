@@ -21,7 +21,7 @@
 
 ## Main ideas
 
-- **Two looks, one world.** `REAL` is true on desktops unless the player picks "Gemalt". Phones never load the material files.
+- **Two looks, one world.** `REAL` is the realistic look: default on desktops, off on phones, switched in the menu (`painted` in the save). `LOWEND` (touch devices) is independent of it and means fewer objects, smaller materials and no anti-aliasing. If a phone dies while starting in the realistic look, the next start is painted again (`emsbachtal-try`).
 - **Roads** are ribbons laid over the terrain. `ROADS` holds centre lines, `roadAt(x, z)` the distance to the nearest road edge (negative = on the road), `surf(x, z)` the drawn height. Where walls are close, the ribbon gets narrower.
 - **Forest.** Trees near the camera are real meshes, all others are cards showing a picture of the same mesh. The picture is taken at start-up, so seasons work for both.
 - **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.

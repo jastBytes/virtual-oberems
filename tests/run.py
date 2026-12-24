@@ -61,7 +61,7 @@ def main():
             print(name, flush=True)
             code = (ROOT / "tests" / "cases" / f"{name}.py").read_text()
             try:
-                exec(compile(code, name, "exec"), {"page": page, "check": check, "OUT": OUT, "ROOT": ROOT})
+                exec(compile(code, name, "exec"), {"page": page, "check": check, "OUT": OUT, "ROOT": ROOT, "HELPERS": HELPERS})
             except Exception as e:  # a broken case must not hide the others
                 check("case runs", False, f"{type(e).__name__}: {str(e)[:400]}")
             for ctx in pages:
