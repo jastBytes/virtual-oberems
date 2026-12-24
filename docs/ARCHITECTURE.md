@@ -8,7 +8,7 @@
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`; everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
-| `fx.js` | Optional desktop effects (occlusion, bloom), quality level 2 only |
+| `fx.js` | Picture finishing: averaging of several pictures (all levels but 0), desktop effects (occlusion, bloom, mirrors) at level 2 only |
 | `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops |
 | `stars.js` | Star catalogue, planet positions, star shader |
 | `bus.js` | Bus 223: model, simplified departures, stops, public holidays |
@@ -31,6 +31,7 @@
 - **Far shadows.** The fine shadow map covers 75 m around the player. Beyond it one coarse map (1.1 km wide, houses and tree pictures) takes over: `farShadow` in `game.js`, `farS` in `gfx.js`. It is drawn again every 120 m or about four minutes of game time.
 - **Air.** `air()` in `gfx.js` replaces the fog of Three.js: thinner with height, coloured like the sky behind, brighter towards the sun. Materials from `LMat` and `patch` have it.
 - **Rooms behind windows** are computed in the glass shader (`ROOM`). `Panes` stores place, size and a random number of the window in the vertex colour. The rooms are invented.
+- **Calm picture.** `makeFx` in `fx.js` shifts every picture by a part of a pixel and mixes it into the last one, so fine branches and fences do not flicker and phones get smooth edges. The depth buffer tells where a spot was before; players, vehicles and animals (`movers`) are followed by their box. Colours that do not fit their surroundings are pulled back, so nothing smears. What is too fast for this (rain, snow) goes into the scene `late` and is drawn afterwards. If the game runs too slowly, `adapt` switches the averaging off before it goes below full resolution. Without half float targets it stays off.
 - **Rain.** `weather()` in `game.js` moves `uRain` (how hard it rains) and `uWet` (how wet the ground is, dries slowly). Materials with `wet` in `patch()` get dark, form puddles with rings and mirror the sky and the four nearest street lamps (`WETF` in `gfx.js`). With desktop effects on, the wet surfaces also write the strength of the mirror into the alpha channel (`uMir`) and `fx.js` mirrors houses and cars by following the ray through the depth buffer. Phones only mirror sky and lamps. Where puddles lie is invented.
 - **Sound** is synthetic (`audio()`): engine, wind, tyres by surface, and the three nearest vehicles with direction and Doppler shift (`traffic`). The audio context is suspended while the game is paused or in the background (`hush`).
 - **Lost graphics.** On `webglcontextlost` the page loads again and puts the player back at the same place. Twice within two minutes a phone in the realistic look falls back to the painted one.

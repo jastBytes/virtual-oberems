@@ -34,6 +34,11 @@ E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = 
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
 E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
 
+# Calm picture: on at normal quality, off when saving power, the camera matrix is left as it was, all triangles are still counted
+E("sim(.1); window.PM = cam.projectionMatrix.elements.join(); draw(); draw(); draw()")
+check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join() === PM && R.info.render.triangles > 10000"), E("R.info.render.triangles"))
+E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
+
 # Weather button: clear, rain, snow, clear. The ground gets wet, dries slowly and is dry at once in snow
 E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('bS').textContent === 'Schnee'"))
 E("sim(.1); draw()"); E("rain = false; for (let i = 0; i < 10; i++) weather(1)"); check("rain stops, ground still wet", E("!drops.visible && GU.uWet.value > .5"))
