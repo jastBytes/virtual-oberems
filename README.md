@@ -15,7 +15,6 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
 - Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
-- Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Knopfdruck
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
@@ -23,6 +22,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Leistungsmessung im Menü: misst alle Grafikstufen und Stile und schreibt einen Bericht zum Kopieren
 - Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
 - Realistischer und gemalter Stil, im Menü umschaltbar. Am PC ist zuerst der realistische an, am Handy der gemalte (der realistische lädt dort knapp 4 MB nach)
+- Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 
 ## Starten
 
