@@ -17,7 +17,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Schnee auf Knopfdruck
 - Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
-- Realistischer Stil am PC, gemalter Stil am Handy
+- Realistischer und gemalter Stil, im Menü umschaltbar. Am PC ist zuerst der realistische an, am Handy der gemalte (der realistische lädt dort knapp 4 MB nach)
 
 ## Starten
 
