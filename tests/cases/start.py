@@ -34,6 +34,12 @@ E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = 
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
 E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
 
+# Weather button: clear, rain, snow, clear. The ground gets wet, dries slowly and is dry at once in snow
+E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('bS').textContent === 'Schnee'"))
+E("sim(.1); draw()"); E("rain = false; for (let i = 0; i < 10; i++) weather(1)"); check("rain stops, ground still wet", E("!drops.visible && GU.uWet.value > .5"))
+E("rain = true; $('bS').onclick()"); check("snow follows rain", E("snow && !rain && flakes.visible && GU.uSnow.value === 1 && GU.uWet.value === 0"))
+E("$('bS').onclick()"); check("clear follows snow", E("!snow && !rain && !flakes.visible && $('bS').textContent === 'Regen'"))
+
 # Gamepad: stick walks, start pauses
 E("""window.G0 = { connected: true, mapping: 'standard', axes: [0, -1, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) }; navigator.getGamepads = () => [G0]; pad(.03); sim(.5)""")
 check("gamepad walks", E("padY > .9 && P.v > 2"), E("P.v"))
