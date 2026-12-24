@@ -29,8 +29,6 @@ python3 -m http.server 8000 -d game
 
 Dann <http://localhost:8000> öffnen.
 
-**Im Netz veröffentlichen:** Unter *Settings → Pages → Source* „GitHub Actions“ wählen. Danach stellt `.github/workflows/pages.yml` den Ordner `game/` bei jedem Push auf `main` online. Jeder andere Webserver geht genauso.
-
 ## Steuerung
 
 | Taste | Wirkung |
@@ -71,7 +69,7 @@ python3 tests/run.py start sky  # nur einzelne
 - Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
 - Die Abfahrten des Busses sind nicht der echte Fahrplan.
-- Geprüft wurde bisher nur mit Software-Grafik im Testbrowser. Rückmeldungen zu echten Grafikkarten und Handys sind willkommen.
+- Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
 ## Lizenz
 
