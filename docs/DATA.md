@@ -1,0 +1,46 @@
+# Data
+
+Sources and required notices: [CREDITS.md](../CREDITS.md).
+
+## `game/data.json`
+
+| Key | Content |
+|---|---|
+| `h`, `hf` | Heights in cm: 8 m grid as row deltas, and which tiles are refined |
+| `B`, `R` | Surveyed houses (position, roof planes, walls) and their roof colours, panels, windows, chimneys |
+| `b`, `bx` | Simple houses outside the survey as rectangles, and which of them are replaced by `B` |
+| `A`, `X` | House numbers and cadastral building parts |
+| `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
+| `main`, `bund` | Routes of the traffic |
+| `f`, `fv` | Parcel lines and where a hedge grows on them |
+| `t`, `S`, `P` | Trees, shrubs, pools |
+| `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
+
+`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`.
+
+## Rebuilding
+
+The committed files are the source of truth for the game. The scripts document how they were made. They grew step by step, some contain corrections found by eye, so this is **not** a one-command build. `osm.py`, `roads.py` and `tools/stars.py` have been checked to reproduce the committed files exactly. The earlier steps have not been rerun since they moved into this repo.
+
+```bash
+pip install -r tools/requirements.txt
+tools/pipeline/setup.sh            # creates tools/pipeline/work and unpacks the saved stages
+cd tools/pipeline/work
+../download.sh                     # raw data; LoD2 and DGM1 are downloaded by hand, see the script
+python3 ../build.py                # and so on
+```
+
+| Order | Script | Does |
+|---|---|---|
+| 1 | `build.py` | basemap.de tiles, aerial photo, terrain tiles -> first `data.json` |
+| 2 | `parcels.py` | ALKIS parcels, street widths. Result saved as `stages/base.json` |
+| 3 | `lod2.py` | LoD2 houses and DGM1 terrain |
+| 4 | `roofs.py`, `enrich.py` | Panels, roof windows, chimneys from the photo; house numbers |
+| 5 | `gardens.py`, `paint.py` | Trees, hedges, pools; painted ground maps. Saved as `stages/before_fix.json` |
+| 6 | `fix.py stages/before_fix.json` | Corrects house heights |
+| 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
+| 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
+
+`stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
+
+Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. Models: put the KayKit GLB files into `tools/three/glb/` and run `npm run models`; `npm run bundle` rebuilds Three.js.

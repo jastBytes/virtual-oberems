@@ -1,0 +1,30 @@
+# Architecture
+
+| File in `game/` | Task |
+|---|---|
+| `index.html` | HUD, menu, credits, loader (geodata, models, materials, then the scripts in order) |
+| `season.js` | Season by date or menu, leaf atlas and bare trees per season |
+| `real.js` | Realistic desktop look: texture arrays, materials, leaf-card trees, sky light |
+| `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
+| `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes |
+| `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
+| `fx.js` | Optional desktop effects (occlusion, bloom), quality level 2 only |
+| `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops |
+| `stars.js` | Star catalogue, planet positions, star shader |
+| `bus.js` | Bus 223: model, simplified departures, stops, public holidays |
+| `game.js` | Player, vehicles, traffic, missions, clock, sun and moon, camera, input, HUD, main loop |
+| `data.json`, `osm.json` | World data, see [DATA.md](DATA.md) |
+| `models.json` | KayKit models as base64 GLB with vertex colours |
+| `map.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, eight tiles, detail of the village |
+| `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds for the desktop look |
+| `three-r188.js` | Three.js, GLTFLoader and SkeletonUtils as one global script |
+
+## Main ideas
+
+- **Two looks, one world.** `REAL` is true on desktops unless the player picks "Gemalt". Phones never load the material files.
+- **Roads** are ribbons laid over the terrain. `ROADS` holds centre lines, `roadAt(x, z)` the distance to the nearest road edge (negative = on the road), `surf(x, z)` the drawn height. Where walls are close, the ribbon gets narrower.
+- **Forest.** Trees near the camera are real meshes, all others are cards showing a picture of the same mesh. The picture is taken at start-up, so seasons work for both.
+- **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.
+- **Clock.** `live` follows the real time in Europe/Berlin. The time button leaves it, then a day passes in 15 minutes. `astro(ms)` gives sun and moon, `planet()` and `horizon()` the rest.
+- **Traffic.** `NPC` vehicles follow the poly-lines `main` (village) and `bund` (B 8). `paceOf` holds speed limits, bends and braking distances. Beside the parking strip one side gives way (`STRIP`, `inStrip`).
+- **Quality** 0/1/2 (`quality(q)`); the resolution adapts to the frame rate.

@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+shapely
+pyproj
+lxml
+mapbox-vector-tile
+Pillow

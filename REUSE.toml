@@ -1,0 +1,60 @@
+version = 1
+SPDX-PackageName = "Emsbachtal"
+
+# Program code, tools, tests and documents
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jan Steffen and contributors"
+SPDX-License-Identifier = "MIT"
+
+# World data: HVBG (dl-de/zero-2-0), basemap.de (CC BY 4.0), Terrain Tiles; road axes adjusted with OpenStreetMap
+[[annotations]]
+path = ["game/data.json", "tools/pipeline/stages/before_roads.json.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
+SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
+path = "game/osm.json"
+precedence = "override"
+SPDX-FileCopyrightText = "OpenStreetMap contributors"
+SPDX-License-Identifier = "ODbL-1.0"
+
+# Painted ground maps and earlier data stages without OpenStreetMap content
+[[annotations]]
+path = ["game/map.jpg", "game/p*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/roadarea.wkb"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "2026 Jan Steffen and contributors"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Materials from Poly Haven and ambientCG, models from KayKit
+[[annotations]]
+path = ["game/mat_d.webp", "game/mat_n.webp", "game/leaf.webp", "game/sky.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Poly Haven", "ambientCG"]
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "game/models.json"
+precedence = "override"
+SPDX-FileCopyrightText = "Kay Lousberg (KayKit)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "game/stars.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Jan Steffen and contributors", "2015 Olaf Frohn (star catalogue from d3-celestial)"]
+SPDX-License-Identifier = "MIT AND BSD-3-Clause"
+
+[[annotations]]
+path = "game/three-r188.js"
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2026 three.js authors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "game/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)"
+SPDX-License-Identifier = "OFL-1.1"

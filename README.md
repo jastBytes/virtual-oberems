@@ -1,1 +1,88 @@
-# virtual-oberems
+# Emsbachtal
+
+Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
+
+*A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking. The game text is German; code and developer docs are English.*
+
+![Oberems im Winter](docs/images/winter.jpg)
+
+| Herbst | Deutsches Haus | Handy |
+|---|---|---|
+| ![Herbst](docs/images/autumn.jpg) | ![Straße](docs/images/street.jpg) | <img src="docs/images/phone.jpg" width="180" alt="Handy"> |
+
+## Was drin ist
+
+- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
+- Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
+- Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
+- Jahreszeiten nach Datum, Schnee auf Knopfdruck
+- Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
+- Realistischer Stil am PC, gemalter Stil am Handy
+
+## Starten
+
+Es gibt nichts zu bauen. Nötig ist nur ein kleiner Webserver, weil Browser die Daten nicht direkt von der Festplatte laden:
+
+```bash
+python3 -m http.server 8000 -d game
+```
+
+Dann <http://localhost:8000> öffnen.
+
+**Im Netz veröffentlichen:** Unter *Settings → Pages → Source* „GitHub Actions“ wählen. Danach stellt `.github/workflows/pages.yml` den Ordner `game/` bei jedem Push auf `main` online. Jeder andere Webserver geht genauso.
+
+## Steuerung
+
+| Taste | Wirkung |
+|---|---|
+| Maus | Umsehen |
+| W A S D | Bewegen, Lenken |
+| Umschalt / Leertaste | Rennen / Springen, Bremsen |
+| E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
+| C / H | Kamera / Hupe |
+| T / N | Uhrzeit / Schnee |
+| Escape, M | Pause und Menü |
+
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm.
+
+## Aufbau
+
+```
+game/            das fertige Spiel, so wie es ausgeliefert wird
+tests/           Tests im echten Browser
+tools/pipeline/  Skripte, die aus den Geodaten die Spieldaten machen
+tools/textures/  Materialien packen
+tools/three/     Three.js bündeln, Modelle vorbereiten
+docs/            Technik und Datenherkunft
+```
+
+Mehr dazu in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/DATA.md](docs/DATA.md). Hinweise für KI-Assistenten stehen in [AGENTS.md](AGENTS.md).
+
+## Testen
+
+```bash
+pip install -r tests/requirements.txt && playwright install chromium
+python3 tests/run.py            # alles, etwa 12 Minuten ohne Grafikkarte
+python3 tests/run.py start sky  # nur einzelne
+```
+
+## Bekannte Grenzen
+
+- Fenster, Türen und Farben der meisten Häuser sind erfunden.
+- An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
+- Die Abfahrten des Busses sind nicht der echte Fahrplan.
+- Geprüft wurde bisher nur mit Software-Grafik im Testbrowser. Rückmeldungen zu echten Grafikkarten und Handys sind willkommen.
+
+## Lizenz
+
+| Teil | Lizenz |
+|---|---|
+| Programmcode, Werkzeuge, Dokumente | [MIT](LICENSE) |
+| Weltdaten `game/data.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
+| Gemalte Bodenkarten `game/map.jpg`, `game/p*.jpg`, `game/v.jpg` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Texturen und Modelle | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
+
+Alle Quellen mit den nötigen Vermerken stehen in [CREDITS.md](CREDITS.md) und im Spiel unter „Quellen und Lizenzen“. Die Zuordnung je Datei ist in [REUSE.toml](REUSE.toml) festgehalten. Wer das Spiel weitergibt, muss diese Vermerke sichtbar lassen.
+
+Das Projekt ist kein Angebot der Gemeinde Glashütten oder der genannten Stellen und nicht mit ihnen verbunden.

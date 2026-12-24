@@ -1,0 +1,41 @@
+# Quellen und Credits
+
+Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`, `#credits`) müssen denselben Stand haben. Bezug aller Geodaten: 2026.
+
+## Geodaten
+
+| Quelle | Wofür | Lizenz | Vermerk |
+|---|---|---|---|
+| [Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG)](https://hvbg.hessen.de): DGM1 | Gelände, 1 m genau | [Datenlizenz Deutschland – Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | nicht verlangt, wird trotzdem genannt |
+| HVBG: 3D-Gebäudemodell LoD2 | Form und Höhe der Häuser | Zero 2.0 | wie oben |
+| HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile | Zero 2.0 | wie oben |
+| HVBG: Orthofotos DOP20 (Farbe und Infrarot) | Vorlage für die gemalten Bodenkarten; Bäume, Hecken, Pools, Solaranlagen, Dachfenster, Schornsteine, Dachfarben | Zero 2.0 | wie oben |
+| [basemap.de](https://basemap.de) Web Vektor | Straßen- und Wegenetz, Wald, Gewässer, Gebäude außerhalb der Gemeinde | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | **© GeoBasis-DE / [BKG](https://www.bkg.bund.de) (2026) CC BY 4.0, Daten verändert** |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, AWS) | Höhen am Kartenrand | [siehe Liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | **Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey.** |
+
+## Vorlagen für einzelne Orte
+
+| Ort | Vorlage |
+|---|---|
+| Altes Rathaus, Feuerwehrhaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
+| Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
+| Kindergarten, Deutsches Haus | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
+
+Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
+
+## Texturen, Modelle, Schrift, Code
+
+| Quelle | Was | Lizenz |
+|---|---|---|
+| [Poly Haven](https://polyhaven.com) | `plastered_wall`, `brown_planks_03`, `roof_slates_03`, `concrete_wall_008`, `brick_wall_10`, `clay_roof_tiles_03`, `roof_tiles_14`, `asphalt_04`, `concrete_pavers_02`, `forest_leaves_02`, `withered_grass`, `rock_face_03`, `bark_brown_02`, Zweige aus `fir_sapling_medium`, Himmel `kloofendal_48d_partly_cloudy_puresky` | CC0 1.0 |
+| [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
+| [KayKit von Kay Lousberg](https://kaylousberg.com) | Figuren (Adventurers), Autos (City Builder Bits), Kiefern (Halloween Bits), angepasst | CC0 1.0 |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
+| E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
+| [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
+| [Baloo 2](https://github.com/EkType/Baloo2) | Schrift, liegt im Repo | SIL OFL 1.1 |
+
+## Bus 223
+
+Fahrweg und Haltestellen entsprechen der echten Linie. Die Abfahrten sind ein vereinfachter Takt und kein amtlicher Fahrplan.

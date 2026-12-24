@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Guide for coding agents and new contributors. `README.md` is for players, `docs/` explains the engine and the data.
+
+## Project in one paragraph
+
+Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no build step. `game/` is what gets deployed. World data is generated from open geodata by the scripts in `tools/pipeline/` and committed, so the game runs without them.
+
+## Commands
+
+```bash
+python3 -m http.server 8000 -d game          # play at http://localhost:8000
+for f in game/*.js; do node --check "$f"; done
+python3 tests/run.py [case ...]              # start sky traffic roads missions views
+CHROME=/path/to/chrome python3 tests/run.py  # use an installed Chrome
+reuse lint                                   # licence of every file is declared
+```
+
+## Conventions
+
+- Code, comments, identifiers and commit messages are in English. Everything the player reads is in German.
+- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, world, houses, gfx, fx, places, stars, bus, game`. Do not add modules, a bundler or a framework without asking.
+- The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
+- The page must not request anything from other hosts. The `start` test checks this. Fonts and libraries are in the repo.
+- Player state lives in `localStorage` under `emsbachtal`. Old saves must keep working. Reads and writes stay in try/catch.
+
+## Coordinates
+
+- Metres. `x` = east, `z` = south, `y` = height above sea level.
+- `x = E - 457547.5`, `z = 5565148.87 - N` (EPSG:25832). The village spans about x -640..640, z -720..640.
+- Heading `a`: forward is `(sin a, cos a)`.
+
+## Things that broke before
+
+- **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`tests/run.py views`, or the `VIEW` helper in `tests/cases/views.py`).
+- `H(x, z)` is the terrain, `surf(x, z)` the drawn road or pavement. Vehicles and people need `surf`.
+- Houses from the survey (`D0.B`) and hand-built places (`places.js`) are placed separately. Check both against the roads (`roads` test).
+- New vehicles need a valid `y` before the first `pose()`.
+- `packGeo` returns indexed geometry. Code that reads vertices must respect `geometry.index`.
+- Shadows are cached: layer 1 = moving casters, layer 2 = static casters. Set `SH.stale = true` when something static changes.
+- Two looks: `REAL` (desktop, materials from `real.js`) and painted (phones, `LOWEND`). Change and check both.
+- `alphaToCoverage` materials glitter white when anti-aliasing is off. That is a test artefact, not a bug.
+- In vertex shaders use `textureLod`, not `texture2D` with a bias.
+- `game/data.json` is generated. Fix the pipeline script and rerun it, do not edit the file by hand.
+
+## Data and licences
+
+- Every new source goes into three places: `CREDITS.md`, the credits page in `game/index.html` (`#credits`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
+- `data.json` and `osm.json` are ODbL, ground maps CC BY 4.0, code MIT. Do not mix in sources that forbid this.
+- Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
+- No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
+- Say what is invented. Do not present guesses as facts (bus times, facades).
+
+## Definition of done
+
+1. `node --check` passes for the changed files.
+2. The matching test cases pass. For changes to the world, roads or vehicles: `roads traffic missions`.
+3. You looked at a rendered picture of the change, on desktop and phone if both are affected.
+4. Docs and credits are up to date.
