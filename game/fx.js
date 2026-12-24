@@ -1,5 +1,9 @@
 // Picture finishing. For all: several pictures are averaged so that fine branches and fences do not flicker. full = desktop effects: ambient occlusion from the depth buffer, soft light bloom, mirrors in wet streets.
 'use strict';
+// The eye gets used to the light: dark lanes and the forest come up, snow and bright walls go down. seen(l) = measured brightness at exposure 1, v = factor for the exposure
+const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
+  seen(l) { this.l = l; const n = this.night; this.to = clamp(Math.pow(lerp(.21, REAL ? .02 : .055, n) / Math.max(l, 1e-4), .4), .86, lerp(1.65, 1.3, n)); if (this.cut) { this.v = this.to; this.cut = false; } },
+  step(dt, night) { this.night = night; this.v += (this.to - this.v) * (1 - Math.exp(-dt / (this.to > this.v ? 1.6 : .7))); return this.v; } };
 function makeFx(R, scene, cam, full, movers, late) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; S.add(quad);
   const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mat = (fs, un) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
@@ -20,6 +24,10 @@ function makeFx(R, scene, cam, full, movers, late) {
       vec4 k=A*p,k0=vec4((floor(e/px)+.5)*px,0.,0.);vec2 q=u+(k.xy/k.w*.5+.5-k0.xy);if(k.w<=0.||q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=a;return;}
       s/=9.;float v=length((q-u)/px);vec4 g=sqrt(max(s2/9.-s*s,0.))*mix(1.9,1.1,min(v*.25,1.))+.004,o=old(q),D=o-s;vec3 r=abs(D.rgb/g.rgb);float m=max(r.x,max(r.y,r.z));if(m>1.)D.rgb/=m;D.a=clamp(D.a,-g.a,g.a);gl_FragColor=mix(s+D,a,mix(.08,.14,min(v*.1,1.)));}`, T);
   const mPlain = mat('uniform sampler2D t;uniform vec2 px;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb,n=texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb;gl_FragColor=vec4(clamp(c+(c-n*.25)*.3,0.,1.),1.);}', { t: U.t, px: U.px });
+  // How bright is the picture? 24 x 24 spots, the middle counts more, the sky less. The mean of the logarithm goes into one pixel that is fetched without waiting for the graphics card
+  const me = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), mb = new Uint8Array(4); let busy = false;
+  const mM = mat('uniform sampler2D t,d;void main(){float s=0.,w=0.;for(int i=0;i<24;i++)for(int j=0;j<24;j++){vec2 q=(vec2(float(i),float(j))+.5)/24.,e=(q-.5)*2.;float k=(1.-.35*dot(e,e))*(texture2D(d,q).r>=1.?.25:1.);s+=log2(dot(pow(max(texture2D(t,q).rgb,0.),vec3(2.2)),vec3(.2126,.7152,.0722))+.0005)*k;w+=k;}float x=clamp(s/w/12.+1.,0.,.999)*255.;gl_FragColor=vec4(floor(x)/255.,fract(x),0.,1.);}', { t: U.t, d: U.d });
+  const meter = () => { if (busy || fr % 10) return; busy = true; pass(mM, me); const e = R.toneMappingExposure; R.readRenderTargetPixelsAsync(me, 0, 0, 1, 1, mb).then(() => { busy = false; EYE.seen(2 ** (((mb[0] + mb[1] / 255) / 255 - 1) * 12) / e); }, () => {}); };
   const vpM = new THREE.Matrix4(), vpO = new THREE.Matrix4(), I4 = new THREE.Matrix4(), J4 = new THREE.Matrix4(), at = new THREE.Vector3(), seen = new Map(), boxes = new Map(), hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r - .5; }; let fr = 0, cu = 0, fresh = true;
   const boxOf = g => { let b = boxes.get(g); if (!b) { b = new THREE.Box3(); I4.copy(g.matrixWorld).invert(); g.traverse(m => { if (m.isMesh) { m.geometry.boundingBox || m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(J4.multiplyMatrices(I4, m.matrixWorld))); } }); const y = b.min.y; b.expandByScalar(.25); b.min.y = y + .05; boxes.set(g, b); } return b; };
   // where the world and the nearest moving things were in the last picture
@@ -50,8 +58,8 @@ function makeFx(R, scene, cam, full, movers, late) {
   const draw = () => {
     R.getDrawingBufferSize(v); if (v.x !== w || v.y !== h) { w = v.x; h = v.y; rt.setSize(w, h); hi.forEach(q => q.setSize(w, h)); fresh = true; ao.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); U.px.value.set(1 / w, 1 / h); }
     U.nf.value.set(cam.near, cam.far); const t = Math.tan(cam.fov * Math.PI / 360); U.P.value.set(t * cam.aspect, t, 0, 0); U.iv.value.copy(cam.matrixWorld);
-    if (at.distanceTo(cam.position) > 15) fresh = true; at.copy(cam.position); fr++; const k = fresh ? 0 : fr % 8 + 1, E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / w; E[9] += hal(k, 3) * 2 / h; }
-    R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); T.rs.value = fresh ? 1 : 0; fresh = false; T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture;
+    if (at.distanceTo(cam.position) > 15) { fresh = true; EYE.cut = true; } at.copy(cam.position); fr++; const k = fresh ? 0 : fr % 8 + 1, E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / w; E[9] += hal(k, 3) * 2 / h; }
+    R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); T.rs.value = fresh ? 1 : 0; fresh = false; T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
     if (full) { pass(mAO, ao); pass(mB1, b1); pass(mB2, b2); pass(mOut, null); } else pass(mPlain, null);
     // rain and snow come last: they are too fast to be averaged. The canvas has no depth here, so they compare with the depth of the picture
     GU.uLd.value = rt.depthTexture; GU.uLp2.value.set(1 / w, 1 / h, 1); R.autoClear = false; R.render(late, cam); R.autoClear = true; GU.uLp2.value.z = 0; R.shadowMap.needsUpdate = sm;

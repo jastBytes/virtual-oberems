@@ -262,7 +262,7 @@ function step(dt) {
   clouds.forEach((c, i) => { if (i >= TH.length) { c.position.x += dt * 2.5; if (c.position.x > BX1 + 200) c.position.x = BX0 - 200; } });
   if (AC && engG) { const on = ride && !air && !paused, now = AC.currentTime; engG.gain.setTargetAtTime(on ? .035 + Math.abs(iy) * .02 : 0, now, .1); if (on) eng.frequency.setTargetAtTime((ride.t === 'tractor' ? 34 : 48) + (Math.abs(ride.v) % 13) * 5 + Math.abs(ride.v) * 1.4, now, .06); const v = ride ? Math.abs(ride.v) : 0, fl = air && ride.air; wind.gain.setTargetAtTime(fl ? clamp(v / 500, .02, .1) : .006 + v * v * .00004, now, .3); windF.frequency.setTargetAtTime(420 + v * 14, now, .3); const s = on && v > .5 ? roadAt(ride.x, ride.z) : 0, rough = s && (s.d > .3 || s.r.k === 'p'); TYRE.g.gain.setTargetAtTime(s ? Math.min(v, 30) * (rough ? .0035 : .0014) * (1 + GU.uWet.value) : 0, now, .08); TYRE.f.frequency.setTargetAtTime(rough ? 260 + v * 12 : (650 + v * 26) * (1 + GU.uWet.value), now, .1); traffic(me, now); if (RAINS) { const r = GU.uRain.value; RAINS[0].g.gain.setTargetAtTime(r * .022, now, .4); RAINS[1].g.gain.setTargetAtTime(r * .03, now, .4); } }
   if (msgT > 0 && (msgT -= dt) <= 0) $('msg').style.opacity = 0;
-  weather(dt); light();
+  weather(dt); light(); R.toneMappingExposure *= fx ? EYE.step(dt, NIGHT_) : 1; // see fx.js
 }
 
 // ---- HUD ------------------------------------------------------------------------
