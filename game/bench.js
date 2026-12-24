@@ -1,11 +1,11 @@
-// Benchmark: measures every quality level in both looks at three fixed places and writes a report for copying.
+// Benchmark: measures every quality level in both looks at three fixed places, one of them also in rain, and writes a report for copying.
 // The state lives in sessionStorage (emsbachtal-bench) because the look only changes with a reload; index.html reads todo[0] from it.
 'use strict';
 { const K = 'emsbachtal-bench', LOOK = { real: 'realistisch', painted: 'gemalt' }, X = window.__bench || 1, now = () => performance.now(), frame = () => new Promise(requestAnimationFrame);
   let st = null; try { st = JSON.parse(sessionStorage.getItem(K)); } catch (e) {}
   const put = () => { try { sessionStorage.setItem(K, JSON.stringify(st)); return true; } catch (e) { return false; } }, quit = () => { sessionStorage.removeItem(K); location.reload(); };
   const show = (title, text, go, stop) => { $('bench').classList.remove('off'); $('beH').textContent = title; $('beP').textContent = text; $('beGo').classList.toggle('off', !go); $('beGo').textContent = go || ''; $('beX').textContent = stop; };
-  $('bBench').onclick = () => { $('menu').classList.add('off'); $('beDev').classList.remove('off'); show('Leistung messen', 'Dauert etwa drei Minuten. Das Spiel lädt dabei neu und misst alle Grafikstufen in beiden Stilen. Eine laufende Mission geht verloren, Stempel und Bestzeiten bleiben. Bitte Bildschirm anlassen und nichts anderes öffnen. Der Bericht bleibt auf deinem Gerät, bis du ihn selbst weitergibst.', 'Messen', 'Zurück'); };
+  $('bBench').onclick = () => { $('menu').classList.add('off'); $('beDev').classList.remove('off'); show('Leistung messen', 'Dauert etwa vier Minuten. Das Spiel lädt dabei neu und misst alle Grafikstufen in beiden Stilen. Eine laufende Mission geht verloren, Stempel und Bestzeiten bleiben. Bitte Bildschirm anlassen und nichts anderes öffnen. Der Bericht bleibt auf deinem Gerät, bis du ihn selbst weitergibst.', 'Messen', 'Zurück'); };
   $('beDev').onkeydown = e => e.stopPropagation(); // otherwise the game takes the letters as commands
   $('beX').onclick = () => { if (st) return quit(); $('bench').classList.add('off'); $('menu').classList.remove('off'); };
   $('beGo').onclick = async () => {
@@ -19,18 +19,20 @@
   const near0 = main.reduce((m, p, i) => Math.hypot(p[0] - START[0], p[1] - START[1]) < Math.hypot(main[m][0] - START[0], main[m][1] - START[1]) ? i : m, 0), street = main.slice(Math.min(near0, main.length - 30)), track = HIKE.slice(HIKE.length >> 1);
   const PLACE = { Dorf: u => along(street, u * 8), Wald: u => along(track, u * 8), Luft: u => { const a = u * .07, r = 350; ride = GL; P.g.visible = false; Object.assign(GL, { x: START[0] + Math.sin(a) * r, z: START[1] + Math.cos(a) * r, a: a + Math.PI / 2 + .5, v: 25, p: 0, b: 0, air: 1, w: 0 }); GL.y = H(...START) + 130; yaw = GL.a; pitch = .2; } };
 
+  PLACE.Regen = PLACE.Dorf; // the same street, wet
+
   async function cell(place) {
-    ride = null; P.g.visible = true; tod = .5; snow = rain = false; GU.uRain.value = GU.uWet.value = 0; const gl = R.getContext(), px = new Uint8Array(4), F = []; let a = await frame(), t0 = 0; const s0 = a; let u = 0, n = 0, hitch = 0, lo = 0, dr = 0;
-    for (;;) { const t = await frame(), ms = t - a, dt = Math.min(.05, ms / 1000); a = t; u += dt; dragT = 9; PLACE[place](u);
-      const warm = !t0; if (warm) hitch = Math.max(hitch, ms); else F.push(ms);
-      const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); const c2 = now();
-      if (warm) { if (++n > 8 && t - s0 > 1500 * X) t0 = t; } else { lo += c1 - c0; dr += c2 - c1; if (t - t0 > 4000 * X && F.length > 3) break; } }
-    const info = R.info.render, calls = info.calls, tri = info.triangles;
-    // Without the screen's frame limit: one picture after the other, reading a pixel waits until the graphics chip is done
-    const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sync(); const b0 = now(); let k = 0; do { R.shadowMap.needsUpdate = true; paint(); sync(); k++; } while (now() - b0 < 1000 * X || k < 3); const raw = (now() - b0) / k;
+    ride = null; P.g.visible = true; tod = .5; snow = false; rain = place === 'Regen'; GU.uRain.value = GU.uWet.value = rain ? 1 : 0; const gl = R.getContext(), F = [], sum = [0, 0, 0, 0]; let a = await frame(), t0 = 0, u = 0, n = 0, hitch = 0; const s0 = a;
+    const picture = dt => { u += dt; dragT = 9; PLACE[place](u); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
+    for (;;) { const t = await frame(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else F.push(ms);
+      const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 2 : 8) && t - s0 > 1500 * X) t0 = t; } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > 3000 * X && F.length > 3) break; } }
+    // Without the screen's frame limit. As in the game the processor works on the next picture while the graphics chip draws the last one: every picture copies a pixel, then we wait for the pixel of the picture before
+    const PB = gl.PIXEL_PACK_BUFFER, px = new Uint8Array(4), B = [0, 1].map(() => { const b = gl.createBuffer(); gl.bindBuffer(PB, b); gl.bufferData(PB, 4, gl.STREAM_READ); return b; }); gl.bindBuffer(PB, null); let k = 0;
+    const shot = () => { picture(1 / 60); gl.bindBuffer(PB, B[k % 2]); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, 0); if (k++) { gl.bindBuffer(PB, B[k % 2]); gl.getBufferSubData(PB, 0, px); } gl.bindBuffer(PB, null); };
+    shot(); shot(); const b0 = now(); let m = 0; do { shot(); m++; } while (now() - b0 < 1000 * X || m < 3); const raw = (now() - b0) / m; B.forEach(b => gl.deleteBuffer(b));
     if (gl.isContextLost()) throw new Error('Grafikkontext verloren');
-    const N = F.length, sum = F.reduce((x, y) => x + y, 0); F.sort((x, y) => x - y); const f1 = v => +v.toFixed(1);
-    return [place, f1(1000 * N / sum), f1(sum / N), f1(F[Math.floor((N - 1) * .95)]), f1(F[N - 1]), f1(raw), f1(lo / N), f1(dr / N), calls, Math.round(tri / 1000), $('gl').width + 'x' + $('gl').height, Math.round(hitch)];
+    const N = F.length, all = F.reduce((x, y) => x + y, 0); F.sort((x, y) => x - y); const f1 = v => +v.toFixed(1), [lo, dr, calls, tri] = sum.map(v => v / N);
+    return [place, f1(1000 * N / all), f1(all / N), f1(F[Math.floor((N - 1) * .95)]), f1(F[N - 1]), f1(raw), f1(lo), f1(dr), Math.round(calls), Math.round(tri), $('gl').width + 'x' + $('gl').height, viewDist(), Math.round(hitch)];
   }
 
   async function device() {
@@ -41,8 +43,8 @@
       `Anzeige: Bildschirm ${screen.width}x${screen.height}, Fenster ${innerWidth}x${innerHeight}, Pixelfaktor ${+devicePixelRatio.toFixed(2)}, Touch ${touch ? 'ja' : 'nein'}`, 'Akku: ' + (b ? Math.round(b.level * 100) + ' %, ' + (b.charging ? 'am Strom' : 'nicht am Strom') : 'keine Angabe')];
   }
 
-  const report = info => ['Emsbachtal Leistungsbericht 1, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, trocken, Auflösung und Sichtweite fest',
-    ...st.runs.flatMap(r => ['', `Stil ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz, Sichtweite ${r.vd} m` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms ungebremst | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
+  const report = info => ['Emsbachtal Leistungsbericht 2, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, Auflösung und Sichtweite je Stufe fest',
+    ...st.runs.flatMap(r => ['', `Stil ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms möglich | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
   const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show('Messung fertig', 'Bericht kopieren und einfügen, wo du ihn brauchst.', 'Kopieren', 'Zurück zum Spiel'); };
 
   async function run() {
@@ -56,9 +58,9 @@
       let hid = false; document.addEventListener('visibilitychange', () => { hid = true; }); const w = now(); while (now() - w < 1000 || !PHOTO.ok && now() - w < 15000) await frame(); // shaders and the ground picture come a little later
       const G = []; let a = await frame(); for (let i = 0; i < 30; i++) { const t = await frame(); G.push(t - a); a = t; } G.sort((x, y) => x - y); r.hz = Math.round(1000 / G[15]);
       playing = true; paused = false; live = false; $('ui').classList.remove('off'); R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])) }; delete S.vd; // only in memory: no stamps are collected on the way, the page reloads afterwards
-      const qs = touch ? [1, 0] : [2, 1, 0], total = 2 * qs.length * 3; let n = st.runs.length * qs.length * 3;
-      for (const q of qs) { quality(q); if (q === qs[0]) r.vd = viewDist(); const name = QN[q] + (q === 2 && !fxOn ? ' (ohne Effekte)' : '');
-        for (const p in PLACE) { r.now = QN[q] + ', ' + p; put(); $('beP').textContent = `${++n} von ${total}: Stil ${LOOK[look]}, Grafik ${QN[q]}, ${p}`; let c; do { hid = false; c = await cell(p); } while (hid); r.cells.push([name, ...c]); } }
+      const top = touch ? 1 : 2, qs = [[top, 1], ...(touch ? [1, 0] : [2, 1, 0]).map(q => [q, 0])], all = qs.length * Object.keys(PLACE).length, p0 = pi, v0 = vi; let n = st.runs.length * all; // the first level is the most the automatic can reach: finest resolution, widest view
+      for (const [q, full] of qs) { pi = full ? PR.length - 1 : p0; vi = full ? VD.length - 1 : v0; quality(q); const name = QN[q] + (full ? ' voll' : '') + (q === 2 && !fxOn ? ' (ohne Effekte)' : '');
+        for (const p in PLACE) { r.now = name + ', ' + p; put(); $('beP').textContent = `${++n} von ${2 * all}: Stil ${LOOK[look]}, Grafik ${name}, ${p}`; let c; do { hid = false; c = await cell(p); } while (hid); r.cells.push([name, ...c]); } }
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);
     } catch (e) { r.err = e.message + ' bei ' + r.now; }
     return next(r);

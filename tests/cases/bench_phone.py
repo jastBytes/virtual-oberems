@@ -9,7 +9,7 @@ ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsb
 ph.reload()  # as if the page had died in the realistic look
 ph.wait_for_function("document.getElementById('beT') && document.getElementById('beT').value", timeout=600000)
 text = ph.input_value("#beT")
-check("phone: crash is noted, painted result kept", "ABGEBROCHEN: Seite neu geladen" in text and text.count("sparsam | ") == 3, text[-200:])
+check("phone: crash is noted, painted result kept", "ABGEBROCHEN: Seite neu geladen" in text and text.count("sparsam | ") == 4, text[-200:])
 ph.screenshot(path=str(OUT / "bench_phone.png"))
 
 # Lost graphics in both looks: noted, and the borrowed stamps never reach the save
