@@ -22,6 +22,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
 | Kindergarten | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
 | Deutsches Haus, Fassaden, Mauern und Markierungen an der Durchgangsstraße (Frankfurter Straße, Hauptstraße) | Eigene Aufnahme aus dem fahrenden Auto, Dezember 2026; Lage nach Vermessung und Luftbild. Vereinfacht nachgebaut, Rückseiten und verdeckte Teile sind erfunden |
+| Kfz-Werkstatt (Eckgasse), Tagungshotel Collegium (Wüstemser Straße), Dach und Parkplatzseite des Deutschen Hauses | Nach Außenaufnahmen auf den Websites der Betriebe ([kfz-lau.de](http://www.kfz-lau.de), [collegium-glashuetten.de](https://www.collegium-glashuetten.de), [zdhs.de](https://www.zdhs.de), abgerufen Dezember 2026); Form nach Vermessung. Vereinfacht nachgebaut, ohne Logos. Nicht abgebildete Seiten und die geparkten Autos sind erfunden |
 
 Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 
