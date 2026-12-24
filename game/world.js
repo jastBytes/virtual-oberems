@@ -131,7 +131,7 @@ function buildWorld(scene) {
   };
   for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) {
     const t = ld.load('p' + a + b + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;', fc: REAL ? GROUND_R : GROUND_FC, fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
+    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;', fc: (REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
     for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j]), f = ([i, j]) => FINE.has(j * 16 + i); if (!T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
