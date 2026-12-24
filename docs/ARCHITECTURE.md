@@ -27,4 +27,4 @@
 - **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.
 - **Clock.** `live` follows the real time in Europe/Berlin. The time button leaves it, then a day passes in 15 minutes. `astro(ms)` gives sun and moon, `planet()` and `horizon()` the rest.
 - **Traffic.** `NPC` vehicles follow the poly-lines `main` (village) and `bund` (B 8). `paceOf` holds speed limits, bends and braking distances. Beside the parking strip one side gives way (`STRIP`, `inStrip`).
-- **Quality** 0/1/2 (`quality(q)`); the resolution adapts to the frame rate.
+- **Quality** 0/1/2 (`quality(q)`); the resolution adapts to the frame rate. So does the view distance for gardens, fences, parked cars and house details (`viewDist(up)`, objects in `world.near`), unless a level is picked in the menu (`S.vd`). It grows with the height of the camera.

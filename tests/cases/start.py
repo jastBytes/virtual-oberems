@@ -28,6 +28,15 @@ check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000,
 ph.screenshot(path=str(OUT / "phone.png"))
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 
+# View distance: automatic follows the frame rate, a picked level stays, further from the air
+slow, fast = "for(let i=0;i<4000;i++)adapt(40)", "for(let i=0;i<4000;i++)adapt(12)"
+d = [ph.evaluate(f"(()=>{{{c};return viewDist()}})()") for c in ("vi=2;vc=VD.length-1;S.eco=0;" + fast, slow, fast)]
+check("view distance follows the frame rate", d[0] > 200 and d[1] == 60 and 60 < d[2] <= 170, d)
+ph.evaluate("$('selVd').value='weit';$('selVd').onchange({target:$('selVd')})")
+check("picked view distance stays", ph.evaluate(f"(()=>{{{slow};return viewDist()===320&&JSON.parse(localStorage.getItem('emsbachtal')).vd==='weit'}})()"))
+ph.evaluate("$('selVd').value='';$('selVd').onchange({target:$('selVd')});vi=2")
+check("view distance grows with height", ph.evaluate("S.vd===undefined&&viewDist(110)>=350&&viewDist(5)===90"))
+
 # Phone: switch to the realistic look in the menu and back again after a failed start
 READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"
 def reload(act):
