@@ -121,11 +121,19 @@ ph.evaluate("delete S.vd")
 READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
+# On the way: Christmas decoration on, off, and on again in the painted look
+XM = "xmas && xmas.chains > 50 && xmas.stars > 20 && xmas.n > 1000 && world.fountain && Math.hypot(xmas.tree[0] - world.fountain[0], xmas.tree[1] - world.fountain[1]) < 15 && roadAt(...xmas.tree).d > 2.5"
+check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,29],[2026,11,31],[2027,0,6],[2027,0,7],[2028,11,2],[2028,11,3]].map(q => +xmasTime(new Date(...q))).join('') === '0111001'"))
+ph.evaluate("S.sea = 0; S.xmas = 1; save()")
 reload(lambda: ph.tap("#bSt"))
+check("Christmas decoration, realistic", ph.evaluate(XM), ph.evaluate("xmas"))
 check("phone: realistic look", ph.evaluate("touch && REAL"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_real.png"))
+ph.evaluate("S.xmas = 0; save()")
 reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("REAL"))
+check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas")); ph.evaluate("S.xmas = 1; save()")
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: painted again after a failed start", ph.evaluate("!REAL && S.painted === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('stT').textContent"))
+check("Christmas decoration, painted", ph.evaluate(XM), ph.evaluate("xmas"))
