@@ -21,6 +21,25 @@ check("freed mouse pauses", E("paused"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
 
+# Sound: quiet while paused; vehicles close by are heard
+E("menu()"); pg.wait_for_timeout(400)
+check("sound stops in the pause", E("paused && AC.state === 'suspended'"))
+E("menu()"); pg.wait_for_timeout(400)
+check("sound goes on", E("!paused && AC.state === 'running'"))
+E("NPC[0].idle = 0; for (const c of CARS) c.of = null; sim(.2); { const n = NPC[0]; P.x = n.x + 4; P.z = n.z; } sim(.3)")
+check("vehicle close by is heard", E("CARS.some(c => c.of === NPC[0])"))
+
+# Gamepad: stick walks, start pauses
+E("""window.G0 = { connected: true, mapping: 'standard', axes: [0, -1, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) }; navigator.getGamepads = () => [G0]; pad(.03); sim(.5)""")
+check("gamepad walks", E("padY > .9 && P.v > 2"), E("P.v"))
+E("G0.axes[1] = 0; G0.buttons[9].value = 1; pad(.03)"); check("gamepad pauses", E("paused"))
+E("G0.buttons[9].value = 0; pad(.03); G0.connected = false; pad(.03)")
+
+# Lost graphics: the page loads again and the player stands where they were
+E("menu(); [P.x, P.z] = spot([60, -200], .6, .3); window.R0 = 1; R.getContext().getExtension('WEBGL_lose_context').loseContext()")
+pg.wait_for_function("window.R0 === undefined && !document.getElementById('go').disabled && typeof P !== 'undefined'", timeout=180000)
+check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200) < 25"), E("[P.x, P.z]"))
+
 ph = page(390, 780, phone=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: painted look, no capture", ph.evaluate("touch && !REAL && !locked()"))
@@ -36,6 +55,14 @@ ph.evaluate("$('selVd').value='weit';$('selVd').onchange({target:$('selVd')})")
 check("picked view distance stays", ph.evaluate(f"(()=>{{{slow};return viewDist()===320&&JSON.parse(localStorage.getItem('emsbachtal')).vd==='weit'}})()"))
 ph.evaluate("$('selVd').value='';$('selVd').onchange({target:$('selVd')});vi=2")
 check("view distance grows with height", ph.evaluate("S.vd===undefined&&viewDist(110)>=350&&viewDist(5)===90"))
+
+# Edge of the view distance: things dissolve for half a second, then wear their own material again
+far = "world.near.filter(q=>q.m.visible).length"
+ph.evaluate("sim(1.5);S.vd='nah';step(1/30)")
+check("things dissolve instead of popping", ph.evaluate("FADE.on.size > 5 && [...FADE.on].every(q => q.m.visible && q.m.material !== q.m0)"), ph.evaluate("FADE.on.size"))
+ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evaluate(far)
+check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
+ph.evaluate("delete S.vd")
 
 # Phone: switch to the realistic look in the menu and back again after a failed start
 READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"

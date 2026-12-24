@@ -42,7 +42,7 @@ Dann <http://localhost:8000> öffnen.
 | T / N | Uhrzeit / Schnee |
 | Escape, M | Pause und Menü |
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm.
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.
 
 ## Aufbau
 
