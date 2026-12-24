@@ -5,7 +5,7 @@
 | `index.html` | HUD, menu, credits, loader (geodata, models, materials, then the scripts in order) |
 | `season.js` | Season by date or menu, leaf atlas and bare trees per season |
 | `real.js` | Realistic desktop look: texture arrays, materials, leaf-card trees, sky light |
-| `models.js` | Realistic look: cars, bus, tractor and people. Reads `cars.bin` and `people.bin` |
+| `models.js` | Realistic look: cars, bus, tractor and people, read from `cars.bin` and `people.bin`. Sheep (`realSheep`: fleece made of shells with holes, one skeleton) and glider (`realGlider`) are made in code with `Skin` |
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`, `FACES` draws hand-made fronts of businesses (car workshop, Collegium); everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
@@ -27,14 +27,14 @@
 
 ## Main ideas
 
-- **Two looks, one world.** `REAL` is the realistic look: default on desktops, off on phones, switched in the menu (`painted` in the save). `LOWEND` (touch devices) is independent of it and means fewer objects, smaller materials and no anti-aliasing. If a phone dies while starting in the realistic look, the next start is painted again (`emsbachtal-try`).
+- **Two looks, one world.** `REAL` is the realistic look: the default, switched in the menu (`painted` in the save). `LOWEND` (touch devices) is independent of it and means fewer objects, smaller materials and no anti-aliasing. If a phone dies while starting in the realistic look, the next start is painted again (`emsbachtal-try`).
 - **Cars and people.** In the realistic look they come from `models.js`: one draw call per person and per car body. In the alpha channel of `cars.webp` and `bus.webp` 1 is paint (takes the vertex colour), one half is glass, 0 the rest. All people share one skeleton and the movements for men or women; `walk` in `realPerson` mixes standing, walking and running by speed. Which car has which shape comes from its colour (`realKind`). If the files do not load, the KayKit models take over.
 - **Roads** are ribbons laid over the terrain. `ROADS` holds centre lines, `roadAt(x, z)` the distance to the nearest road edge (negative = on the road), `surf(x, z)` the drawn height. Where walls are close, the ribbon gets narrower.
 - **Forest.** Trees near the camera are real meshes, all others are cards showing a picture of the same mesh. The picture is taken at start-up, so seasons work for both.
 - **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.
 - **Clock.** `live` follows the real time in Europe/Berlin. The time button leaves it, then a day passes in 15 minutes. `astro(ms)` gives sun and moon, `planet()` and `horizon()` the rest.
 - **Traffic.** `NPC` vehicles follow the poly-lines `main` (village) and `bund` (B 8). `paceOf` holds speed limits, bends and braking distances. Beside the parking strip one side gives way (`STRIP`, `inStrip`).
-- **Quality** 0/1/2 (`quality(q)`); the resolution adapts to the frame rate. So does the view distance for gardens, fences, parked cars and house details (`viewDist(up)`, objects in `world.near`), unless a level is picked in the menu (`S.vd`). It grows with the height of the camera. At its edge things dissolve for half a second (`fadeTo`, `fades` in `gfx.js`) in a copy of their material; real trees and their pictures change over in the same dot pattern (`dissolve`).
+- **Quality** 0/1/2 (`quality(q)`); the resolution adapts to the frame rate. So does the view distance for gardens, fences, parked cars and house details (`viewDist(up)`, objects in `world.near`), unless a level is picked in the menu (`S.vd`). Phones keep the level that held (`S.lv`, for each look) and start with it next time; lost graphics delete it. It grows with the height of the camera. At its edge things dissolve for half a second (`fadeTo`, `fades` in `gfx.js`) in a copy of their material; real trees and their pictures change over in the same dot pattern (`dissolve`).
 - **Far shadows.** The fine shadow map covers 75 m around the player. Beyond it one coarse map (1.1 km wide, houses and tree pictures) takes over: `farShadow` in `game.js`, `farS` in `gfx.js`. It is drawn again every 120 m or about four minutes of game time.
 - **Air.** `air()` in `gfx.js` replaces the fog of Three.js: thinner with height, coloured like the sky behind, brighter towards the sun. Materials from `LMat` and `patch` have it.
 - **Rooms behind windows** are computed in the glass shader (`ROOM`). `Panes` stores place, size and a random number of the window in the vertex colour. The rooms are invented.
