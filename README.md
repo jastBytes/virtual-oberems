@@ -22,6 +22,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
 - Leistungsmessung im Menü: misst alle Grafikstufen und Stile und schreibt einen Bericht zum Kopieren
+- Weihnachtsschmuck vom ersten Advent bis Dreikönig: Baum am Brunnen, Lichterketten, Sterne an Laternen und in Fenstern
 - Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
 - Realistischer und gemalter Stil, im Menü umschaltbar. Am PC ist zuerst der realistische an, am Handy der gemalte (der realistische lädt dort gut 6 MB nach)
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
@@ -76,6 +77,7 @@ python3 tests/run.py start sky  # nur einzelne
 
 - Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
+- Der Weihnachtsschmuck ist erfunden und zeigt nicht, wie das Dorf wirklich geschmückt ist.
 - Die Abfahrten des Busses sind nicht der echte Fahrplan.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
