@@ -5,10 +5,22 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency: # a new push to a pull request stops the run of the old one
+  group: test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
+    strategy: # side by side, each on its own machine; bench and start take longest
+      fail-fast: false
+      matrix:
+        include:
+          - { name: start, cases: start }
+          - { name: bench, cases: bench }
+          - { name: traffic, cases: traffic roads sky }
+          - { name: missions, cases: missions models bench_phone }
+    name: test (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,10 +28,10 @@ jobs:
           python-version: "3.12"
       - run: for f in game/*.js; do node --check "$f"; done
       - run: pip install -r tests/requirements.txt && playwright install --with-deps chromium
-      - run: python3 tests/run.py start bench bench_phone sky roads traffic missions models
+      - run: python3 tests/run.py ${{ matrix.cases }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.name }}
           path: tests/out
           if-no-files-found: ignore

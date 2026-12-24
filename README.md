@@ -73,7 +73,7 @@ Mehr dazu in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/DATA.md](doc
 
 ```bash
 pip install -r tests/requirements.txt && playwright install chromium
-python3 tests/run.py            # alles, etwa 16 Minuten ohne Grafikkarte
+python3 tests/run.py            # alles, etwa 10 Minuten ohne Grafikkarte
 python3 tests/run.py start sky  # nur einzelne
 ```
 

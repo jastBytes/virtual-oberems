@@ -1,7 +1,7 @@
 # Benchmark on a phone: the page dies in the realistic look, the report notes it and keeps the painted results
 import json
 
-ph = page(320, 480, phone=True)
+ph = page(320, 480, phone=True, full=True)
 ph.add_init_script("window.__bench = .01")
 ph.tap("#go"); ph.evaluate("save()"); before = ph.evaluate("localStorage.getItem('emsbachtal')"); ph.tap("#bM"); ph.tap("#bBench"); ph.screenshot(path=str(OUT / "bench_start.png")); ph.tap("#beGo")
 ph.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Stil realistisch')", timeout=600000)

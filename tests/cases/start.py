@@ -58,6 +58,7 @@ E("GLB = TH[1]; for (let i = 0; i < 900; i++) birds.update(1 / 30, BS({ x: GLB[0
 E("birds.update(.03, BS({ sun: -.5 }))"); check("no birds at night", E("Array.from(birds.mesh.geometry.attributes.iC.array).every((v, i) => i % 4 < 3 || v === 0) && Array.from(birds.mesh.geometry.attributes.iP.array).every(Number.isFinite)"))
 
 # Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
+pg.set_viewport_size({"width": 480, "height": 300}); E("quality(2)")  # from here on the picture counts, a small one will do
 E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
 E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
@@ -68,6 +69,7 @@ check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join()
 E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
 
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
+E("quality(1)")  # the finest shadows and effects are not needed any more
 E("window.T0 = performance.now(); EYE.l = 0; for (let i = 0; i < 12; i++) paint()"); pg.wait_for_function("EYE.l > 0", timeout=120000)  # a busy machine without a graphics card needs long for 12 pictures
 check("brightness is measured", E("EYE.l > .001 && EYE.l < 1"), E("[EYE.l, Math.round(performance.now() - T0) + ' ms']"))
 E("EYE.cut = false; EYE.v = 1; EYE.night = 0; EYE.seen(.03); EYE.step(.1, 0)"); check("dark: slowly brighter", E("EYE.to > 1.3 && EYE.v > 1 && EYE.v < 1.1"), E("[EYE.to, EYE.v]"))
@@ -85,6 +87,8 @@ FLAKES = """() => { const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl
 E("sim(.1); draw(); draw()"); share = E(FLAKES); check("snow flakes can be seen", share > .001, round(share, 5))
 E("$('bS').onclick()"); check("clear follows snow", E("!snow && !rain && !flakes.visible && $('bS').textContent === 'Regen'"))
 
+E("quality(0)")
+
 # Gamepad: stick walks, start pauses
 E("""window.G0 = { connected: true, mapping: 'standard', axes: [0, -1, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) }; navigator.getGamepads = () => [G0]; pad(.03); sim(.5)""")
 check("gamepad walks", E("padY > .9 && P.v > 2"), E("P.v"))
@@ -96,7 +100,7 @@ E("menu(); [P.x, P.z] = spot([60, -200], .6, .3); window.R0 = 1; R.getContext().
 pg.wait_for_function("window.R0 === undefined && !document.getElementById('go').disabled && typeof P !== 'undefined'", timeout=180000)
 check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200) < 25"), E("[P.x, P.z]"))
 
-ph = page(390, 780, phone=True)
+ph = page(390, 780, phone=True, full=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: realistic look, no capture", ph.evaluate("touch && REAL && !locked()"))
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))

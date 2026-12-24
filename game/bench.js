@@ -25,7 +25,7 @@
     ride = null; P.g.visible = true; tod = .5; snow = false; rain = place === 'Regen'; GU.uRain.value = GU.uWet.value = rain ? 1 : 0; const gl = R.getContext(), F = [], sum = [0, 0, 0, 0]; let a = await frame(), t0 = 0, u = 0, n = 0, hitch = 0; const s0 = a;
     const picture = dt => { u += dt; dragT = 9; PLACE[place](u); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
     for (;;) { const t = await frame(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else F.push(ms);
-      const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 2 : 8) && t - s0 > 1500 * X) t0 = t; } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > 3000 * X && F.length > 3) break; } }
+      const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 0 : 8) && t - s0 > 1500 * X) t0 = t; } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > 3000 * X && F.length > (X < 1 ? 0 : 3)) break; } }
     if (gl.isContextLost()) throw new Error('Grafikkontext verloren');
     const N = F.length, all = F.reduce((x, y) => x + y, 0); F.sort((x, y) => x - y); const f1 = v => +v.toFixed(1), [lo, dr, calls, tri] = sum.map(v => v / N);
     return [place, f1(1000 * N / all), f1(all / N), f1(F[Math.floor((N - 1) * .95)]), f1(F[N - 1]), f1(lo), f1(dr), Math.round(calls), Math.round(tri), $('gl').width + 'x' + $('gl').height, viewDist(), Math.round(hitch)];

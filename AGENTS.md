@@ -23,6 +23,7 @@ reuse lint                                   # licence of every file is declared
 - The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
 - The page must not request anything from other hosts. The `start` test checks this. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal`. Old saves must keep working. Reads and writes stay in try/catch.
+- Tests run with the saver graphics, because CI has no graphics card. Use `page(..., full=True)` or `quality(1)` / `quality(2)` only where the picture itself is tested, with a small window. A new case also needs a place in the matrix of `.github/workflows/test.yml`.
 
 ## Coordinates
 
