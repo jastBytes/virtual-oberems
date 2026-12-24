@@ -40,12 +40,14 @@
 - **Surroundings.** `ambient()` in `game.js` tells `ambient.js` twice a second where the player is, which trees, water, sheep and the church are near, and season, sun and weather. Birds depend on season and time of day, crickets sing on summer evenings, an owl calls in the forest at night, the bell strikes the full hours from 7 to 21. A car shuts most of it out. Which bird sings where and when the bell strikes is invented.
 - **Sound** is synthetic (`audio()`): engine, wind, tyres by surface, and the three nearest vehicles with direction and Doppler shift (`traffic`). The audio context is suspended while the game is paused or in the background (`hush`).
 - **Lost graphics.** On `webglcontextlost` the page loads again and puts the player back at the same place. Twice within two minutes a phone in the realistic look falls back to the painted one.
-- **Benchmark** (`bench.js`, menu: "Leistung messen"). Every quality level in both looks at three fixed places (village, forest, air), with fixed resolution, view distance and time of day; `adapt` is off. The state is in `sessionStorage` under `emsbachtal-bench`, and `todo[0]` overrides the look while loading, so the save stays untouched. If the page dies, the next start notes it and goes on. Nothing is sent, the player copies the report.
+- **Benchmark** (`bench.js`, menu: "Leistung messen"). Every quality level in both looks at three fixed places (village, forest, air) and in the village in rain, with fixed resolution, view distance and time of day; `adapt` is off. The state is in `sessionStorage` under `emsbachtal-bench`, and `todo[0]` overrides the look while loading, so the save stays untouched. If the page dies, the next start notes it and goes on. Nothing is sent, the player copies the report.
 
 ## Reading a benchmark report
 
 - `Bilder/s` and `ms Mittel / 95% / max` are what the player sees. They cannot beat the refresh rate given as `Bildschirm … Hz`.
-- `ms ungebremst` is one picture without that limit, processor and graphics chip one after the other. Use it to compare devices. The budget is 16.7 ms for 60 pictures per second.
-- `ms Logik` (`step`, `hud`) and `ms Zeichnen (CPU)` (draw calls) are processor time. If they are small and `ms ungebremst` is large, the graphics chip is the limit.
+- `ms möglich` is the time per picture without that limit, logic included, with processor and graphics chip working at the same time. Below 1000 / refresh rate there is room for more; `1000 / ms möglich` estimates the pictures per second the device could do. It is an estimate: chips change their clock speed with the load. Report 1 had `ms ungebremst` instead, where both waited for each other, so its values are too high and cannot be compared.
+- `ms Logik` (`step`, `hud`) and `ms Zeichnen (CPU)` (draw calls) are processor time. If they are small and `ms möglich` is large, the graphics chip is the limit.
+- `voll` is the best the automatic can reach on the device: finest resolution, widest view. The other levels use the values the game starts with.
+- `Regen` is the way through the village again, with wet streets.
 - `ms Ruckler beim Umschalten` is the longest picture while warming up, mostly shaders being compiled.
 - Compare the resolution too: levels and devices draw different numbers of pixels. Safari reports neither the exact graphics chip nor the model, hence the field for the device name.

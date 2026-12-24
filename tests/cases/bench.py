@@ -16,9 +16,10 @@ pg.click("#beGo")
 pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Luft')", timeout=300000)
 pg.screenshot(path=str(OUT / "bench_run.png"))
 text = report(pg); print(text)
-rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 12 and not l.startswith("Grafik")]
-check("report has every level, place and look", len(rows) == 18 and "Stil realistisch" in text and "Stil gemalt" in text and "ABGEBROCHEN" not in text, len(rows))
+rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 13 and not l.startswith("Grafik")]
+check("report has every level, place and look", len(rows) == 32 and "Stil realistisch" in text and "Stil gemalt" in text and "ABGEBROCHEN" not in text, len(rows))
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:7] + r[9:11]))
+check("full level has the widest view", all((r[0].startswith("maximal voll")) == (r[12] == "320") for r in rows))
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
 pg.screenshot(path=str(OUT / "bench_report.png"))
