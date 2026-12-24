@@ -20,7 +20,8 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 |---|---|
 | Altes Rathaus, Feuerwehrhaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
 | Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
-| Kindergarten, Deutsches Haus | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
+| Kindergarten | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
+| Deutsches Haus, Fassaden, Mauern und Markierungen an der Durchgangsstraße (Frankfurter Straße, Hauptstraße) | Eigene Aufnahme aus dem fahrenden Auto, Dezember 2026; Lage nach Vermessung und Luftbild. Vereinfacht nachgebaut, Rückseiten und verdeckte Teile sind erfunden |
 
 Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 

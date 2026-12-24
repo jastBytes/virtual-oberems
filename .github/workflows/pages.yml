@@ -1,4 +1,4 @@
-# Publishes game/ to GitHub Pages. Turn it on once: Settings > Pages > Source: GitHub Actions
+# Publishes game/ to GitHub Pages.
 name: Pages
 on:
   push:

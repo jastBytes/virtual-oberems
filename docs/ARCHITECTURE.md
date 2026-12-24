@@ -6,7 +6,7 @@
 | `season.js` | Season by date or menu, leaf atlas and bare trees per season |
 | `real.js` | Realistic desktop look: texture arrays, materials, leaf-card trees, sky light |
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
-| `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes |
+| `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`; everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
 | `fx.js` | Optional desktop effects (occlusion, bloom), quality level 2 only |
 | `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops |
