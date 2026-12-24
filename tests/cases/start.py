@@ -21,6 +21,14 @@ check("freed mouse pauses", E("paused"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
 
+# Photo: a postcard that can be saved, the game waits meanwhile
+E("document.exitPointerLock()"); E("paused && menu()"); E("navigator.canShare = () => true; navigator.share = async d => { window.SHARED = d.files[0].name; }; photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000)
+check("photo pauses the game", E("paused && $('menu').classList.contains('off')")); pg.wait_for_function("$('phI').naturalWidth > 0", timeout=30000); check("postcard has a picture", E("$('phI').naturalWidth === card.w && card.w >= 1080 && card.file.size > 40000 && /^oberems-[a-z0-9-]+\\.jpg$/.test(card.file.name)"), E("[card.w, card.h, card.file.size, card.file.name]"))
+pg.click("#phT"); check("photo can be shared", E("SHARED === card.file.name"))
+with pg.expect_download() as dl: pg.click("#phS")
+check("photo can be saved", dl.value.suggested_filename.endswith(".jpg")); pg.keyboard.press("KeyM"); check("game goes on after the photo", E("!paused && !card && $('photo').classList.contains('off') && $('menu').classList.contains('off')"))
+pg.wait_for_timeout(2000); check("no menu after the photo", E("!paused")); check("resolution is as before", E("Math.abs($('gl').width - innerWidth * PR[pi]) < 2"), E("[$('gl').width, innerWidth, PR[pi]]"))
+
 # Sound: quiet while paused; vehicles close by are heard
 E("menu()"); pg.wait_for_timeout(400)
 check("sound stops in the pause", E("paused && AC.state === 'suspended'"))
@@ -30,7 +38,7 @@ E("NPC[0].idle = 0; for (const c of CARS) c.of = null; sim(.2); { const n = NPC[
 check("vehicle close by is heard", E("CARS.some(c => c.of === NPC[0])"))
 
 # Surroundings: the fountain is heard close by only, the bell strikes the hour, an owl calls in the forest at night
-E("[P.x, P.z] = [START[0], START[1]]; sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .02", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
+E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .02", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
 E("""window.SND = { x: 0, z: 0, yaw: 0, up: 0, shut: 0, sun: .5, sea: 1, rain: 0, snow: false, trees: [], wood: 0, hour: 8.999, fountain: [500, 0], church: [20, 0], sheep: [], stream: 99 }; window.AMT = AC.currentTime;
   window.amb = (n, o) => { Object.assign(SND, o); for (let i = 0; i < n; i++) AMB.update(AMT += .5, SND); return AMB.log; }; AMB.log = {}; amb(1); amb(1, { hour: 9.001 })""")
 check("bell strikes nine", E("AMB.log.bell") == 9); check("bell is quiet when the clock is moved", E("amb(1, { hour: 14.5 }).bell") == 9)

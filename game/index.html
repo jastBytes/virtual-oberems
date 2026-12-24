@@ -19,6 +19,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #top{right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
 #top button,.pill{background:var(--paper);border-radius:22px;padding:0 14px}
 #score{right:12px;top:64px;background:var(--pine);color:#fff;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;text-align:right}
+#bF{right:12px;top:102px;pointer-events:auto}#photo{z-index:55}#photo .card{max-width:760px;max-height:100%;display:flex;flex-direction:column}#photo .row{border:0}#phI{display:block;max-width:100%;min-height:0;max-height:70vh;margin:0 auto;object-fit:contain;border-radius:4px;box-shadow:0 2px 14px #0004;user-select:auto;-webkit-user-select:auto}
 #goal{left:50%;top:12px;transform:translateX(-50%);width:min(380px,calc(100vw - 330px));background:var(--pine);color:#fff;border-radius:16px;padding:8px 14px;text-align:center;line-height:1.2}
 #goal b{color:var(--sun);font-size:18px;display:block}#arrow{display:inline-block;width:0;height:0;border:8px solid transparent;border-bottom:16px solid var(--sun);border-top:0;margin-right:8px;vertical-align:-2px}
 #speed{left:50%;bottom:16px;transform:translateX(-50%);color:#fff;text-shadow:0 2px 6px #0009;font-weight:800;font-size:34px;text-align:center;line-height:1;white-space:nowrap}#speed small{display:block;font-size:14px;font-weight:700}
@@ -45,16 +46,17 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div id="ui" class="off">
 <canvas id="mini" class="hud" width="256" height="256" aria-label="Karte öffnen"></canvas><div id="place" class="hud"></div>
 <div id="top" class="hud"><button id="bT">Zeit</button><button id="bS">Regen</button><button id="bM">Menü</button></div>
-<div id="score" class="hud"></div>
+<div id="score" class="hud"></div><button id="bF" class="hud pill">Foto</button>
 <div id="goal" class="hud off"><b id="gT"></b><i id="arrow"></i><span id="gD"></span></div>
 <div id="speed" class="hud"></div><button id="hint" class="hud off"></button>
 <div id="stick" class="hud"><div id="knob"></div></div>
 <div id="pad" class="hud"><button id="pC">Kamera</button><button id="pR">Hupe</button><button id="pJ">Springen</button><button id="pE" class="main">Aktion</button></div>
 </div>
 <div id="msg" class="hud" role="status"></div>
+<div id="photo" class="sheet off"><div class="card"><img id="phI" alt="Postkarte mit dem Bild aus dem Spiel"><div class="row"><button id="phX">Zurück</button><span style="display:flex;gap:10px"><button id="phS">Speichern</button><button id="phT">Teilen</button></span></div></div></div>
 <div id="menu" class="sheet off"><div class="card"><div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Pause</h2><button id="bGo">Weiterspielen</button></div><canvas id="big" width="1200" height="600"></canvas>
 <p id="mStat"></p><div id="mList"></div>
-<p><b>Tastatur:</b> WASD bewegen, Umschalt rennen, Leertaste springen oder bremsen, E Aktion, C Kamera, H Hupe, T Uhrzeit, N Wetter. Maus: umsehen. Escape: Pause und zurück.</p>
+<p><b>Tastatur:</b> WASD bewegen, Umschalt rennen, Leertaste springen oder bremsen, E Aktion, C Kamera, H Hupe, F Foto, T Uhrzeit, N Wetter. Maus: umsehen. Escape: Pause und zurück.</p>
 <div class="row"><span id="ecoT">Grafik: schön</span><button id="bEco">Sparsam</button></div><div class="row" id="rowSt"><span id="stT">Stil: realistisch</span><button id="bSt">Gemalt</button></div><div class="row"><label for="selVd">Sichtweite</label><select id="selVd"><option value="">automatisch</option><option value="nah">nah</option><option value="mittel">mittel</option><option value="weit">weit</option></select></div><div class="row"><label for="selSea">Jahreszeit</label><select id="selSea"><option value="">nach Datum</option><option value="0">Winter</option><option value="1">Frühling</option><option value="2">Sommer</option><option value="3">Herbst</option></select></div><div class="row"><span>Wie schnell läuft es auf diesem Gerät?</span><button id="bBench">Leistung messen</button></div><div class="row"><span>Woher die Daten stammen</span><button id="bCred2">Quellen</button></div><div class="row"><span>Feststecken? Zurück zum Dorfplatz.</span><button id="bHome">Zurücksetzen</button></div><div class="row"><span></span><button id="bClose">Weiterspielen</button></div></div></div>
 <div id="start" class="sheet"><div><h1>Emsbachtal</h1><p>Das echte Oberems als offene Spielwelt: durchs Dorf laufen, über die Hauptstraße fahren, vom Segelflugplatz abheben und auf den Hühnerberg wandern.</p><button class="go" id="go" disabled>Lädt …</button>
 <button class="cred" id="bCred">Quellen und Lizenzen</button><small>Geodaten: <a href="https://hvbg.hessen.de" target="_blank" rel="noopener">HVBG</a> · © GeoBasis-DE / <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026) <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL). Alle Daten verändert.</small></div></div>
