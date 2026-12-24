@@ -5,7 +5,7 @@
 | `index.html` | HUD, menu, credits, loader (geodata, models, materials, then the scripts in order) |
 | `season.js` | Season by date or menu, leaf atlas and bare trees per season |
 | `real.js` | Realistic desktop look: texture arrays, materials, leaf-card trees, sky light |
-| `models.js` | Realistic look: cars, bus, tractor and people. Reads `cars.bin` and `people.bin` |
+| `models.js` | Realistic look: cars, bus, tractor and people, read from `cars.bin` and `people.bin`. Sheep (`realSheep`: fleece made of shells with holes, one skeleton) and glider (`realGlider`) are made in code with `Skin` |
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`; everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |

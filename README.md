@@ -10,6 +10,10 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 |---|---|---|
 | ![Herbst](docs/images/autumn.jpg) | ![Straße](docs/images/street.jpg) | <img src="docs/images/phone.jpg" width="180" alt="Handy"> |
 
+| Schafe hüten | Segelflug |
+|---|---|
+| ![Schafe](docs/images/sheep.jpg) | ![Segelflugzeug](docs/images/glider.jpg) |
+
 ## Was drin ist
 
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
