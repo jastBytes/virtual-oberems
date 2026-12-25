@@ -112,7 +112,7 @@ function collide(p, r, high) {
 }
 
 // ---- landmarks and collectibles ---------------------------------------------
-const RUNWAY = [[-130, -236], [-640, -712]];
+const RUNWAY = [[-645, -795], [-150, -300]]; // start on the rise in the north-west, view and winch towards the village
 const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650]].map(([n, x, z]) => ({ n, x, z }));
 
 // Height of the drawn road surface: the road triangles, indexed by 6 m cells. surf() is what wheels and feet stand on.
