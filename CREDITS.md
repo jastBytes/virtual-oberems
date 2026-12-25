@@ -20,9 +20,10 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 
 | Ort | Vorlage |
 |---|---|
-| Altes Rathaus, Feuerwehrhaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
+| Altes Rathaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
 | Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
-| Kindergarten | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
+| Feuerwehrhaus | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons, und Außenaufnahmen auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026); Größe und Dach nach Vermessung und Luftbild. Vereinfacht nachgebaut, die Rückseite ist erfunden |
+| Kindergarten | Nach je einer Außenaufnahme bei der [Kirchengemeinde](https://www.xn--lukasgemeinde-glashtten-upc.org/kita-oberems) (im Kita-Konzept) und bei [webKITA](https://www.webkita.de/glashuetten/details/einrichtung/2) (abgerufen Dezember 2026); Größe, Dächer, Schuppen und Zaun nach Vermessung und Luftbild. Vereinfacht nachgebaut. Ostseite mit Eingang und Schild, Mitte der Südseite, Sandkasten und Klettergerüst sind erfunden |
 | Deutsches Haus, Fassaden, Mauern und Markierungen an der Durchgangsstraße (Frankfurter Straße, Hauptstraße) | Eigene Aufnahme aus dem fahrenden Auto, Dezember 2026; Lage nach Vermessung und Luftbild. Vereinfacht nachgebaut, Rückseiten und verdeckte Teile sind erfunden |
 | Kopfsteinpflaster auf dem Brunnenplatz, in der Gasse nach Süden und im Hof daneben | Eigene Ortskenntnis. Umriss nach den Hausfronten, das Muster ist nicht das echte |
 | Kfz-Werkstatt (Eckgasse), Tagungshotel Collegium (Wüstemser Straße), Dach und Parkplatzseite des Deutschen Hauses | Nach Außenaufnahmen auf den Websites der Betriebe ([kfz-lau.de](http://www.kfz-lau.de), [collegium-glashuetten.de](https://www.collegium-glashuetten.de), [zdhs.de](https://www.zdhs.de), abgerufen Dezember 2026); Form nach Vermessung. Vereinfacht nachgebaut, ohne Logos. Nicht abgebildete Seiten und die geparkten Autos sind erfunden |
