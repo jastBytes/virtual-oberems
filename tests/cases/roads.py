@@ -9,6 +9,11 @@ bad = [f for f in found if f[3] < -1.6 and "onBeforeC" not in f[5] and "rpaint" 
 check("no building part on a road", not bad, bad[:5])
 print("       narrow spots:", [f[:5] for f in found if -1.6 <= f[3] < -.8 and "onBeforeC" not in f[5] and "rpaint" not in f[5] and "rcar" not in f[5]])
 
+# Pavements stop at side streets and run through where one piece of a street follows the other
+bad = pg.evaluate("""(() => { const o = []; for (const r of ROADS) { if (r.k === 'p') continue; const p = resample(r.p, .5); for (let i = 1; i < p.length - 1; i++) { const dx = p[i + 1][0] - p[i - 1][0], dz = p[i + 1][1] - p[i - 1][1], l = Math.hypot(dx, dz) || 1; for (let u = .8 - r.w / 2; u <= r.w / 2 - .8; u += .4) { const x = p[i][0] - dz / l * u, z = p[i][1] + dx / l * u; if (PV.has(pvk(x, z))) o.push([r.n, Math.round(x), Math.round(z)]); } } } return o; })()""")
+check("no pavement on a road", not bad, [len(bad), bad[:5]])
+check("pavement has no gap where a street goes on", pg.evaluate("[[-1, -357], [6, -357]].every(p => PV.has(pvk(...p)))"))
+
 # Things measured in the surface model: off the roads, solid, and surveyed houses that no longer stand leave nothing behind
 bad = pg.evaluate("""D0.Y.filter(([x, z, w, d, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].some(([a, b]) => roadAt(x + a * w / 2 * Math.cos(r) + b * d / 2 * Math.sin(r), z - a * w / 2 * Math.sin(r) + b * d / 2 * Math.cos(r), q => q.k !== 'p').d < .3))""")
 check("sheds and carports keep off the roads", not bad, bad[:5])
