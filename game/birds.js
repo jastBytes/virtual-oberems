@@ -10,14 +10,14 @@ function makeBirds(scene, TH) {
   for (const s of [-1, 1]) { const E = [[.08, .22, -.2], [.42, .26, -.17], [.72, .2, -.14], [1.02, .02, -.13]], L = (e, k) => [s * e[0], .3, e[k]]; for (let i = 0; i < 3; i++) { const a = L(E[i], 1), b = L(E[i + 1], 1), d = L(E[i], 2), e = L(E[i + 1], 2), l = 1 - i * .12; s > 0 ? (tri(a, b, d, l, 1), tri(b, e, d, l, 1)) : (tri(a, d, b, l, 1), tri(b, d, e, l, 1)); } }
   for (const [k, A, z] of [['position', v, 3], ['normal', n, 3], ['aC', c, 1], ['aW', w, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(A, z));
   const at = (k, z) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * z), z); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }, iP = at('iP', 4), iR = at('iR', 4), iC = at('iC', 4); // place and heading; pitch, bank, beat of the wings, folded; colour and size
-  const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, toneMapped: false, uniforms: { uCam: GU.uCam, uDay: GU.uDay, uLd: GU.uLd, uLp2: GU.uLp2, uAs: GU.uAs, uAb: GU.uAb, uAir: GU.uAir },
-    vertexShader: `attribute float aC,aW;attribute vec4 iP,iR,iC;uniform vec3 uCam,uAs,uAb;uniform vec4 uAir;uniform float uDay;varying vec4 vC;
+  const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, toneMapped: false, uniforms: { uCam: GU.uCam, uDay: GU.uDay, uLd: GU.uLd, uLp2: GU.uLp2, uAs: GU.uAs, uAb: GU.uAb, uAir: GU.uAir, uFog: GU.uFog, uFogE: GU.uFogE, uFogC: GU.uFogC },
+    vertexShader: `attribute float aC,aW;attribute vec4 iP,iR,iC;uniform vec3 uCam,uAs,uAb;uniform vec4 uAir;uniform float uDay;varying vec4 vC;${VFOG}
       mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
       void main(){vec3 p=position,q=normal;if(aW>.5&&aW<1.5){float s=sign(p.x),x=abs(p.x),a=iR.z*(1.-iR.w),b=a*.8+.12*(1.-iR.w),k=min(x,.42),h=max(x-.42,0.);float X=k*cos(a)+h*cos(a-b*.5),Y=k*sin(a)+h*sin(a-b*.5);p=vec3(s*mix(X,.13+x*.03,iR.w),p.y+mix(Y,-.02-x*.05,iR.w),mix(p.z-h*h*.35,p.z*.6-x*.45,iR.w));q=normalize(vec3(-s*sin(a)*(1.-iR.w)+s*iR.w,1.,0.));}
         if(aW<1.5){p.yz=r2(iR.x)*p.yz;q.yz=r2(iR.x)*q.yz;p.y-=.25;p.xy=r2(-iR.y)*p.xy;q.xy=r2(-iR.y)*q.xy;p.y+=.25;}else if(iR.w<.99)p*=0.;
         p.xz=r2(iP.w)*p.xz;q.xz=r2(iP.w)*q.xz;vec4 W=viewMatrix*vec4(iP.xyz+p*iC.w,1.);gl_Position=projectionMatrix*W;if(iC.w<=0.)gl_Position=vec4(2.,2.,2.,1.);
         vec3 V=normalize(iP.xyz-uCam);if(dot(q,V)>0.&&aW>.5)q=-q;vec3 l=iC.rgb*aC*(uAb*(.55+.35*q.y)+vec3(1.,.95,.85)*max(dot(q,normalize(uAs)),0.)*.75*uDay)*mix(.25,1.,uDay);float f=1.-exp(-length(W.xyz)*uAir.y*.6);
-        vC=aW>1.5?vec4(0.,0.,0.,.3*smoothstep(60.,20.,length(W.xyz))):vec4(mix(l,uAb,f),1.);if(aW>1.5)gl_Position.z-=.0004*gl_Position.w;}`,
+        vC=aW>1.5?vec4(0.,0.,0.,.3*smoothstep(60.,20.,length(W.xyz))):vec4(mix(l,uAb,f),1.);vec4 vf=vfog(iP.xyz-uCam,vec3(0.,1.,0.),vec3(0.));if(aW>1.5)vC.a*=1.-vf.a;else vC.rgb=mix(vC.rgb,vf.rgb,vf.a);if(aW>1.5)gl_Position.z-=.0004*gl_Position.w;}`,
     fragmentShader: LATE + 'varying vec4 vC;void main(){' + LATED + 'gl_FragColor=vC;}' });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; g.instanceCount = N; scene.add(mesh);
   // places to sit: squares in the village, open fields far from roads, trees and houses

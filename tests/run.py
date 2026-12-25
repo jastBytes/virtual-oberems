@@ -58,7 +58,7 @@ def main():
                 check("game loads", pg.evaluate("!document.getElementById('go').disabled"))
                 pg.wait_for_function("PHOTO.ok")
                 pg.evaluate(HELPERS)
-                pg.evaluate("live = false")
+                pg.evaluate("live = false; WX.auto = false")  # the real time and the weather of the day would make every run different
                 full or pg.evaluate("quality(0)")
                 return pg
 
