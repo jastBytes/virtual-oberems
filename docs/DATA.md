@@ -8,11 +8,15 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 |---|---|
 | `h`, `hf` | Heights in cm: 8 m grid as row deltas, and which tiles are refined |
 | `B`, `R` | Surveyed houses (position, roof planes, walls) and their roof colours, panels, windows, chimneys |
-| `b`, `bx` | Simple houses outside the survey as rectangles, and which of them are replaced by `B` |
+| `b`, `bx` | Simple houses outside the survey as rectangles (height of the ridge from the surface model), and which of them are replaced by `B` (`i`) or not drawn at all (`-i-1`) |
+| `gone` | Houses of `B` that no longer stand |
+| `Y` | Sheds, garages, carports, annexes missing in `B`: x, z, width, depth, turn, height of eaves and ridge, roof colour, 1 = open roof on posts |
+| `hg` | Hedges: both ends and height |
+| `W` | Retaining walls: both ends and height of the step, high side to the right |
 | `A`, `X` | House numbers and cadastral building parts |
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
-| `f`, `fv` | Parcel lines and where a hedge grows on them |
+| `f`, `fv` | Parcel lines and where a hedge of `hg` grows on them, so that no fence is drawn there (1 = hedge, one digit per 2 m) |
 | `t`, `S`, `P` | Trees, shrubs, pools |
 | `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
 
@@ -45,6 +49,7 @@ python3 ../build.py                # and so on
 | 5 | `gardens.py`, `paint.py` | Trees, hedges, pools; painted ground maps. Saved as `stages/before_fix.json` |
 | 5b | `yard.py` | Meadow of the substation, painted as paving before; works on the committed maps |
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
+| 6b | `objects.py` | Hedges, shrubs, sheds, retaining walls and heights of simple houses from the surface model minus the terrain (1 m) and the photo. Works on the finished `data.json`, can be repeated; run it after changes to roads or trees |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
 | 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
@@ -53,6 +58,10 @@ python3 ../build.py                # and so on
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 
-`stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
+`stages/before_roads.json` still contains the OpenStreetMap part under `osm`. `survey.py` fetches the 1 m terrain and surface model into the folder `SURVEY`.
+
+How `objects.py` decides: a hedge is green, 0.7 to 3.4 m high, at least 6 m long and not the edge of a taller crown (about 9 in 10 of a random sample were hedges or rows of shrubs in the photo). Sheds and walls are found by height and by steps in the ground, but only those confirmed by eye in the photo are kept, as the lists `SEEN` and `WALLS` in the script. A 1 m raster shows no thin walls, so many real garden walls are missing. Walls, doors, posts and masonry are invented.
+
+Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 
 Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. `npm run bundle` in `tools/three/` rebuilds Three.js.

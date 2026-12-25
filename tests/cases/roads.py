@@ -9,6 +9,14 @@ bad = [f for f in found if f[3] < -1.6 and "onBeforeC" not in f[5] and "rpaint" 
 check("no building part on a road", not bad, bad[:5])
 print("       narrow spots:", [f[:5] for f in found if -1.6 <= f[3] < -.8 and "onBeforeC" not in f[5] and "rpaint" not in f[5] and "rcar" not in f[5]])
 
+# Things measured in the surface model: off the roads, solid, and surveyed houses that no longer stand leave nothing behind
+bad = pg.evaluate("""D0.Y.filter(([x, z, w, d, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].some(([a, b]) => roadAt(x + a * w / 2 * Math.cos(r) + b * d / 2 * Math.sin(r), z - a * w / 2 * Math.sin(r) + b * d / 2 * Math.cos(r), q => q.k !== 'p').d < .3))""")
+check("sheds and carports keep off the roads", not bad, bad[:5])
+check("sheds are solid, hedges have a sound height", pg.evaluate("D0.Y.length > 100 && D0.Y.every(y => y[8] || collide({ x: y[0], z: y[1] }, .1)) && D0.hg.length > 300 && D0.hg.every(h => h[4] >= .7 && h[4] <= 4.2)"))
+check("nothing is left of houses that are gone", pg.evaluate("D0.gone.every(k => REAL_SKIP.has(k) && !collide({ x: D0.B[k][0], z: D0.B[k][2] }, .1))"))
+inside = pg.evaluate("[...VEH.filter(v => v.x !== undefined), ...NPC, P].filter(o => D0.Y.some(([x, z, w, d, r, , , , open]) => { const X = o.x - x, Z = o.z - z, c = Math.cos(r), s = Math.sin(r); return !open && Math.abs(X * c - Z * s) < w / 2 && Math.abs(X * s + Z * c) < d / 2; })).map(o => [o.x, o.z])")
+check("nobody stands in a shed", not inside, inside)
+
 # Fields: open land only, nothing grows or lies on roads, in the airfield, the substation or the sheep's meadow; bales can be hit
 HOOK = """(() => { let m; scene.traverse(o => { if (o.isMesh && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'ground') m = o.material; }); const s = { uniforms: {}, ...THREE.ShaderLib.standard }; s.uniforms = {}; m.onBeforeCompile(s); return s.fragmentShader.includes('texelFetch(uFp') && s.uniforms.uFi === GU.uFi; })()"""
 pg = page(400, 300, season=3)
