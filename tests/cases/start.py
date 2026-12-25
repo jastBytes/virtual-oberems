@@ -105,6 +105,17 @@ ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: realistic look, no capture", ph.evaluate("touch && REAL && !locked()"))
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_real.png"))
+
+# Strong phones: the highest level has effects, finer shadows and a thicker meadow. It is only picked by hand
+GRASS = "scene.children.filter(m => m.isInstancedMesh && m.visible && /^grass/.test(m.material.customProgramCacheKey())).reduce((n, m) => n + m.count, 0)"
+ph.evaluate("window.AT = [P.x, P.z]; P.x = 60; P.z = 330; P.y = H(P.x, P.z); sim(1); draw()"); g = ph.evaluate(GRASS)
+check("phone: starts without the highest level", ph.evaluate("S.q === 1 && !fxOn && sun.shadow.mapSize.x === 1024"))
+ph.evaluate("quality(2); sim(1); draw(); draw()"); g2 = ph.evaluate(GRASS)
+check("phone: highest level", ph.evaluate("fxOn && !!fx && sun.shadow.mapSize.x === 2048 && GU.uMir.value === 0") and g2 > g * 2, (g, g2))
+check("phone: triangle budget on the highest level", ph.evaluate("R.info.render.triangles") < 1200000, round(ph.evaluate("R.info.render.triangles")))
+ph.screenshot(path=str(OUT / "phone_max.png"))
+ph.evaluate("quality(1); sim(.1); draw()"); check("phone: back to the thin meadow", 0 < ph.evaluate(GRASS) <= g + 50, ph.evaluate(GRASS))
+ph.evaluate("[P.x, P.z] = AT; P.y = H(P.x, P.z); sim(1); draw()")
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 
 # View distance: automatic follows the frame rate, a picked level stays, further from the air
@@ -136,9 +147,9 @@ check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,2
 ph.evaluate(f"(()=>{{{fast};{slow}}})()")
 check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
 reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("REAL && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
-ph.evaluate("S.sea = 0; S.xmas = 1; save()")
+ph.evaluate("S.sea = 0; S.xmas = 1; S.q = 2; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
-check("phone: lost graphics forget the level", ph.evaluate("REAL && !S.lv && viewDist() === 90"))
+check("phone: lost graphics forget the level", ph.evaluate("REAL && !S.lv && S.q === 1 && viewDist() === 90"))
 check("Christmas decoration, realistic", ph.evaluate(XM), ph.evaluate("xmas"))
 ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
 check("phone: realistic triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
