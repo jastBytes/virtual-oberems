@@ -27,7 +27,7 @@ const TH = [[620,150],[850,300],[1100,250],[560,320],[960,560],[380,430]].map(W)
 const START = spot([world.fountain[0] + .5, world.fountain[1] + 6], .6, .1);
 // ---- characters ------------------------------------------------------------
 PAINT = MATS.paint();
-const PLAYER = randomPerson();
+const PLAYER = (() => { const K = 'emsbachtal-who'; let n = null; try { n = sessionStorage.getItem(K); } catch (e) {} n = n !== null && RM.P.h.who[n] ? +n : randomPerson(); try { sessionStorage.setItem(K, n); } catch (e) {} return n; })(); // drawn by lot, then the same person until the tab is closed: settings load the page again
 const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(PLAYER) }; P.y = H(P.x, P.z); scene.add(P.g);
 
 // ---- vehicles -------------------------------------------------------------
