@@ -20,7 +20,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 
 ## `game/far.bin`, `game/far.webp`
 
-Made by `far.py` for the land up to 9.6 km around the map. `far.bin` has three height grids (32, 96 and 256 m) from the Terrain Tiles, for each node the share of forest and of conifers (basemap.de) and for each 12 m cell of the strip next to the map whether a tree stands there. `far.webp` holds the colours: orthophotos of the HVBG, matched to the painted ground inside. Its axes are true to scale inside the map and squeezed outside. Clearings in the photo count as open land. The exact layout is described at the top of the script.
+Made by `far.py` for the land up to 9.6 km around the map. `far.bin` has three height grids (32, 96 and 256 m) from the Terrain Tiles, for each node the share of forest and of conifers (basemap.de) and for each 12 m cell of the strip next to the map whether a tree stands there, then streets and tracks close to the map as lines. `far.webp` holds the colours: orthophotos of the HVBG, matched to the painted ground inside. Its axes are true to scale inside the map and squeezed outside. Clearings in the photo count as open land. The exact layout is described at the top of the script.
 
 ## Rebuilding
 

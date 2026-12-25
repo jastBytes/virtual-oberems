@@ -11,7 +11,9 @@ const LAND = (() => {
   // the finest grid that reaches this far, blended into the next one over its last cells
   const mix = (x, z, f) => { let r = null; for (let n = G.length - 1; n >= 0; n--) { const g = G[n], k = Math.min(x - g.x, g.x + (g.w - 1) * g.s - x, z - g.z, g.z + (g.h - 1) * g.s - z) / g.s / 4; if (k > 0 || !r) { const v = f(g, x, z); r = r === null ? v : r + (v - r) * Math.min(k, 1); } } return r; };
   const raw = (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.y[k]));
-  return { trees: new Uint8Array(buf, o), raw, wood: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] >> 4)) / 15, firs: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] & 15)) / 15 };
+  const nt = 4708; // bytes of the strip of trees, see far.py
+  const trees = new Uint8Array(buf, o, nt), lines = []; for (o += nt; o < buf.byteLength;) { const w = V.getUint8(o) / 10, n = V.getUint8(o + 1), p = []; for (let i = 0; i < n; i++) p.push([V.getInt16(o + 2 + i * 4, true) / 2, V.getInt16(o + 4 + i * 4, true) / 2]); o += 2 + n * 4; lines.push({ w, p }); }
+  return { trees, lines, raw, wood: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] >> 4)) / 15, firs: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] & 15)) / 15 };
 })();
 // Height of the ground, inside the map H(). At the edge both are the same, the difference between the two sources fades out behind it
 function landH(x, z) { const d = landEdge(x, z); if (!LAND || !d) return H(x, z); const r = LAND.raw(x, z); return d > 240 ? r : r + (H(x, z) - LAND.raw(clamp(x, BX0, BX1), clamp(z, BZ0, BZ1))) * (1 - sstep(0, 240, d)); }
@@ -35,8 +37,12 @@ function makeLand(scene) {
   // the ground like inside the map; forest further away is drawn as a relief of crowns, lit from the side of the sun
   const leaf = ['vec3(.082,.066,.05)', 'vec3(.085,.115,.03)', 'vec3(.05,.08,.022)', 'vec3(.17,.088,.02)'][SEA];
   const m = patch(LMat({ map }), 'land', { vh: 'attribute vec2 aF;varying vec2 vF;', vb: 'vF=aF;', fh: 'varying vec2 vF;' + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), wet: 'pv*(1.-vF.x)', fn: REAL ? NRM('(1.-vF.x)') : '', fr: REAL ? 'roughnessFactor=mix(clamp(tn.z+.05,.6,1.),1.,vF.x);' : '',
-    fc: (REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);{vec2 k=vWp.xz*.115;float a=ns(k)*.7+ns(k*2.3+5.)*.3,b=ns(k+uAs.xz*.55)*.7+ns(k*2.3+5.+uAs.xz*.55)*.3,e=ns(vWp.xz*.011),fi=smoothstep(.35,.65,vF.y+(ns(vWp.xz*.031+9.)-.5)*.9);vec3 c=mix(' + leaf + '*(.7+.6*ns(k*.7+3.)),vec3(.024,.043,.021),fi)*clamp(1.+(a-b)*2.6+(a-.5)*.9,.25,2.)*(.75+.5*e);c=mix(c,vec3(.8,.86,.94),uSnow*(.35+.45*a));diffuseColor.rgb=mix(diffuseColor.rgb,c,smoothstep(.15,.6,vF.x));}' });
+    fc: (REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);{vec2 k=vWp.xz*.115;float a=ns(k)*.7+ns(k*2.3+5.)*.3,b=ns(k+uAs.xz*.55)*.7+ns(k*2.3+5.+uAs.xz*.55)*.3,e=ns(vWp.xz*.011),fi=smoothstep(.35,.65,vF.y+(ns(vWp.xz*.031+9.)-.5)*.9);vec3 c=mix(' + leaf + '*(.7+.6*ns(k*.7+3.)),vec3(.024,.043,.021),fi)*clamp(1.+(a-b)*2.6+(a-.5)*.9,.25,2.)*(.75+.5*e);c=mix(c,vec3(.8,.86,.94),uSnow*(.4+.4*a));diffuseColor.rgb=mix(diffuseColor.rgb,c,smoothstep(.15,.6,vF.x));}' });
   const M = new THREE.Mesh(g, m); M.renderOrder = 3; M.receiveShadow = true; M.frustumCulled = false; scene.add(M);
+
+  // streets and tracks run on for a few hundred metres, a little above the ground and pulled towards the eye in the depth buffer, because the ground triangles are coarser
+  const W = new Geo(), TR = new Geo(); for (const { w, p } of LAND.lines) { const Q = resample(p, LOWEND ? 16 : 8), up = w > 3.3 ? .22 : .08, side = (i, k) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = Q[i][0] - (b[1] - a[1]) / l * w / 2 * k, z = Q[i][1] + (b[0] - a[0]) / l * w / 2 * k; return [x, landH(x, z) + up + landEdge(x, z) * .0015, z]; }; for (let i = 1; i < Q.length; i++) (w > 3.3 ? W : TR).quad(side(i - 1, -1), side(i - 1, 1), side(i, 1), side(i, -1), w > 5 ? '#5b5d62' : w > 3.3 ? '#696a6e' : '#93835c'); }
+  const dirt = patch(VC(), 'dirt', { fc: 'diffuseColor.rgb*=.75+.5*ns(vWp.xz*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.9),uSnow*.75);' }); for (const [g, m] of [[W, MATS.road()], [TR, dirt]]) { m.polygonOffset = true; m.polygonOffsetFactor = -6; m.polygonOffsetUnits = -40; const M = new THREE.Mesh(g.make(), m); M.receiveShadow = true; M.renderOrder = 1; scene.add(M); }
 
   // --- summit of the Großer Feldberg. Places: OpenStreetMap. Heights: radio tower 69.13 m (concrete 21.2, steel 17.65, wood 30.28), tubular mast of the Hessischer Rundfunk 116.17 m, lookout tower 40 m.
   // Colours, the heights of the houses, the thickness of the masts and all details are invented
