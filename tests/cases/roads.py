@@ -21,9 +21,11 @@ check("colour of a field can be asked for", pg.evaluate("fieldRGB(...BALES[0]).e
 
 # Smooth ride: how far the road surface leaves a straight line over 10 m (root mean square, m). Before the roads were graded: 0.13 on the B8
 pg = page(300, 200)
-rough = pg.evaluate("""(() => { const by = {}; for (const r of ROADS) { if (r.k === 'p') continue; const y = resample(r.p, 1).map(p => surf(p[0], p[1])), o = by[r.k] = by[r.k] || [0, 0]; for (let i = 5; i < y.length - 5; i++) { o[0] += (y[i - 5] - 2 * y[i] + y[i + 5]) ** 2; o[1]++; } }
-  for (const k in by) by[k] = Math.sqrt(by[k][0] / by[k][1]); return by; })()""")
-check("roads are smooth", rough["b"] < .015 and rough["l"] < .025 and rough["s"] < .05, {k: round(v, 3) for k, v in rough.items()})
+rough = pg.evaluate("""(() => { const by = {}; for (const r of ROADS) { if (r.k === 'p') continue; const y = resample(r.p, 1).map(p => surf(p[0], p[1])), o = by[r.k] = by[r.k] || [0, 0, 0]; for (let i = 5; i < y.length - 5; i++) { const c = Math.abs(y[i - 5] - 2 * y[i] + y[i + 5]); o[0] += c * c; o[1]++; o[2] = Math.max(o[2], c); } }
+  for (const k in by) by[k] = [Math.sqrt(by[k][0] / by[k][1]), by[k][2]]; return by; })()""")
+check("roads are smooth", rough["b"][0] < .01 and rough["l"][0] < .025 and rough["s"][0] < .035, rough)
+# The survey itself has sharp breaks (0.4 to 0.8 m where steep streets meet flat ones), the drawn roads stay below that
+check("no kinks where roads meet", rough["b"][1] < .05 and rough["l"][1] < .15 and rough["s"][1] < .3, rough)
 
 # WebGL refuses to draw without a word when a material misses a picture. Best quality on desktop and phone, and the economy mode
 for name, how in (("desktop", {}), ("phone", {"phone": True}), ("economy mode", {"lite": True})):
