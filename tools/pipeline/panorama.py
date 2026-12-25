@@ -4,7 +4,7 @@ import json,math,os,urllib.request,numpy as np
 from PIL import Image
 from pyproj import Transformer
 T=Transformer.from_crs(25832,4326,always_xy=True); I=Transformer.from_crs(4326,25832,always_xy=True); Z=13; C={}
-X,Y,EYE=1160,-598,1.7 # the board; hills: name, longitude, latitude, height as in Wikidata (CC0)
+X,Y,EYE=936,-678,1.7 # the board, on the meadow 95 m north of the wooded top, which has no view; hills: name, longitude, latitude, height as in Wikidata (CC0)
 HILLS=[('Judenkopf',8.42703,50.26631,614),('Pferdskopf',8.43472,50.2903,663),('Sängelberg',8.43436,50.25415,665),('Weilsberg',8.42944,50.23111,701),('Großer Feldberg',8.45728,50.23185,879),('Kleiner Feldberg',8.44583,50.22167,825),('Glaskopf',8.41722,50.21806,687),('Altkönig',8.48194,50.21222,798)]
 def tile(x,y):
     p=f'dem/{Z}_{x}_{y}.png'; os.makedirs('dem',exist_ok=True)
