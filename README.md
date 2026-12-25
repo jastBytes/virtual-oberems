@@ -17,7 +17,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 ## Was drin ist
 
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
-- Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
+- Laufen, Autos, Traktor und Segelflugzeug, sechs Missionen und 16 Stempelstellen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
 - Rauch über den Schornsteinen, wenn es kalt ist

@@ -1,4 +1,4 @@
-# An autopilot plays all five missions
+# An autopilot plays all six missions
 import json
 
 pg = page(480, 300)
@@ -29,3 +29,17 @@ r = json.loads(pg.evaluate("""(()=>{const m=MIS[2];cur=null;go(m);ride=GL;P.g.vi
 check("Segelflug", r[0], r[5])
 r = pg.evaluate("""(()=>{const m=MIS[4];cur=null;if(GL.air)GL.air=0;resetV(GL);go(m);begin(m);let t=0;key.ShiftLeft=1;while(cur&&t<200){const s=SHEEP.filter(s=>!s.in).sort((a,b)=>Math.hypot(b.x-PEN[0],b.z-PEN[1])-Math.hypot(a.x-PEN[0],a.z-PEN[1]))[0];if(!s){step(1/30);continue}const a=Math.atan2(s.x-PEN[0],s.z-PEN[1]);const tx=s.x+Math.sin(a)*5,tz=s.z+Math.cos(a)*5;let q=Math.atan2(tx-P.x,tz-P.z);const ds=Math.hypot(P.x-s.x,P.z-s.z);yaw=q;dragT=1;jy=Math.hypot(tx-P.x,tz-P.z)>1?1:.0;step(1/30);t+=1/30}jy=0;key.ShiftLeft=0;return [S.m.shp,t|0,SHEEP.filter(s=>s.in).length]})()""")
 check("Schafe hüten", r[0], f"{r[1]} s")
+# Round flight, at different times of day and in rain: neither may matter. Then a pilot who only turns gently
+FLY = """([time, wet, bank]) => { const m = MIS[5], v = GL; delete S.m.rfl; cur = null; tod = time; rain = !!wet; go(m); ride = v; P.g.visible = false; begin(m); let t = 0, n = -1, log = [], low = 999;
+  const steer = p => { let d = (Math.atan2(p.x - v.x, p.z - v.z) - v.a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return clamp(-d * 1.6, -bank, bank); };
+  while (cur && t < 700) { const p = m.pts[ci]; if (ci !== n) { n = ci; log.push([n, t | 0, v.y | 0]); } const D = Math.hypot(p.x - v.x, p.z - v.z); if (ci) low = Math.min(low, p.land ? 999 : v.y - H(v.x, v.z)); jx = 0;
+    if (!v.air || v.w) jy = 1; else if (p.up) { jy = v.v < 17 ? .2 : v.v > 20 ? -.12 : 0; const t0 = TH.reduce((a, b) => Math.hypot(b[0] - v.x, b[1] - v.z) < Math.hypot(a[0] - v.x, a[1] - v.z) ? b : a), q = Math.hypot(t0[0] - v.x, t0[1] - v.z); jx = q < 60 ? bank : steer({ x: t0[0], z: t0[1] }); }
+    else { if (p.land) { const u = [Math.sin(v.ha), Math.cos(v.ha)], k = Math.max(0, (v.x - v.hx) * u[0] + (v.z - v.hz) * u[1]) + 120; jx = steer({ x: v.hx + u[0] * k, z: v.hz + u[1] * k }); } else jx = steer(p); const dh = p.y + (p.land ? 1 : 0) - v.y; jy = v.v < 17 ? .4 : clamp(-dh / Math.max(D, 60) * 2.5 + (v.v < 21 ? .1 : -.05), -1, p.land && v.y - H(v.x, v.z) < 12 ? .15 : 1); }
+    step(1 / 30); t += 1 / 30; } jx = jy = 0; rain = false; if (cur) finish(false); return [S.m.rfl, t | 0, log, low | 0, m.time, $('msg').textContent]; }"""
+runs = [pg.evaluate(FLY, a) for a in ([.55, 0, 1], [.05, 0, 1], [.8, 1, 1], [.55, 0, .6])]
+for name, q in zip(("day", "night", "evening rain", "gentle pilot"), runs):
+    check("Rundflug, " + name, q[0] and q[1] < q[4] * .75, f"{q[1]} of {q[4]} s, {q[5]}, steps {q[2]}, lowest {q[3]} m")
+check("time of day and rain do not change the flight", runs[0][1:4] == runs[1][1:4] == runs[2][1:4])
+offer = """(done, i) => { S.m = done; cur = null; resetV(GL); if (i) go(MIS[i]); else want = null; ride = GL; step(1 / 30); const t = near && near.m && near.m.id; ride = null; return t; }"""
+check("glider offers both flights", [pg.evaluate(f"({offer})({a})") for a in ("{}, 0", "{fly: 1}, 0", "{fly: 1, rfl: 1}, 5", "{}, 5", "{rfl: 1}, 2")] == ["fly", "rfl", "rfl", "rfl", "fly"])
+check("landing beside the runway fails", pg.evaluate("""(() => { const m = MIS[5]; S.m = {}; go(m); ride = GL; begin(m); ci = m.pts.length - 1; Object.assign(GL, { x: -480, z: -430, air: 1, w: 0, v: 18, p: -.2 }); GL.y = H(GL.x, GL.z) + 1; sim(4); return !cur && !S.m.rfl && $('msg').textContent; })()""") == "Das war neben dem Flugplatz.")
