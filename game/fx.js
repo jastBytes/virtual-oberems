@@ -1,4 +1,4 @@
-// Picture finishing. For all: several pictures are averaged so that fine branches and fences do not flicker. full = desktop effects: ambient occlusion from the depth buffer, soft light bloom, mirrors in wet streets.
+// Picture finishing. For all: several pictures are averaged so that fine branches and fences do not flicker. full = effects of the highest level: ambient occlusion from the depth buffer, soft light bloom, on desktops mirrors in wet streets.
 'use strict';
 // The eye gets used to the light: dark lanes and the forest come up, snow and bright walls go down. seen(l) = measured brightness at exposure 1, v = factor for the exposure
 const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
@@ -49,9 +49,9 @@ function makeFx(R, scene, cam, full, movers, late) {
   const mOut = mat(Z.replace('uniform sampler2D d;', 'uniform sampler2D d,t,a,b,uN;uniform float day,wet;uniform mat4 iv;') + `
     void main(){vec3 c=texture2D(t,u).rgb;float z=lz(u),s=0.,w=0.;for(int i=-1;i<=2;i++)for(int j=-1;j<=2;j++){vec2 q=u+(vec2(float(i),float(j))-.5)*px*2.;float k=1./(.02+abs(lz(q)-z)/z*6.);s+=texture2D(a,q).r*k;w+=k;}
       float o=s/w;vec3 n=texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb;c=clamp(c+(c-n*.25)*.22,0.,1.);
-      // wet streets mirror what stands around them: the alpha channel says how strongly, the ray is followed through the depth buffer
+${LOWEND ? '' : `      // wet streets mirror what stands around them: the alpha channel says how strongly, the ray is followed through the depth buffer
       if(wet>.01&&z<140.){float rf=1.-texture2D(t,u).a;if(rf>.015){vec3 p=vp(u),V=normalize(p),wp=(iv*vec4(p,1.)).xyz;vec2 e=(texture2D(uN,wp.xz*.16).rg-.5)*.05;vec3 r=reflect(V,normalize((vec4(normalize(vec3(e.x,1.,e.y)),0.)*iv).xyz));float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),st=.22,l=.12+.2*jt;
-        for(int i=0;i<30;i++){vec3 q=p+r*l;if(q.z>-.3)break;vec2 k=vec2(q.x/P.x,q.y/P.y)/-q.z*.5+.5;if(k.x<0.||k.x>1.||k.y<0.||k.y>1.)break;float g=-q.z-lz(k);if(g>.02&&g<st*1.6+.25){vec2 m=min(k,1.-k);c=mix(c,texture2D(t,k).rgb,min(rf*1.05,1.)*smoothstep(0.,.08,m.x)*smoothstep(0.,.1,m.y)*(1.-float(i)/34.));break;}st*=1.15;l+=st;}}}
+        for(int i=0;i<30;i++){vec3 q=p+r*l;if(q.z>-.3)break;vec2 k=vec2(q.x/P.x,q.y/P.y)/-q.z*.5+.5;if(k.x<0.||k.x>1.||k.y<0.||k.y>1.)break;float g=-q.z-lz(k);if(g>.02&&g<st*1.6+.25){vec2 m=min(k,1.-k);c=mix(c,texture2D(t,k).rgb,min(rf*1.05,1.)*smoothstep(0.,.08,m.x)*smoothstep(0.,.1,m.y)*(1.-float(i)/34.));break;}st*=1.15;l+=st;}}}`}
       c*=mix(vec3(.26,.27,.36),vec3(1.),o);c+=texture2D(b,u).rgb*mix(.5,.13,day);
       float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.05);c=mix(c,c*c*(3.-2.*c),.16);vec2 v=u-.5;c*=1.-dot(v,v)*.22;gl_FragColor=vec4(c,1.);}`, { d: U.d, t: U.t, a: U.a, b: U.b, px: U.px, nf: U.nf, P: U.P, day: U.day, uN: U.uN, iv: U.iv, wet: U.wet });
   let w = 0, h = 0; const v = new THREE.Vector2(), pass = (m, t) => { quad.material = m; R.setRenderTarget(t); R.render(S, C); };
