@@ -1,6 +1,6 @@
-# Realistic cars and people: loaded, standing on their wheels and feet, moving; the painted look stays without them
+# Cars and people: loaded, standing on their wheels and feet, moving; small pictures in the economy mode
 pg = page(480, 300)
-check("realistic models are used", pg.evaluate("!!RM && FOLK.every(f => f.g.children[0].isSkinnedMesh)"))
+check("people have a skeleton", pg.evaluate("FOLK.every(f => f.g.children[0].isSkinnedMesh)"))
 low = pg.evaluate("""['hatch', 'estate', 'hybrid', 'van', 'bus'].map(k => new THREE.Box3().setFromObject(realCar(k, '#5d6b78')).min.y)""")
 check("cars touch the ground with their tyres", all(abs(y) < .03 for y in low), low)
 feet = pg.evaluate("""RM.P.h.who.map((w, i) => { const g = realPerson(i), m = g.children[0], v = new THREE.Vector3(), o = []; for (const s of [0, 1.3, 5]) { let lo = 9, hi = -9; for (let t = 0; t < 60; t++) { g.walk(s, 1 / 30); if (t < 40 || t % 3) continue; g.updateMatrixWorld(true); const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) { v.fromBufferAttribute(P, k); m.applyBoneTransform(k, v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } o.push([+lo.toFixed(2), +hi.toFixed(2)]); } return o; })""")
@@ -11,5 +11,8 @@ hoof = pg.evaluate("""SHEEP.map(s => { const m = s.g.children[0], P = m.geometry
 check("sheep stand on their hooves", all(-.06 < y < .05 for s in hoof for y in s), hoof)
 gl = pg.evaluate("""(() => { const low = q => { GL.g.updateMatrixWorld(true); const v = new THREE.Vector3(); let lo = 9; q.traverse(m => { if (!m.isMesh || m.isSkinnedMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); lo = Math.min(lo, v.y - H(v.x, v.z)); } }); return lo; }; sim(.1); const a = [low(GL.g.gear), low(GL.g), GL.g.pilot.visible]; ride = GL; Object.assign(GL, { air: 1, w: 0, v: 25, y: H(GL.x, GL.z) + 90 }); fly(GL, 0, 0, .01); a.push(GL.g.pilot.visible, GL.g.gear.visible); GL.air = 0; ride = null; resetV(GL); return a; })()""")
 check("glider stands on its wheel, pilot and drawn-in wheel only in flight", abs(gl[0]) < .08 and gl[1] > -.15 and gl[2:] == [False, True, False], gl)
-painted = page(480, 300, phone=True, painted=True)
-check("painted look keeps its own models", painted.evaluate("!RM && !window.REALM && !SHEEP[0].g.walk && !GL.g.gear"))
+lite = page(480, 300, lite=True, full=True)
+small = lite.evaluate("[LITE && LOWEND, RM.carT.image.width, RM.manT[0].image.width, RTEX.uDa.value.image.width, RTEX.uNa.value.image.width]")
+check("economy mode has small pictures", small == [True, 512, 256, 256, 128], small)
+lite.evaluate("quality(2)")
+check("economy mode stays at the lowest quality", lite.evaluate("S.q === 2 && S.eco === 1 && !fxOn && !fx && !sun.castShadow && $('bEco').parentNode.classList.contains('off')"))

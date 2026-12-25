@@ -37,10 +37,9 @@ reuse lint                                   # licence of every file is declared
 - `H(x, z)` is the terrain, `surf(x, z)` the drawn road or pavement. Vehicles and people need `surf`.
 - Houses from the survey (`D0.B`) and hand-built places (`places.js`) are placed separately. Check both against the roads (`roads` test).
 - New vehicles need a valid `y` before the first `pose()`.
-- Cars and people exist twice: `models.js` (realistic, with pictures) and the KayKit models in `gfx.js` (painted, and fallback when the files do not load). `softCar`, `softPerson` and `staticCar` choose.
 - `packGeo` returns indexed geometry. Code that reads vertices must respect `geometry.index`.
 - Shadows are cached: layer 1 = moving casters, layer 2 = static casters. Set `SH.stale = true` when something static changes.
-- Two looks: `REAL` (materials from `real.js`, the default) and painted. `LOWEND` = touch device, in either look. Change and check both, on phones also `REAL` with `LOWEND`.
+- `LOWEND` = touch device, `LITE` = economy mode for weak devices (`LOWEND` with tiny pictures and quality 0, the safety net after a crash). Check desktop, phone and `page(..., lite=True)`.
 - `alphaToCoverage` materials glitter white when anti-aliasing is off. Phones have none, so it is off there. On a desktop it is a test artefact, not a bug.
 - In vertex shaders use `textureLod`, not `texture2D` with a bias.
 - `game/data.json` is generated. Fix the pipeline script and rerun it, do not edit the file by hand.

@@ -3,15 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bundle": "esbuild entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../../game/three-r188.js",
-    "models": "node prep.mjs && mv models.json ../../game/models.json"
+    "bundle": "esbuild entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../../game/three-r188.js"
   },
   "dependencies": {
-    "@gltf-transform/core": "^4.5.1",
-    "@gltf-transform/extensions": "^4.5.1",
-    "@gltf-transform/functions": "^4.5.1",
     "esbuild": "^0.28.2",
-    "sharp": "^0.35.6",
     "three": "0.188.0"
   }
 }

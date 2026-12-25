@@ -9,7 +9,7 @@ function busTimes(kind) { const L = []; for (let h = 5; h < 24; h++) for (const 
 const hm = t => String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 function busInfo(ms, min) { const L = busTimes(dayKind(BUSD(ms))), n = to => { const q = L.find(q => q[1] === to && q[0] >= min - 1); return q ? 'nach ' + to + ' gegen ' + hm(q[0]) : 'nach ' + to + ' heute nicht mehr'; }; const o = ['Königstein', 'Idstein'].map(to => [(L.find(q => q[1] === to && q[0] >= min - 1) || [1e4])[0], n(to)]).sort((a, b) => a[0] - b[0]); return 'Linie 223 ' + o[0][1] + ', ' + o[1][1] + '. Vereinfachter Takt, echte Zeiten auf rmv.de.'; }
 function busMesh() {
-  if (RM) return busSigns(realBus());
+  return busSigns(realBus());
   const g = new THREE.Group(), S = new Soft(), G = new Geo(), L = 4.7, W = 1.24, body = '#f1efe6', red = '#2b8c86', dark = '#1c2329';
   S.hull([[-L, 1.55, 1.12, W * .95], [-L + .12, 1.55, 1.2, W], [L - .35, 1.55, 1.2, W], [L - .08, 1.5, 1.12, W * .97], [L, 1.4, .98, W * .92]], 9, body, 28);
   G.box(0, .42, 0, W * 2 + .02, .42, L * 2 - .7, red); G.box(0, 2.74, -1.2, 1.5, .2, 3.2, '#dcdad0');

@@ -2,7 +2,7 @@
 'use strict';
 // The eye gets used to the light: dark lanes and the forest come up, snow and bright walls go down. seen(l) = measured brightness at exposure 1, v = factor for the exposure
 const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
-  seen(l) { this.l = l; const n = this.night; this.to = clamp(Math.pow(lerp(.21, REAL ? .02 : .055, n) / Math.max(l, 1e-4), .4), .86, lerp(1.65, 1.3, n)); if (this.cut) { this.v = this.to; this.cut = false; } },
+  seen(l) { this.l = l; const n = this.night; this.to = clamp(Math.pow(lerp(.21, .02, n) / Math.max(l, 1e-4), .4), .86, lerp(1.65, 1.3, n)); if (this.cut) { this.v = this.to; this.cut = false; } },
   step(dt, night) { this.night = night; this.v += (this.to - this.v) * (1 - Math.exp(-dt / (this.to > this.v ? 1.6 : .7))); return this.v; } };
 function makeFx(R, scene, cam, full, movers, late) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; S.add(quad);

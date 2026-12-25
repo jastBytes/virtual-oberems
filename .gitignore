@@ -5,6 +5,5 @@ tests/out/
 tools/pipeline/work/
 tools/textures/raw/
 tools/textures/preview/
-tools/three/glb/
 *.osm
 .DS_Store

@@ -42,17 +42,11 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# Materials from Poly Haven and ambientCG, models from KayKit
+# Materials from Poly Haven and ambientCG
 [[annotations]]
 path = ["game/mat_d.webp", "game/mat_n.webp", "game/leaf.webp", "game/sky.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Poly Haven", "ambientCG"]
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "game/models.json"
-precedence = "override"
-SPDX-FileCopyrightText = "Kay Lousberg (KayKit)"
 SPDX-License-Identifier = "CC0-1.0"
 
 # People from Microsoft Rocketbox; cars from Open Robotics, the van and the bus are our own

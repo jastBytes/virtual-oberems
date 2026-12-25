@@ -1,4 +1,4 @@
-# Benchmark: all levels in both looks, report can be copied, the save stays as it was
+# Benchmark: all levels and the economy mode, report can be copied, the save stays as it was
 SAVE = "localStorage.getItem('emsbachtal')"
 
 
@@ -20,7 +20,7 @@ pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includ
 pg.screenshot(path=str(OUT / "bench_run.png"))
 text = report(pg); print(text)
 rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 12 and not l.startswith("Grafik")]
-check("report has every level, place and look", len(rows) == 32 and "Stil realistisch" in text and "Stil gemalt" in text and "ABGEBROCHEN" not in text, len(rows))
+check("report has every level, place and mode", len(rows) == 20 and "Modus normal" in text and "Modus Sparmodus" in text and "ABGEBROCHEN" not in text, len(rows))
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + r[8:10]))
 check("full level has the widest view", all((r[0].startswith("maximal voll")) == (r[11] == "320") for r in rows))
 check("load test is in the report", text.count("Belastungstest: ") == 2)
@@ -33,4 +33,4 @@ pg.wait_for_function("document.getElementById('beGo').textContent === 'Kopiert'"
 check("report is copied", pg.evaluate("navigator.clipboard.readText()") == text)
 pg.click("#beX")
 pg.wait_for_function("document.getElementById('go') && !document.getElementById('go').disabled && document.getElementById('bench').classList.contains('off')", timeout=180000)
-check("back in the game", pg.evaluate("sessionStorage.getItem('emsbachtal-bench') === null && REAL"))
+check("back in the game", pg.evaluate("sessionStorage.getItem('emsbachtal-bench') === null && !LITE"))
