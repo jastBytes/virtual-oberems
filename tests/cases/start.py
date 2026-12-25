@@ -82,23 +82,23 @@ E("EYE.seen(.6); for (let i = 0; i < 50; i++) EYE.step(.1, 0)"); check("bright: 
 check("chimneys smoke in the cold", E("(() => { const s = SEA; smoke.update(9); return CHIM.length > 200 && CHIM.flat().every(Number.isFinite) && CHIM.every(c => c[1] > H(c[0], c[2]) + 2) && (s === 2 || smoke.geometry.instanceCount > 0); })()"), E("[SEA, CHIM.length, smoke.geometry.instanceCount]"))
 
 # Weather button: clear, rain, snow, fog, thunderstorm, clear. The ground gets wet, dries slowly and is dry at once in snow
-E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('bS').textContent === 'Schnee'"))
+E("nextWx(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('selW').value === 'regen'"))
 E("sim(.1); draw()"); E("rain = false; for (let i = 0; i < 10; i++) weather(1)"); check("rain stops, ground still wet", E("!drops.visible && GU.uWet.value > .5"))
-E("rain = true; $('bS').onclick()"); check("snow follows rain", E("snow && !rain && flakes.visible && GU.uSnow.value === 1 && GU.uWet.value === 0"))
+E("rain = true; nextWx()"); check("snow follows rain", E("snow && !rain && flakes.visible && GU.uSnow.value === 1 && GU.uWet.value === 0"))
 FLAKES = """() => { const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, get = () => { paint(); const a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; };
   const a = get(); flakes.visible = false; const b = get(); flakes.visible = true; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (w * h); }"""
 E("sim(.1); draw(); draw()"); share = E(FLAKES); check("snow flakes can be seen", share > .001, round(share, 5))
-E("$('bS').onclick()"); check("fog follows snow", E("WX.fog && !snow && !rain && !flakes.visible && $('bS').textContent === 'Gewitter'"))
-E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("thunderstorm follows fog", E("WX.storm && !WX.fog && GU.uRain.value === 1 && GU.uGust.value === 1 && GU.uFogA.value === 0 && $('bS').textContent === 'Klar'"))
-E("$('bS').onclick(); for (let i = 0; i < 9; i++) weather(1)"); check("clear follows the storm", E("!snow && !rain && !WX.fog && !WX.storm && GU.uGust.value === 0 && $('bS').textContent === 'Regen'"))
+E("nextWx()"); check("fog follows snow", E("WX.fog && !snow && !rain && !flakes.visible && $('selW').value === 'nebel'"))
+E("nextWx(); for (let i = 0; i < 25; i++) weather(1)"); check("thunderstorm follows fog", E("WX.storm && !WX.fog && GU.uRain.value === 1 && GU.uGust.value === 1 && GU.uFogA.value === 0 && $('selW').value === 'gewitter'"))
+E("nextWx(); for (let i = 0; i < 9; i++) weather(1)"); check("clear follows the storm", E("!snow && !rain && !WX.fog && !WX.storm && GU.uGust.value === 0 && $('selW').value === 'klar'"))
 
-# Too slow at the lowest resolution: a desktop ends at the saver level in full resolution, the picked level stays in the save, the button does what it says
-AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('ecoT').textContent, $('bEco').textContent]"
+# Too slow at the lowest resolution: a desktop ends at the saver level in full resolution, the picked level stays in the save, the list shows the level in use
+AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('selQ').value, $('qT').textContent]"
 E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
-E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('bEco').textContent === 'Sparsam'"), E(AUTO))
+E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('selQ').value === '1' && $('qT').textContent === 'automatisch gesenkt'"), E(AUTO))
 E("for (let i = 0; i < 4000 && PR[pi] > .7; i++) adapt(40); for (let i = 0; i < 149; i++) adapt(20)"); check("lowest resolution is enough: no saver level", E("ql === 1 && pi === 0 && !S.eco"), E(AUTO))
-E("for (let i = 0; i < 4000; i++) adapt(40); draw()"); check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "Grafik: sparsam (automatisch)", "Maximal"], E(AUTO))
-E("$('bEco').onclick()"); check("button leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco"), E(AUTO))
+E("for (let i = 0; i < 4000; i++) adapt(40); draw()"); check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
+E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
 
 E("quality(0)")
 
@@ -142,6 +142,18 @@ check("phone: no stripes from the occlusion", ph.evaluate("makeFx.toString().inc
 ph.evaluate("makeFx = FX0; fxs[1] = null; quality(1); tod = .42; $('ui').style.display = $('msg').style.display = ''"); ph.set_viewport_size({"width": 390, "height": 780})
 ph.evaluate("[P.x, P.z] = AT; P.y = H(P.x, P.z); sim(1); draw()")
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
+# Menu: one page at a time, the way back always in sight, points on the map can be tapped, time and weather are picked directly
+IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.height >= 40 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })"
+for w, h in ((390, 780), (320, 568), (780, 360)):
+    ph.set_viewport_size({"width": w, "height": h})
+    for t in ("mMis", "mSet", "mHelp", "mMap"):
+        ph.tap(f"[data-t={t}]"); check(f"menu {w}x{h}: {t}", ph.evaluate(f"[...document.querySelectorAll('.pane:not(.off)')].map(e => e.id).join() === '{t}' && $('{t}').scrollWidth <= $('{t}').clientWidth && {IN}('bGo') && [...$('mTabs').children].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth && b.getBoundingClientRect().bottom <= innerHeight)"))
+    check(f"menu {w}x{h}: map has room", ph.evaluate("$('mBox').clientHeight >= 120 && $('mIn').offsetWidth >= $('mScr').clientWidth && $('big').offsetWidth === $('mIn').offsetWidth"), ph.evaluate("[$('mBox').clientWidth, $('mBox').clientHeight]"))
+ph.set_viewport_size({"width": 390, "height": 780}); ph.tap("#bZi"); ph.tap("#bZi"); check("map zooms around the player", ph.evaluate("(() => { const a = $('mMe').getBoundingClientRect(), b = $('mScr').getBoundingClientRect(); return $('mIn').offsetWidth > 1600 && a.left > b.left && a.right < b.right && a.top > b.top && a.bottom < b.bottom; })()"))
+ph.tap("[data-m='4']"); check("tapped mission is shown", "Schafe hüten" in ph.inner_text("#mInfo")); ph.tap("#mInfo button"); check("travel from the map", ph.evaluate("!paused && Math.hypot(P.x - MIS[4].at[0], P.z - MIS[4].at[1]) < 12"))
+ph.tap("#bM"); ph.tap("[data-t=mSet]"); ph.select_option("#selW", "schnee"); check("weather picked in the menu", ph.evaluate("snow && !rain && !WX.auto && flakes.visible"))
+ph.select_option("#selW", ""); check("weather by itself again", ph.evaluate("!snow && !rain && !WX.fog && !WX.storm && WX.auto && !flakes.visible")); ph.evaluate("WX.auto = false")
+ph.select_option("#selT", "4"); check("time picked in the menu", ph.evaluate("!live && Math.abs(tod - .94) < .001 && $('tNow').textContent === 'jetzt 22:33 Uhr'"), ph.inner_text("#tNow")); ph.select_option("#selT", "0"); check("real time again", ph.evaluate("live")); ph.evaluate("live = false; tod = .42; [P.x, P.z] = AT; P.y = H(P.x, P.z)"); ph.tap("[data-t=mMap]")
 
 # View distance: automatic follows the frame rate, a picked level stays, further from the air
 slow, fast = "for(let i=0;i<4000;i++)adapt(40)", "for(let i=0;i<4000;i++)adapt(12)"
@@ -181,7 +193,7 @@ check("phone: triangle budget with decoration", ph.evaluate("R.info.render.trian
 ph.evaluate("S.xmas = 0; save()")
 
 # Phone: switch to the economy mode in the menu, and by itself after a failed start
-ph.tap("#go"); ph.tap("#bM"); reload(lambda: ph.tap("#bLi"))
+ph.tap("#go"); ph.tap("#bM"); ph.tap("[data-t=mSet]"); reload(lambda: ph.select_option("#selQ", "lite"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: economy mode", ph.evaluate("touch && LITE"))
 check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas"))
@@ -190,7 +202,7 @@ ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
 ph.evaluate("S.lite = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
-reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('liT').textContent"))
+reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
 check("Christmas decoration, economy mode", ph.evaluate(XM), ph.evaluate("xmas"))
 
 # Saves of the painted look that is gone: on phones it was the way out for weak devices, so they get the economy mode; a save that said "realistic" stays normal

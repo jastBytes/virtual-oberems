@@ -28,7 +28,7 @@ days = E("Array.from({ length: 1000 }, (_, d) => [WX.foggy(20000 + d), WX.stormy
 check("not every day has fog or a thunderstorm", 100 < sum(s > 0 for _, s in days) < 350 and 50 < sum(f for f, _ in days) < 750 and all(s == 0 or .6 < s < .8 for _, s in days), [sum(f for f, _ in days), sum(s > 0 for _, s in days)])
 E("WX.auto = true; WX.fog = false; WX.foggy = () => true; tod = .5; sim(6)"); check("no fog of its own at noon", E("GU.uFogA.value === 0 && GU.uFog.value.x === 0"))
 E("{ let t = .12; while (WX.morning(t) < 1) t += .002; tod = t; } sim(6)"); check("fog of its own in the morning", E("GU.uFogA.value > .7"), E("GU.uFogA.value"))
-E("WX.pick(true, false); sim(.1); tod = .5; sim(6)"); check("picked fog burns off too", E("!WX.fog && GU.uFogA.value === 0 && $('bS').textContent === 'Regen'")); E("WX.pick(true, false); sim(6)"); check("fog picked at noon stays", E("WX.fog && GU.uFogA.value === 1"))
+E("WX.pick(true, false); sim(.1); tod = .5; sim(6)"); check("picked fog burns off too", E("!WX.fog && GU.uFogA.value === 0 && $('selW').value === 'klar'")); E("WX.pick(true, false); sim(6)"); check("fog picked at noon stays", E("WX.fog && GU.uFogA.value === 1"))
 
 # Thunderstorm: at most three flashes within any second, thunder after the light, nothing flashes if the system asks for less motion
 E("WX.pick(false, true); sim(7); window.VAL = []; sim(60, () => VAL.push(WX.flash)); for (let i = 0; i < 150; i++) { WX.strike(); step(1 / 30); VAL.push(WX.flash); }")

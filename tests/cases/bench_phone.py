@@ -3,7 +3,7 @@ import json
 
 ph = page(320, 480, phone=True, full=True)
 ph.add_init_script("window.__bench = .01")
-ph.tap("#go"); ph.evaluate("save()"); before = ph.evaluate("localStorage.getItem('emsbachtal')"); ph.tap("#bM"); ph.tap("#bBench"); ph.screenshot(path=str(OUT / "bench_start.png")); ph.tap("#beGo")
+ph.tap("#go"); ph.evaluate("save()"); before = ph.evaluate("localStorage.getItem('emsbachtal')"); ph.tap("#bM"); ph.tap("[data-t=mSet]"); ph.tap("#bBench"); ph.screenshot(path=str(OUT / "bench_start.png")); ph.tap("#beGo")
 ph.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Modus normal')", timeout=600000)
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 ph.reload()  # as if the page had died in the normal mode
@@ -14,7 +14,7 @@ ph.screenshot(path=str(OUT / "bench_phone.png"))
 
 # Lost graphics in both modes: noted, and the borrowed stamps never reach the save
 ph.tap("#beX"); ph.wait_for_function("document.getElementById('go') && !document.getElementById('go').disabled && document.getElementById('bench').classList.contains('off')", timeout=180000)
-ph.tap("#go"); ph.tap("#bM"); ph.tap("#bBench"); ph.tap("#beGo")
+ph.tap("#go"); ph.tap("#bM"); ph.tap("[data-t=mSet]"); ph.tap("#bBench"); ph.tap("#beGo")
 for look in ("normal", "Sparmodus"):
     ph.wait_for_function(f"(document.getElementById('beP') || {{}}).textContent?.includes('Modus {look}')", timeout=600000)
     ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()")

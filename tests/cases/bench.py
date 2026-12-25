@@ -13,7 +13,7 @@ for what, fps, first, want in (("drop", {1.5: 60, 2: 60, 3: 41}, 60, [2, 0, 4]),
     got = pg.evaluate(RAMP, [fps, first]); check("load test: " + what, got == want, got)
 pg.add_init_script("window.__bench = .01")
 pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu(); save()")
-pg.click("#bBench"); pg.locator("#beDev").press_sequentially("Testgerät m")
+pg.click("[data-t=mSet]"); pg.click("#bBench"); pg.locator("#beDev").press_sequentially("Testgerät m")
 before = pg.evaluate(SAVE)
 pg.click("#beGo")
 pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Luft')", timeout=300000)

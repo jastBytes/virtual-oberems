@@ -22,7 +22,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
 - Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
-- Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Knopfdruck
+- Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Wunsch
 - Morgennebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Beides ist erfunden, keine Vorhersage. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
@@ -55,7 +55,10 @@ Dann <http://localhost:8000> öffnen.
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
 | C / H | Kamera / Hupe |
 | T / N | Uhrzeit / Wetter (klar, Regen, Schnee, Nebel, Gewitter) |
+| F | Foto |
 | Escape, M | Pause und Menü |
+
+Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen), Missionen, Einstellungen (Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.
 
