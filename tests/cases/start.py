@@ -117,6 +117,18 @@ check("phone: highest level", ph.evaluate("fxOn && !!fx && sun.shadow.mapSize.x 
 check("phone: triangle budget on the highest level", ph.evaluate("R.info.render.triangles") < 1200000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_max.png"))
 ph.evaluate("quality(1); sim(.1); draw()"); check("phone: back to the thin meadow", 0 < ph.evaluate(GRASS) <= g + 50, ph.evaluate(GRASS))
+# The occlusion must be the same on graphics cards that take max(x,y) = "y if x < y, otherwise x" from the GLSL text literally: there an invalid normal stays invalid and turns black (stripes on a real phone). The software renderer hides it.
+LITERAL = r"float mx(float x,float y){return x<y?y:x;}vec4 mx(vec4 x,float y){return max(x,y);}\\n#define max mx\\n"
+shots = []
+ph.evaluate("window.FX0 = makeFx; P.x = 3; P.z = -356; P.y = H(3, -356); yaw = 0; pitch = .6; dragT = 9; tod = .556; $('ui').style.display = $('msg').style.display = 'none'; sim(1)")
+for lit in (0, 1):
+    ph.evaluate(f"""fxs[1] = null; makeFx = eval('(' + FX0.toString().replace("const Z = '", "const Z = '" + ({lit} ? '{LITERAL}' : '')) + ')'); quality(2)""")
+    for w, h in ((360, 680), (388, 728)):  # both even: a pixel of the occlusion lies exactly between four of the depth
+        ph.set_viewport_size({"width": w, "height": h}); shots.append(ph.evaluate("(() => { size(); for (let i = 0; i < 8; i++) draw(); const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); return Array.from({ length: h }, (_, y) => { let s = 0; for (let i = y * w * 4; i < (y + 1) * w * 4; i++) s += a[i]; return s / w / 4; }); })()"))
+        ph.screenshot(path=str(OUT / f"stripes_{lit}_{h}.png"))
+off = [max(abs(x - y) for x, y in zip(shots[i], shots[i + 2])) for i in (0, 1)]
+check("phone: no stripes from the occlusion", ph.evaluate("makeFx.toString().includes('define max mx') && fxOn && !!fx") and max(off) < 1.5, [round(v, 2) for v in off])
+ph.evaluate("makeFx = FX0; fxs[1] = null; quality(1); tod = .42; $('ui').style.display = $('msg').style.display = ''"); ph.set_viewport_size({"width": 390, "height": 780})
 ph.evaluate("[P.x, P.z] = AT; P.y = H(P.x, P.z); sim(1); draw()")
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 
