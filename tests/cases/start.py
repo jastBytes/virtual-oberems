@@ -129,13 +129,13 @@ check("picked view distance stays", ph.evaluate(f"(()=>{{{slow};return viewDist(
 ph.evaluate("$('selVd').value='';$('selVd').onchange({target:$('selVd')});vi=2")
 check("view distance grows with height", ph.evaluate("S.vd===undefined&&viewDist(110)>=350&&viewDist(5)===90"))
 
-# Edge of the view distance: things dissolve for half a second, then wear their own material again. How many there are depends on which garden tiles and parked cars happen to stand in the ring (4 to 7 so far)
+# Edge of the view distance: things dissolve for half a second, then wear their own material again. In the middle of the village, where many things stand
 far = "world.near.filter(q=>q.m.visible).length"
-ph.evaluate("sim(1.5);S.vd='nah';step(1/30)")
-check("things dissolve instead of popping", ph.evaluate("FADE.on.size > 2 && [...FADE.on].every(q => q.m.visible && q.m.material !== q.m0)"), ph.evaluate("FADE.on.size"))
+ph.evaluate("window.BACK=[P.x,P.z];[P.x,P.z]=[-60,-14];P.y=surf(P.x,P.z);sim(1.5);S.vd='nah';step(1/30)")
+check("things dissolve instead of popping", ph.evaluate("FADE.on.size > 5 && [...FADE.on].every(q => q.m.visible && q.m.material !== q.m0)"), ph.evaluate("FADE.on.size"))
 ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evaluate(far)
 check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
-ph.evaluate("delete S.vd")
+ph.evaluate("delete S.vd;[P.x,P.z]=BACK;P.y=surf(P.x,P.z);sim(.1)")
 
 READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof XMAS !== 'undefined'"
 def reload(act):
