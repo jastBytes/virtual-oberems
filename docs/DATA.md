@@ -55,4 +55,4 @@ python3 ../build.py                # and so on
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 
-Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. Models: put the KayKit GLB files into `tools/three/glb/` and run `npm run models`; `npm run bundle` rebuilds Three.js.
+Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. `npm run bundle` in `tools/three/` rebuilds Three.js.

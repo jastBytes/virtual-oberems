@@ -26,11 +26,11 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Morgennebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Beides ist erfunden, keine Vorhersage. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
-- Leistungsmessung im Menü: misst alle Grafikstufen und Stile und schreibt einen Bericht zum Kopieren
+- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
 - Weihnachtsschmuck vom ersten Advent bis Dreikönig: Baum am Brunnen, Lichterketten, Sterne an Laternen und in Fenstern
 - Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
-- Realistischer und gemalter Stil, im Menü umschaltbar. Zuerst ist der realistische an, er lädt gut 6 MB mehr als der gemalte
+- Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Stürzt das Spiel auf einem Handy beim Laden ab, startet es von selbst darin
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 
 ## Starten
@@ -65,7 +65,7 @@ tests/           Tests im echten Browser
 tools/pipeline/  Skripte, die aus den Geodaten die Spieldaten machen
 tools/models/    Skripte für die realistischen Autos und Figuren
 tools/textures/  Materialien packen
-tools/three/     Three.js bündeln, Modelle vorbereiten
+tools/three/     Three.js bündeln
 docs/            Technik und Datenherkunft
 ```
 

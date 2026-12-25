@@ -4,7 +4,7 @@ E = pg.evaluate
 pg.click("#bCred")
 check("credits open", E("!$('credits').classList.contains('off')"))
 text = E("$('credits').textContent")
-for source in ("Hessische Verwaltung", "GeoBasis-DE", "OpenStreetMap", "Copernicus", "Poly Haven", "ambientCG", "KayKit", "Three.js", "d3-celestial", "Baloo 2"):
+for source in ("Hessische Verwaltung", "GeoBasis-DE", "OpenStreetMap", "Copernicus", "Poly Haven", "ambientCG", "Three.js", "d3-celestial", "Baloo 2"):
     check("credits name " + source, source in text)
 pg.screenshot(path=str(OUT / "credits.png"))
 pg.keyboard.press("Escape")
@@ -104,7 +104,7 @@ check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200
 
 ph = page(390, 780, phone=True, full=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
-check("phone: realistic look, no capture", ph.evaluate("touch && REAL && !locked()"))
+check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_real.png"))
 
@@ -137,35 +137,40 @@ ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evalu
 check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
 ph.evaluate("delete S.vd")
 
-READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof REAL !== 'undefined'"
+READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof XMAS !== 'undefined'"
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
 
-# On the way: Christmas decoration on, off, and on again in the painted look at the end
+# On the way: Christmas decoration on, off, and on again in the economy mode at the end
 XM = "xmas && xmas.chains > 50 && xmas.stars > 20 && xmas.n > 1000 && world.fountain && Math.hypot(xmas.tree[0] - world.fountain[0], xmas.tree[1] - world.fountain[1]) < 15 && roadAt(...xmas.tree).d > 2.5"
 check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,29],[2026,11,31],[2027,0,6],[2027,0,7],[2028,11,2],[2028,11,3]].map(q => +xmasTime(new Date(...q))).join('') === '0111001'"))
 
 # Phone: the level that held is the start of the next visit, lost graphics forget it
 ph.evaluate(f"(()=>{{{fast};{slow}}})()")
 check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
-reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("REAL && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
+reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("!LITE && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
 ph.evaluate("S.sea = 0; S.xmas = 1; S.q = 2; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
-check("phone: lost graphics forget the level", ph.evaluate("REAL && !S.lv && S.q === 1 && viewDist() === 90"))
-check("Christmas decoration, realistic", ph.evaluate(XM), ph.evaluate("xmas"))
+check("phone: lost graphics forget the level", ph.evaluate("!LITE && !S.lv && S.q === 1 && viewDist() === 90"))
+check("Christmas decoration, normal", ph.evaluate(XM), ph.evaluate("xmas"))
 ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
-check("phone: realistic triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
+check("phone: triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.evaluate("S.xmas = 0; save()")
 
-# Phone: switch to the painted look in the menu, and painted again after a failed start
-ph.tap("#go"); ph.tap("#bM"); reload(lambda: ph.tap("#bSt"))
+# Phone: switch to the economy mode in the menu, and by itself after a failed start
+ph.tap("#go"); ph.tap("#bM"); reload(lambda: ph.tap("#bLi"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
-check("phone: painted look", ph.evaluate("touch && !REAL"))
+check("phone: economy mode", ph.evaluate("touch && LITE"))
 check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas"))
-check("phone: triangle budget", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
+check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
-reload(lambda: ph.reload()); check("phone: look is kept", ph.evaluate("!REAL"))
-ph.evaluate("S.painted = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
+reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
+ph.evaluate("S.lite = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
-reload(lambda: ph.reload()); check("phone: painted again after a failed start", ph.evaluate("!REAL && S.painted === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('stT').textContent"))
-check("Christmas decoration, painted", ph.evaluate(XM), ph.evaluate("xmas"))
+reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('liT').textContent"))
+check("Christmas decoration, economy mode", ph.evaluate(XM), ph.evaluate("xmas"))
+
+# Saves of the painted look that is gone: on phones it was the way out for weak devices, so they get the economy mode; a save that said "realistic" stays normal
+for old in (1, 0):
+    ph.evaluate(f"S.painted = {old}; delete S.lite; save()"); reload(lambda: ph.reload())
+    check(f"phone: old save with painted = {old}", ph.evaluate("LITE && S.painted === undefined ? 1 : S.painted === undefined ? 0 : -1") == old, ph.evaluate("[LITE, S.lite, S.painted]"))

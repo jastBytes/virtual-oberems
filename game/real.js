@@ -1,18 +1,18 @@
-// Realistic look: scanned CC0 materials (Poly Haven, ambientCG), physical light with a sky environment, trees made of leaf cards.
-// The default everywhere. The menu switches to the painted look and back.
+// The look: scanned CC0 materials (Poly Haven, ambientCG), physical light with a sky environment, trees made of leaf cards.
+// LITE = economy mode for weak devices, set in index.html before the start: small textures, few trees, always the lowest quality. It includes LOWEND
 'use strict';
-const REAL = !!window.TEXI, LOWEND = matchMedia('(pointer:coarse)').matches;
-const LMat = o => { const m = REAL ? new THREE.MeshStandardMaterial(Object.assign({ roughness: .88, metalness: 0 }, o)) : new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => air(s); m.customProgramCacheKey = () => 'air'; return m; };
+const LOWEND = LITE || matchMedia('(pointer:coarse)').matches;
+const LMat = o => { const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: .88, metalness: 0 }, o)); m.onBeforeCompile = s => air(s); m.customProgramCacheKey = () => 'air'; return m; };
 // Material number by vertex colour: 1 plaster, 2 wood, 3 slate, 4 concrete and stone, 5 brick; anything else stays plain
 const MATOF = {}; [['#8a6240 #7b5637 #956c48 #7a5a3e #6b4e36 #84644a #735440 #4b3429 #5b4230 #6b4a33 #8a6a4a #6d5b48 #7b5f45 #5d4a3c #a8672f #9a7350 #8d6948 #b9803f #a06c34 #8a6a45 #5e4231 #4b3527 #c8872f #d59a4c #7a5a3c #8f6c48 #7a6248', 2], ['#454b54 #4d545e #3e444c #4d545f #424851 #474d57 #3f444c #4a4f57 #535962', 3], ['#a19a90 #8f8a84 #b0a596 #7f858a #a39b90 #b7b0a3 #8f897e #b5aca0 #a59d92 #aea79c #cdc8bd #c4bdb0 #b8b1a5 #a8a196 #9b958b #b3ada1 #9c958a #8d9296', 4], ['#8a5a48 #94614c #9b7b68 #8d6f5e', 5], ['#f4eed3 #b88b95 #d3dce6 #f6f5f0 #f5f1e6 #d8b7a2', 1]].forEach(([s, id]) => s.split(' ').forEach(c => { MATOF[c] = id; }));
 MATOF['#98938b'] = 10; MATOF['#857f76'] = 10; // paving stones on pavements and cobbled lanes
 ['#7d7870', '#4c5056', '#b2926a'].forEach(c => { MATOF[c] = 13; }); // rough natural stone: walls and the stone house on the main road
 const plaster = c => { if (typeof c === 'string' && !MATOF[c]) MATOF[c] = 1; return c; };
-const RTEX = {}, LEAFT = REAL ? SEA === 2 ? new THREE.Texture(TEXI.leaf) : seasonLeaves(TEXI.leaf) : null;
-if (REAL) {
+const RTEX = {}, LEAFT = SEA === 2 ? new THREE.Texture(TEXI.leaf) : seasonLeaves(TEXI.leaf);
+{
   LEAFT.flipY = false; LEAFT.colorSpace = THREE.SRGBColorSpace; LEAFT.anisotropy = 8; LEAFT.premultiplyAlpha = false; LEAFT.needsUpdate = true;
   const arr = (im, n, srgb) => { const N = 14, D = new Uint8Array(n * n * 4 * N), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); for (let i = 0; i < N; i++) { g.drawImage(im, 0, i * im.width, im.width, im.width, 0, 0, n, n); D.set(g.getImageData(0, 0, n, n).data, i * n * n * 4); } const t = new THREE.DataArrayTexture(D, n, n, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
-  RTEX.uDa = { value: arr(TEXI.mat_d, LOWEND ? 512 : 1024, 1) }; RTEX.uNa = { value: arr(TEXI.mat_n, LOWEND ? 256 : 512, 0) }; TEXI.mat_d.close(); TEXI.mat_n.close(); const s = new THREE.Texture(TEXI.sky); s.flipY = false; s.wrapS = THREE.RepeatWrapping; s.minFilter = THREE.LinearFilter; s.generateMipmaps = false; s.needsUpdate = true; RTEX.uSk = { value: s };
+  RTEX.uDa = { value: arr(TEXI.mat_d, LITE ? 256 : LOWEND ? 512 : 1024, 1) }; RTEX.uNa = { value: arr(TEXI.mat_n, LITE ? 128 : LOWEND ? 256 : 512, 0) }; TEXI.mat_d.close(); TEXI.mat_n.close(); const s = new THREE.Texture(TEXI.sky); s.flipY = false; s.wrapS = THREE.RepeatWrapping; s.minFilter = THREE.LinearFilter; s.generateMipmaps = false; s.needsUpdate = true; RTEX.uSk = { value: s };
 }
 const RGL = 'uniform highp sampler2DArray uDa,uNa;uniform sampler2D uSk;const float uSz[14]=float[14](2.00,1.00,3.00,2.71,1.90,2.60,1.50,4.04,2.20,2.00,3.00,2.00,2.70,1.50);const vec3 uAv[14]=vec3[14](vec3(0.4439,0.4000,0.3416),vec3(0.1623,0.1393,0.1108),vec3(0.1715,0.1647,0.1445),vec3(0.2716,0.2414,0.1634),vec3(0.0651,0.0379,0.0272),vec3(0.2829,0.0942,0.0372),vec3(0.1157,0.0827,0.0445),vec3(0.2446,0.2282,0.2160),vec3(0.0573,0.1083,0.0186),vec3(0.1723,0.1185,0.0795),vec3(0.2990,0.1805,0.0545),vec3(0.4329,0.3095,0.2044),vec3(0.2362,0.1462,0.0818),vec3(0.0551,0.0917,0.0175));vec3 mtl(vec2 q,int L){return min(texture(uDa,vec3(q/uSz[L],float(L))).rgb/uAv[L],vec3(3.));}vec3 mnr(vec2 q,int L){return texture(uNa,vec3(q/uSz[L],float(L))).rgb;}'
   + 'vec3 skyR(vec3 r){if(r.y<=0.)return mix(vec3(.16,.17,.12),vec3(.05,.06,.035),clamp(-r.y*3.,0.,1.));vec2 q=vec2(atan(r.z,r.x)/6.28319+.5,1.-asin(min(r.y,1.))/1.5708);vec2 k=texture(uSk,q).rg;return mix(mix(vec3(.55,.68,.8),vec3(.09,.22,.48),pow(r.y,.55)),vec3(k.g*1.05),k.r*smoothstep(.0,.1,r.y));}';
