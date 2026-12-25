@@ -11,7 +11,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile | Zero 2.0 | wie oben |
 | HVBG: Orthofotos DOP20 (Farbe und Infrarot) | Vorlage für die gemalten Bodenkarten; Bäume, Hecken, Pools, Solaranlagen, Dachfenster, Schornsteine, Dachfarben | Zero 2.0 | wie oben |
 | [basemap.de](https://basemap.de) Web Vektor | Straßen- und Wegenetz, Wald, Gewässer, Gebäude außerhalb der Gemeinde | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | **© GeoBasis-DE / [BKG](https://www.bkg.bund.de) (2026) CC BY 4.0, Daten verändert** |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Hochspannungsmasten und Portale des Umspannwerks; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, AWS) | Höhen am Kartenrand | [siehe Liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | **Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey.** |
 
 ## Vorlagen für einzelne Orte
@@ -23,6 +23,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | Kindergarten | Nach öffentlich zugänglichen Ansichten vereinfacht nachgebaut |
 | Deutsches Haus, Fassaden, Mauern und Markierungen an der Durchgangsstraße (Frankfurter Straße, Hauptstraße) | Eigene Aufnahme aus dem fahrenden Auto, Dezember 2026; Lage nach Vermessung und Luftbild. Vereinfacht nachgebaut, Rückseiten und verdeckte Teile sind erfunden |
 | Kfz-Werkstatt (Eckgasse), Tagungshotel Collegium (Wüstemser Straße), Dach und Parkplatzseite des Deutschen Hauses | Nach Außenaufnahmen auf den Websites der Betriebe ([kfz-lau.de](http://www.kfz-lau.de), [collegium-glashuetten.de](https://www.collegium-glashuetten.de), [zdhs.de](https://www.zdhs.de), abgerufen Dezember 2026); Form nach Vermessung. Vereinfacht nachgebaut, ohne Logos. Nicht abgebildete Seiten und die geparkten Autos sind erfunden |
+| Umspannwerk und 110-kV-Leitung | Standorte der Masten und Portale aus OpenStreetMap, Lage der Geräte und des Zauns aus dem Orthofoto DOP20, Masthöhen aus den Schatten darin geschätzt. Ein Foto wurde nicht gefunden: Mastform, Einzelheiten der Geräte und die übrigen Höhen sind nach typischen Anlagen erfunden |
 
 Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 

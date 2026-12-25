@@ -1,8 +1,8 @@
 // Real places of Oberems, modelled by hand after public-domain / CC0 photos by
 // Karsten Ratzke (Karsten11) on Wikimedia Commons.
 'use strict';
-const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 190, 334]); // generic buildings replaced below
-const REAL_SKIP = new Set([109, 434, 564, 171, 689]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows
+const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 190, 334, 247]); // generic buildings replaced below
+const REAL_SKIP = new Set([109, 434, 564, 171, 689, 915]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows, just like the hut in the substation
 const noFence = (x, z) => x > -350 && x < -297 && z > -.58 * x - 188 && z < 34 || x > -14 && x < 12 && z > -9 && z < 18; // open grass and car park of the "Deutsches Haus", forecourt of the car workshop
 const WELLS = [];
 const SAND = [[-110, -31.4], [-108.3, -30.7], [-107.6, -26.6], [-106.7, -24.9], [-106.7, -21], [-111.6, -20.3], [-114.6, -21.6], [-114.8, -25], [-112.2, -25.6], [-111, -28.3]]; // sand pit of the playground, outline from the aerial photo
@@ -204,4 +204,62 @@ function buildPlaces(scene, cell) {
   { const [x, z, r] = beside([-206, 6], 1.8), y = H(x, z), C = cell(x, z), g = '#4c535b'; C.w.t(x, y, z, r); C.w.cone(0, -.4, 0, 1.15, 1.35, 6, g, 1.2); C.w.cone(0, .95, 0, 1.32, .06, 6, '#6c757e', 1.32); C.w.cone(0, 1.02, 0, 1.08, .01, 6, '#3f6f80', 1.08); C.w.cone(0, 0, -1, .11, 2.9, 8, '#6a7278', .09); for (const v of [1.5, 2.55, 2.75]) C.w.cone(0, v, -1, .16, .08, 8, '#6a7278', .16); C.w.cone(0, 2.9, -1, .12, .3, 8, '#6a7278', .03); C.w.box(0, 1.9, -.8, .08, .1, .4, '#2f3438'); for (let i = -4; i <= 4; i++) { C.w.cone(i * .5, -.4, -1.75, .27, 1.2, 8, '#8c5648', .27); C.w.cone(i * .5, .8, -1.9, .42, .6, 6, pick(['#4e8a3a', '#5d9a45', '#447a35']), .2); } addCol({ x, z, r: 1.5 }); }
   { const [x, z, r] = beside([3, -245], 1.7), y = H(x, z), C = cell(x, z), g = '#767a80'; C.w.t(x, y, z, r); C.w.box(0, -.4, 0, 1.7, 1.2, 1.25, g); C.w.box(0, .8, 0, 1.9, .08, 1.45, '#565b61'); C.w.box(0, .85, 0, 1.45, .04, 1, '#2f4650'); C.w.box(0, .2, .64, 1.1, .45, .04, '#8b9096'); C.w.box(.4, -.6, -.95, 4.4, 2.3, .3, '#9a968b'); C.w.box(-.2, 1.35, -.6, .12, .14, .5, '#4d6f6a'); C.w.box(-.2, .88, -.38, .05, .5, .05, '#d8eef5'); C.w.box(-.2, 1.5, -.78, .5, .06, .04, '#2f3438'); C.w.box(-.2, 1.4, -.78, .06, .45, .04, '#2f3438'); addCol({ x, z, r: 1.3 }); }
   return [CHESTNUT[0], CHESTNUT[1] + 2.7];
+}
+
+// --- 110 kV line and substation. Pylons and the two gantries where the line ends: OpenStreetMap. Everything else on the ground: 20 cm orthophoto.
+// Pylon heights follow from their shadows there. The shape of the parts is the usual one of such plants, their details and all other heights are invented.
+function buildPower(scene, cell) {
+  const { line, portals } = OSM.power || {}; if (!line) return; const ST = '#8b9396', INS = '#4a2c22', wires = [], add = (a, b) => a.map((v, i) => v + b[i]);
+  // bar from a to b
+  const bar = (G, a, b, t, col = ST) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d), X = Math.abs(d[1]) > L * .9 ? [1, 0, 0] : [0, 1, 0], cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], n = (v, k) => { const l = Math.hypot(...v); return v.map(c => c / l * k); }, u = n(cr(d, X), t / 2), v = n(cr(d, u), t / 2), c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => u.map((q, k) => q * i + v[k] * j)); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; G.quad(add(a, q), add(a, p), add(b, p), add(b, q), col); } };
+  // four-sided lattice between two rings of corners
+  const cage = (G, A, B, t, leg = t * 2) => { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; bar(G, A[i], B[i], leg); bar(G, A[i], B[j], t); bar(G, A[j], B[i], t); bar(G, B[i], B[j], t); } };
+  const ring = (y, w, x = 0, z = 0) => [[x - w, y, z - w], [x + w, y, z - w], [x + w, y, z + w], [x - w, y, z + w]];
+  // hanging or standing insulator with sheds
+  const ins = (G, x, y, z, h) => { G.cone(x, y, z, .05, h, 5, INS, .05); for (let i = 0, n = Math.round(h / .22); i < n; i++) G.cone(x, y + (i + .3) * h / n, z, .13, .07, 6, INS, .06); };
+  const wire = (a, b, sag, n = 14) => { let p = a; for (let i = 1; i <= n; i++) { const t = i / n, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - 4 * sag * t * (1 - t), lerp(a[2], b[2], t)]; wires.push(...p, ...q); p = q; } };
+
+  const TALL = [31, 30, 32, 33, 35]; // west to east; the shadow of the fourth falls into a tree, its height is a guess
+  const T = line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], r = Math.atan2(-n[1], n[0]), h = TALL[i - line.length + 5] || 31, y = H(x, z), y1 = h * .62, y2 = h * .79, end = i === line.length - 1, C = cell(x, z);
+    // arms: two conductors on each side of the lower one, one on the upper one, earth wire on the tip
+    const at = [[-6.2, y1], [-3.6, y1], [-4.2, y2], [6.2, y1], [3.6, y1], [4.2, y2]], P = at.map(([u, v]) => [x + n[0] * u, y + v - (end ? .1 : 1.6), z + n[1] * u]); P.push([x, y + h, z]);
+    if (x < BX0) return P; for (const G of [C.w, C.d]) G.t(x, y, z, r); const wd = v => v < y1 ? lerp(2.7, .85, Math.pow(v / y1, .75)) : lerp(.85, .12, (v - y1) / (h - y1));
+    let v = 0, A = ring(-.4, wd(0)); while (v < h - .6) { v = Math.min(h, v + Math.max(1.5, wd(v) * 1.7)); if (v < y1 && v > y1 - 1) v = y1; const B = ring(v, wd(v)); cage(C.w, A, B, .09, .2); A = B; } for (const [a, , b] of ring(0, 2.7)) C.w.box(a, -1, b, .8, 1.3, .8, '#a19a90');
+    for (const [v, l] of [[y1, 6.2], [y2, 4.2]]) for (const s of [-1, 1]) { const w = wd(v), e = [s * l, v, 0]; for (const k of [-1, 1]) { bar(C.w, [s * w, v, k * w], e, .14); bar(C.w, [s * wd(v + 1.7), v + 1.7, k * wd(v + 1.7)], e, .1); for (const t of [.35, .68]) bar(C.w, [lerp(s * w, e[0], t), v, k * w * (1 - t)], [lerp(s * w, e[0], t - .18), v + 1.7 * (1 - t + .18), k * w * (1 - t + .18)], .07); } for (const t of [.35, .68]) bar(C.w, [lerp(s * w, e[0], t), v, w * (1 - t)], [lerp(s * w, e[0], t), v, -w * (1 - t)], .07); }
+    if (!end) for (const [u, v] of at) ins(C.d, u, v - 1.6, 0, 1.6); addCol({ x, z, r: 2.6 }); return P; });
+  for (let i = 1; i < T.length; i++) T[i].forEach((p, k) => wire(T[i - 1][k], p, Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]) ** 2 / (k > 5 ? 11000 : 8500), 20));
+
+  // gantries: lattice posts with a lattice beam from z0 to z1. Returns the height of the beam
+  const beam = (G, a, b, w, n) => { const o = (t, i) => { const [u, v] = [[-w, -w], [w, -w], [w, w], [-w, w]][i], x = Math.abs(b[1] - a[1]) > 1; return [lerp(a[0], b[0], t) + u, lerp(a[1], b[1], t) + (x ? 0 : v), lerp(a[2], b[2], t) + (x ? v : 0)]; }; for (let k = 0; k < n; k++) cage(G, [0, 1, 2, 3].map(i => o(k / n, i)), [0, 1, 2, 3].map(i => o((k + 1) / n, i)), .05, .09); };
+  const gantry = (x, Z, h) => { const y = H(x, (Z[0] + Z[Z.length - 1]) / 2), C = cell(x, Z[0]); C.w.t(x, y, 0, 0); beam(C.w, [0, h, Z[0]], [0, h, Z[Z.length - 1]], .32, Math.round((Z[Z.length - 1] - Z[0]) / 1.2)); for (const z of Z) { beam(C.w, [0, -.6, z], [0, h - .3, z], .32, 7); addCol({ x, z, r: .5 }); } return y + h; };
+  const [p1, p2] = portals.slice().sort((a, b) => b[1] - a[1]), BUS = [-113, -111, -109, -106.2, -104.2, -102.2], GX = [p1[0], p2[0], -599.4, -577.5], top = GX.map(x => gantry(x, [-115, -107.6, -100.4], 7.6));
+  const e1 = gantry(p1[0], [p1[1] - 5, p1[1] + 5], 10), e2 = gantry(p2[0], [p2[1] - 4.6, p2[1] + 4.6], 10), end = T[T.length - 1];
+  // the southern circuit ends at the western gantry, the northern one at the other
+  [[p1, e1, 3], [p2, e2, 0]].forEach(([p, y, k]) => { const Z = [p[1] + 3.2, p[1], p[1] - 3.2]; if (k === 0) Z.reverse(); [0, 1, 2].forEach(i => wire(end[k + [0, 1, 2][i]], [p[0], y, Z[i]], 1.2)); }); wire(end[6], [p1[0], e1 + .4, p1[1]], .8);
+  for (let i = 1; i < 4; i++) for (const z of BUS) { const a = [GX[i - 1], top[i - 1], z], b = [GX[i], top[i], z]; wire(a, b, .45, 8); const G = cell(a[0] + 1, z).d; for (const [q, s] of [[a, 1], [b, -1]]) { G.t(q[0], q[1], q[2], 0); for (let k = 0; k < 6; k++) bar(G, [s * (.4 + k * .2), -.02 * k, 0], [s * (.5 + k * .2), -.02 * k - .01, 0], .22, INS); } }
+
+  // apparatus: [kind, x, z]
+  const BX = { sep: [3.6, .7], cb: [2.6, .6], ct: [2.6, .3] };
+  for (const [k, x, z] of [['sep', -626.9, -108.6], ['sep', -615.5, -108.5], ['sep', -604.8, -107.7], ['sep', -593.4, -107.2], ['sep', -583.1, -107.2], ['sep', -637.8, -104.1], ['sep', -626.9, -103.5], ['sep', -604.8, -102.7], ['sep', -593.7, -102.5], ['cb', -627.3, -98.8], ['cb', -605.4, -97.7], ['cb', -583.1, -112], ['sep', -638.3, -99], ['sep', -615.9, -113.6], ['ct', -594, -112.5], ['ct', -627.1, -95.2], ['ct', -605.4, -94]]) {
+    const y = H(x, z), C = cell(x, z), G = C.w; G.t(x, y, z, 0); C.d.t(x, y, z, 0); addCol({ x, z, hw: BX[k][0], hd: BX[k][1], c: 1, s: 0 });
+    if (k === 'ct') for (const a of [-2.3, 0, 2.3]) { G.box(a, -.4, 0, .18, 2.7, .18, ST); C.d.box(a, 2.3, 0, .4, .3, .4, '#a9afae'); ins(C.d, a, 2.6, 0, 1.3); C.d.box(a, 3.9, 0, .38, .4, .38, '#a9afae'); }
+    else if (k === 'cb') { for (const a of [-1.9, 1.9]) G.box(a, -.4, 0, .16, 2.6, .5, ST); G.box(0, 2, 0, 5.2, .24, .34, ST); G.box(0, .7, .45, 1.3, 1.3, .55, '#c9ccc6'); for (const a of [-2.2, 0, 2.2]) { ins(C.d, a, 2.24, 0, 1.3); C.d.box(a, 3.54, 0, .24, .22, .5, '#a9afae'); ins(C.d, a, 3.76, 0, 1.2); } }
+    else { for (const a of [-2.9, 2.9]) G.box(a, -.4, 0, .16, 2.7, .16, ST); for (const b of [-.55, .55]) G.box(0, 2.2, b, 7.2, .14, .12, ST); for (const a of [-2.6, 0, 2.6]) { for (const b of [-.55, .55]) ins(C.d, a, 2.34, b, 1.2); C.d.box(a, 3.56, 0, .07, .07, 1.35, '#b9a48a'); } } }
+  // two big transformers on the surveyed foundations: tank, conservator, coolers towards the north, bushings towards the west
+  for (const [x, z, id] of [[-618, -90.6, 356], [-596.2, -89.7, 326]]) { const y = Math.max(D0.B[id][1] + D0.B[id][6][0][2][0][1] / 100, H(x, z)), C = cell(x, z), G = C.w, t = '#b8b7a4', dk = '#6f7672'; G.t(x, y, z, 0); C.d.t(x, y, z, 0);
+    G.box(0, 0, .3, 5.6, .35, 2, dk); G.box(0, .35, .3, 5.4, 2.5, 2.4, t); G.box(0, 2.85, .3, 5.7, .14, 2.7, t); for (let a = -2.4; a < 2.5; a += .8) G.box(a, .5, .3, .1, 2.2, 2.6, '#a9a896'); G.box(3.2, .4, .6, .7, 1.7, 1, '#c9ccc6');
+    G.box(1.9, .1, -4.6, 2.5, .2, 5, dk); for (let b = -6.8; b < -2.2; b += .42) G.box(1.9, .5, b, 2.3, 2.5, .16, '#9b9f95'); for (const b of [-5.8, -3.6]) G.box(1.9, 3.05, b, 1.9, .3, 1.7, dk); for (const v of [.9, 2.6]) bar(G, [1.9, v, -2.4], [1.9, v, -.8], .22, t);
+    for (const a of [-1.8, .6]) G.box(a, 2.9, -.5, .14, .9, .14, ST); { const R = [], n = 8; for (let i = 0; i <= n; i++) R.push([Math.sin(i / n * 6.2832) * .5, Math.cos(i / n * 6.2832) * .5]); for (let i = 0; i < n; i++) { const [a, b] = R[i], [c, d] = R[i + 1], X = [-2.2, 1.1], q = (e, u, v) => [e, 4.25 + u, -.5 + v]; G.quad(q(X[0], c, d), q(X[1], c, d), q(X[1], a, b), q(X[0], a, b), t); G.tri(q(X[0], a, b), q(X[0], 0, 0), q(X[0], c, d), t); G.tri(q(X[1], c, d), q(X[1], 0, 0), q(X[1], a, b), t); } }
+    for (const [i, b] of [-.5, .4, 1.3].entries()) { ins(C.d, -2.3 + i * .15, 2.99, b, 1.5); ins(C.d, 1.9 + i * .3, 2.99, .3 + i * .45, .7); } addCol({ x: x + 1.9, z: z - 4.6, hw: 1.3, hd: 2.6, c: 1, s: 0 }); }
+  // two small ones for the medium voltage with a frame between them
+  for (const x of [-582, -566.9]) { const z = -88.8, y = H(x, z), C = cell(x, z), G = C.w; G.t(x, y, z, 0); C.d.t(x, y, z, 0); G.box(0, -.6, 0, 4.5, .85, 4.6, '#cdc8bd'); G.box(0, .25, 0, 1.7, 1.6, 1.1, '#9b9f95'); for (let a = -.7; a < .8; a += .2) G.box(a, .5, 0, .07, 1.1, 1.7, '#8b9088'); for (const a of [-.5, 0, .5]) ins(C.d, a, 1.85, 0, .6); addCol({ x, z, hw: 2.25, hd: 2.3, c: 1, s: 0 }); }
+  { const x = -574.1, z = -91.8, C = cell(x, z), y = H(x, z); C.w.t(x, y, z, 0); C.d.t(x, y, z, 0); for (const a of [-1.3, 1.3]) C.w.box(a, -.4, 0, .14, 3, .14, ST); C.w.box(0, 2.5, 0, 3.4, .16, .3, ST); C.w.box(0, .8, .2, 1.1, 1.1, .5, '#c9ccc6'); for (const a of [-1.2, 0, 1.2]) ins(C.d, a, 2.66, 0, .6); addCol({ x, z, hw: 1.6, hd: .4, c: 1, s: 0 }); }
+
+  // fence: beside the drive as in the photo, behind the hedges along the outline in OpenStreetMap; the last piece is the sliding gate
+  const F = [[-574, -81], [-569.5, -74.6], [-512, -72.6], [-492.2, -70.6], [-493, -82], [-546.4, -136.9], [-654.1, -128.5], [-662.5, -90.5], [-646.5, -83], [-641.5, -80.6], [-586.5, -74.6], [-579.6, -74.6], [-574, -81]];
+  for (let i = 1; i < F.length; i++) { const [a, b] = F[i - 1], [c, d] = F[i], L = Math.hypot(c - a, d - b), gate = i === F.length - 1, r = Math.atan2(-(d - b), c - a), n = Math.max(1, Math.round(L / (gate ? .35 : 2.8))); addCol({ x: (a + c) / 2, z: (b + d) / 2, hw: L / 2, hd: .12, c: Math.cos(r), s: Math.sin(r), low: 1 });
+    for (let k = 0; k < n; k++) { const x = lerp(a, c, k / n), z = lerp(b, d, k / n), X = lerp(a, c, (k + 1) / n), Z = lerp(b, d, (k + 1) / n), y = H(x, z), Y = H(X, Z), D = cell(x, z).d; D.t(x, y, z, 0); D.box(0, -.3, 0, gate ? .05 : .08, 2.4, gate ? .05 : .08, gate ? ST : '#7d8a80'); const e = v => [X - x, Y - y + v, Z - z]; for (const v of gate ? [.15, 2] : [.1, .55, 1, 1.45, 1.9]) bar(D, [0, v, 0], e(v), gate ? .09 : .025, gate ? ST : '#7d8a80');
+      if (gate ? k === n >> 1 : k % 6 === 3) { D.t(x, y, z, r); for (const s of [-1, 1]) for (const [q, w, col] of [[.05, .24, '#1f2427'], [.06, .18, '#ffd21f']]) { const p = [[-w * s, 1.4 - w * .58, q * s], [w * s, 1.4 - w * .58, q * s], [0, 1.4 + w * 1.15, q * s]]; D.tri(...p, col); } D.box(0, 1.38, 0, .03, .16, .13, '#1f2427'); } } }
+
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x30363a, transparent: true, opacity: .62, depthWrite: false, onBeforeCompile: s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=clamp(110.*gl_FragCoord.w,.2,1.);'); } }))); // a line is one pixel wide at any distance, so it fades instead of getting thinner
 }
