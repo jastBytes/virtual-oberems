@@ -14,13 +14,13 @@ p=f'{HERE}/dop80.tif'
 if not os.path.exists(p): open(p,'wb').write(urllib.request.urlopen(f'https://inspire-hessen.de/raster/dop20/ows?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dop20_4&SUBSET=E({E1},{E1+W})&SUBSET=N({N1},{N1+HT})&FORMAT=image/tiff',timeout=300).read())
 I=np.array(Image.open(p),np.float32); u=((gx+E0-E1)*I.shape[1]/W-.5).astype(np.float32); v=((N1+HT-N0+gz)*I.shape[0]/HT-.5).astype(np.float32)
 red,nir=(cv2.GaussianBlur(cv2.remap(I[:,:,k],u,v,cv2.INTER_LINEAR),(0,0),1.2) for k in (0,3)); ndvi=(nir-red)/(nir+red+1)
-# no trees: houses, pylons and gantries
+# no trees: houses, sheds, pylons and gantries
 no=np.zeros((h,w),np.uint8)
-for b in D['B']:
+for i,b in enumerate(D['B']):
+    if i in D.get('gone',[]): continue
     for q in b[6]:
         for F in q[2]: fill(no,[(b[0]+F[k]/100,b[2]+F[k+2]/100) for k in range(0,len(F),3)])
-for i,b in enumerate(D['b']):
-    if i in D['bx'] or -i-1 in D['bx']: continue
+for b in [b for i,b in enumerate(D['b']) if i not in D['bx'] and -i-1 not in D['bx']]+D.get('Y',[]):
     c,s=math.cos(b[4]),math.sin(b[4]); fill(no,[(b[0]+a*b[2]/2*c+e*b[3]/2*s,b[1]-a*b[2]/2*s+e*b[3]/2*c) for a,e in ((-1,-1),(1,-1),(1,1),(-1,1))])
 no=cv2.dilate(no,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3)))
 for x,z in osm['power']['line']+[g[:2] for g in osm['power']['portals']]: cv2.circle(no,px(x,z),7*16,1,-1,shift=4)

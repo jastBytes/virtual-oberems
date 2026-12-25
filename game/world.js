@@ -238,7 +238,7 @@ function buildWorld(scene) {
   out.fountain = buildPlaces(scene, cell);
   const real = new Map(D0.bx.map(i => i < 0 ? [-i - 1, 0] : [i, 1])); // rectangles replaced by surveyed buildings; they still serve as obstacles
   D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) house(b, i); else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
-  buildReal(cell, out, walls, roofCol, scene);
+  buildReal(cell, out, walls, roofCol, scene); buildSheds(cell); buildSteps(cell);
   // tree trunks first, so that sheds, cars and fences keep clear of them
   const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7) continue;
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
