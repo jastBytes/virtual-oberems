@@ -5,7 +5,7 @@ import fs from 'fs';
 globalThis.window = globalThis; globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {}, set src(v) {} }) }; console.warn = () => {};
 const THREE = await import('three'), { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'), { MeshoptSimplifier } = await import('meshoptimizer'); await MeshoptSimplifier.ready;
 const [SRC, OUT] = process.argv.slice(2), A = SRC + '/Assets/';
-export const WHO = ['Adults/Male_Adult_07', 'Adults/Female_Adult_07', 'Adults/Male_Adult_05', 'Adults/Female_Adult_14', 'Adults/Male_Adult_03', 'Adults/Female_Adult_04', 'Professions/Delivery_Male_01', 'Adults/Female_Adult_09', 'Adults/Male_Adult_12']; // the first one is the player
+export const WHO = ['Adults/Male_Adult_07', 'Adults/Female_Adult_07', 'Adults/Male_Adult_05', 'Adults/Female_Adult_14', 'Adults/Male_Adult_03', 'Adults/Female_Adult_04', 'Professions/Delivery_Male_01', 'Adults/Female_Adult_09', 'Adults/Male_Adult_12'];
 const TRIS = 5200, CLIPS = { Idle: ['static', 'idle_neutral_01', 3], Walk: ['xy', 'walk_neutral', 1], Run: ['xy', 'run_neutral', 1] };
 const side = ['Clavicle', 'UpperArm', 'Forearm', 'Hand', ...[0, 1, 2, 3, 4].flatMap(i => ['Finger' + i, 'Finger' + i + '1']), 'Thigh', 'Calf', 'Foot', 'Toe0'];
 const BONES = ['Bip01', ...['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].map(n => 'Bip01_' + n), ...['L', 'R'].flatMap(s => side.map(n => `Bip01_${s}_${n}`))];
