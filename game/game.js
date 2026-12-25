@@ -27,7 +27,8 @@ const TH = [[620,150],[850,300],[1100,250],[560,320],[960,560],[380,430]].map(W)
 const START = spot([world.fountain[0] + .5, world.fountain[1] + 6], .6, .1);
 // ---- characters ------------------------------------------------------------
 PAINT = MATS.paint();
-const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(0) }; P.y = H(P.x, P.z); scene.add(P.g);
+const PLAYER = randomPerson();
+const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(PLAYER) }; P.y = H(P.x, P.z); scene.add(P.g);
 
 // ---- vehicles -------------------------------------------------------------
 function carMesh(t, col, kind) {

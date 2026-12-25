@@ -53,7 +53,8 @@ function realTractor(col) {
   S.add(G); const m = new THREE.Mesh(S.make(), PAINT); m.castShadow = true; g.add(m); return g;
 }
 
-// ---- people: number 0 is the player. One skeleton for all, each with own proportions; the movements belong to men and women
+// ---- people: one skeleton for all, each with own proportions; the movements belong to men and women
+const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.length);
 function realPerson(n) {
   const F = RM.P, h = F.h, w = h.who[n % h.who.length], g = new THREE.Group(), geo = RM.geo(F, w), B = h.bones.map((k, i) => { const b = new THREE.Bone(), r = w.rest[i]; b.name = k; b.position.set(r[0], r[1], r[2]); b.quaternion.set(r[3], r[4], r[5], r[6]); return b; });
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(F.get(Uint8Array, w.si), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(F.get(Uint8Array, w.sw), 4, true));
@@ -162,7 +163,7 @@ function realGlider() {
   // main wheel (drawn in during flight) and tail wheel
   const T = new Skin(), tyre = (y, z, r, b) => { const R0 = curve([[0, .001, .5], [.3, .5, .5], [.42, .62, .8], [.5, .85, 1], [.62, 1, .7], [.75, 1, -.7], [1, .001, -.9]]); T.grid(24, 14, (u, v) => { const [k, x] = R0(v); return { p: [x * b, y + Math.cos(u * TAU) * r * k, z + Math.sin(u * TAU) * r * k], c: k < .55 ? LC('#a9adb0') : blk }; }); }; tyre(.03, .3, .18, .06); g.gear = add(T, LMat({ vertexColors: true, roughness: .8 })); g.gear.castShadow = true; const T2 = new Skin(); T2.ball(0, .555, -4.18, .07, blk, [0], [.3, 1, 1]); add(T2, g.gear.material);
   // the player in the seat, legs forward, only to be seen while flying
-  { const p = realPerson(0), b = p.children[0].skeleton.bones, X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), k = .93;
+  { const p = realPerson(PLAYER), b = p.children[0].skeleton.bones, X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), k = .93;
     for (const s of ['L', 'R']) for (const [n, r] of [['Thigh', -1.3], ['Calf', .3], ['UpperArm', -.3], ['Forearm', -.6]]) { const o = b.find(q => q.name === `Bip01_${s}_${n}`); p.updateMatrixWorld(true); o.parent.getWorldQuaternion(Q); T.setFromAxisAngle(X, r); o.quaternion.premultiply(Q.clone().invert().multiply(T).multiply(Q)); }
     p.updateMatrixWorld(true); b[0].getWorldPosition(v); p.scale.setScalar(k); p.rotation.x = -.45; v.multiplyScalar(k).applyEuler(p.rotation); p.position.set(-v.x, .28 - v.y, 1.47 - v.z); p.visible = false; g.pilot = p; g.add(p); }
   g.W = []; g.sit = true; return g;
