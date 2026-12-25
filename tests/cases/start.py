@@ -21,6 +21,9 @@ check("freed mouse pauses", E("paused"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
 
+# Black discs once lay at the stamp boxes: distances below -4 m wrapped round in the bytes of the field map
+check("field map fits into its bytes", E("FDI.every(d => d >= -4 && d <= 12)"))
+
 # Photo: a postcard that can be saved, the game waits meanwhile
 E("document.exitPointerLock()"); E("paused && menu()"); E("navigator.canShare = () => true; navigator.share = async d => { window.SHARED = d.files[0].name; }; photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000)
 check("photo pauses the game", E("paused && $('menu').classList.contains('off')")); pg.wait_for_function("$('phI').naturalWidth > 0", timeout=30000); check("postcard has a picture", E("$('phI').naturalWidth === card.w && card.w >= 1080 && card.file.size > 40000 && /^oberems-[a-z0-9-]+\\.jpg$/.test(card.file.name)"), E("[card.w, card.h, card.file.size, card.file.name]"))
