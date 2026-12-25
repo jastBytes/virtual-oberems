@@ -49,6 +49,29 @@ function H(x, z) {
   const a = HG[q], b = HG[q + 1], c = HG[q + NX + 1], d = HG[q + NX + 2];
   return f + g < 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
 }
+// Roads are graded like real ones. The terrain grid is too coarse for them: banks and ditches beside a road end up as bumps in it. So the nodes around the roads
+// move a little, all at once, to the smallest sum of (move)^2 + stiff * (change of slope along the road)^2 + level * (tilt across)^2. Crossings find their height by themselves
+function gradeRoads() {
+  const R = NX + 1, KINDS = { b: [260, 12], l: [120, 8], s: [36, 3] }, STEP = 3, ptr = [0], id = [], val = [], no = new Map(), node = [];
+  const dir = (P, end) => { const a = P[end ? P.length - 1 : 0], b = P[end ? P.length - 2 : 1], l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [(a[0] - b[0]) / l, (a[1] - b[1]) / l]; }; // out of the road
+  const put = (x, z, f, row) => { const u = clamp((x - BX0) / CELL, 0, NX - .001), v = clamp((z - BZ0) / CELL, 0, NZ - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = j * R + i; for (const [n, w] of a + b < 1 ? [[q, 1 - a - b], [q + 1, a], [q + R, b]] : [[q + R + 1, a + b - 1], [q + R, 1 - a], [q + 1, 1 - b]]) row.set(n, (row.get(n) || 0) + w * f); }; // the same triangles as H()
+  const add = (w, L) => { const row = new Map(); for (const [p, f] of L) put(p[0], p[1], f * w, row); row.forEach((v, q) => { if (!no.has(q)) { no.set(q, node.length); node.push(q); } id.push(no.get(q)); val.push(v); }); ptr.push(id.length); };
+  for (const k in KINDS) { const pool = ROADS.filter(r => r.k === k).map(r => r.p.map(p => [p[0], p[1], r.w])), [stiff, level] = KINDS[k].map(Math.sqrt);
+    while (pool.length) { let P = pool.shift(); // pieces that go on straight are one road
+      for (let side = 0; side < 2; side++) { for (;;) { const e = P[P.length - 1], d = dir(P, 1); let b = -1, rev = 0, m = -.7; pool.forEach((q, n) => { for (const t of [0, 1]) { const c = q[t ? q.length - 1 : 0]; if (Math.hypot(c[0] - e[0], c[1] - e[1]) > 1.5) continue; const f = dir(q, t), g = f[0] * d[0] + f[1] * d[1]; if (g < m) { m = g; b = n; rev = t; } } }); if (b < 0) break; const q = pool.splice(b, 1)[0]; if (rev) q.reverse(); P = P.concat(q.slice(1)); } P.reverse(); }
+      const Q = [], C = resample(P, 1), half = Math.max(...P.map(p => p[2])) / 2; let rest = 0; for (let i = 1; i < C.length; i++) { const a = C[i - 1], b = C[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; rest < l; rest += STEP) Q.push([lerp(a[0], b[0], rest / l), lerp(a[1], b[1], rest / l)]); rest -= l; }
+      const T = Q.map((p, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * half, z = (b[0] - a[0]) / l * half; return [[p[0] - x, p[1] - z], p, [p[0] + x, p[1] + z]]; });
+      T.forEach((t, i) => { add(level, [[t[0], 1], [t[2], -1]]); add(level, [[t[0], .5], [t[1], -1], [t[2], .5]]); if (i && i < T.length - 1) for (const o of [0, 1, 2]) add(stiff, [[T[i - 1][o], 1], [t[o], -2], [T[i + 1][o], 1]]); }); } }
+  // conjugate gradients for (1 + At A) move = - At A height
+  const n = node.length, m = ptr.length - 1, I = Int32Array.from(id), V = Float64Array.from(val), t = new Float64Array(m), mul = (x, y) => { for (let r = 0; r < m; r++) { let s = 0; for (let k = ptr[r]; k < ptr[r + 1]; k++) s += V[k] * x[I[k]]; t[r] = s; } y.fill(0); for (let r = 0; r < m; r++) { const s = t[r]; for (let k = ptr[r]; k < ptr[r + 1]; k++) y[I[k]] += V[k] * s; } };
+  const h = Float64Array.from(node, q => HG[q]), x = new Float64Array(n), r = new Float64Array(n), z = new Float64Array(n), p = new Float64Array(n), Ap = new Float64Array(n), dia = new Float64Array(n).fill(1); for (let k = 0; k < V.length; k++) dia[I[k]] += V[k] * V[k];
+  mul(h, r); let rz = 0; for (let i = 0; i < n; i++) { r[i] = -r[i]; p[i] = z[i] = r[i] / dia[i]; rz += r[i] * z[i]; } const end = rz * 1e-7;
+  for (let it = 0; it < 400 && rz > end; it++) { mul(p, Ap); let pq = 0; for (let i = 0; i < n; i++) { Ap[i] += p[i]; pq += p[i] * Ap[i]; } const a = rz / pq; let o = rz; rz = 0; for (let i = 0; i < n; i++) { x[i] += a * p[i]; r[i] -= a * Ap[i]; z[i] = r[i] / dia[i]; rz += r[i] * z[i]; } o = rz / o; for (let i = 0; i < n; i++) p[i] = z[i] + o * p[i]; gradeRoads.it = it; }
+  // all tiles around a moved node get the fine mesh
+  node.forEach((q, i) => { HG[q] += x[i]; const u = q % R, v = q / R | 0; for (const a of [u - 1, u]) for (const b of [v - 1, v]) FINE.add(clamp(Math.floor(b / 48), 0, NZ / 48 - 1) * 16 + clamp(Math.floor(a / 48), 0, NX / 48 - 1)); });
+  gradeRoads.info = [n, m, V.length, Math.max(...x.map(Math.abs))];
+}
+{ const t = performance.now(); gradeRoads(); gradeRoads.ms = performance.now() - t; }
 // Free spot near a point: away from buildings and roads
 // Marked parking lanes on the main street: side (1 = east), from z0 north to z1. at() gives the side when a point lies on such a stretch
 // (OpenStreetMap: parallel parking on the left side of the first stretch; the three short ones further north are marked in the aerial photo)
