@@ -19,7 +19,10 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `f`, `fv` | Parcel lines and where a hedge of `hg` grows on them, so that no fence is drawn there (1 = hedge, one digit per 2 m) |
 | `t` | Trees: x, z, conifer 0/1, height and crown radius in metres, measured (`trees.py`). In the forest one tree stands for two or three real ones |
 | `S`, `P` | Shrubs, pools |
-| `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
+| `w` | Open water, pieces from upstream to downstream: x, z, height of the water, half width |
+| `wp` | Ends of pipes: x, z, height of the water, heading along the open stream |
+| `hs` | Ground with a node every metre, in groups (streams, village, tracks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
+| `wood`, `sied`, `air`, `rocks` | Forest, settlement, airfield, rocks |
 
 `game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
 
@@ -50,6 +53,7 @@ python3 ../build.py                # and so on
 | 5 | `gardens.py`, `paint.py` | Trees, hedges, pools; painted ground maps. Saved as `stages/before_fix.json` |
 | 5b | `yard.py` | Meadow of the substation, painted as paving before; works on the committed maps |
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
+| 6a | `survey.py`, `stream.py` | Streams, pipes and the 1 m ground -> `w`, `wp`, `hs`. Fetches the terrain model itself (`SURVEY` = folder to keep it). Reads only `h`, `hf`, `r`, `sied` and the houses, so it can be repeated at any time and has to be after changes to these |
 | 6b | `objects.py` | Hedges, shrubs, sheds, retaining walls and heights of simple houses from the surface model minus the terrain (1 m) and the photo. Works on the finished `data.json`, can be repeated; run it after changes to roads |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
@@ -59,6 +63,8 @@ python3 ../build.py                # and so on
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 | 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after `objects.py` and after changes to houses, roads or fields |
+
+**Streams.** The rough course comes from OpenStreetMap, basemap.de and the ALKIS water areas, the exact one is the cheapest way through the lowest ground of the 1 m terrain model. The height of the water is the measured ground in the bed (the laser does not see through water), smoothed so that it only falls. The width is measured, but at least 1.4 m, because a node every metre shows no less. Pipes: OpenStreetMap, and wherever a street or track crosses. The depth of the water (up to 25 cm), the stones, the shape of the pipe ends with their railings and whether the small ditches carry water are invented.
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. `survey.py` fetches the 1 m terrain and surface model into the folder `SURVEY`.
 

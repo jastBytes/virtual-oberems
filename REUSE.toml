@@ -15,6 +15,13 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
 SPDX-License-Identifier = "ODbL-1.0"
 
+# Contains rough courses of the streams from OpenStreetMap
+[[annotations]]
+path = "tools/pipeline/stream.py"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Jan Steffen and contributors", "OpenStreetMap contributors"]
+SPDX-License-Identifier = "MIT AND ODbL-1.0"
+
 [[annotations]]
 path = "game/osm.json"
 precedence = "override"
