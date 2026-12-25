@@ -20,3 +20,9 @@ check("no field on a road", not bad, bad[:5])
 check("fields stay out of special places", pg.evaluate("""FIELDS.length > 30 && [RUNWAY[0], RUNWAY[1], [-385, -474], [-560, -100], [-600, -90], PEN, ...STAMPS.map(s => [s.x, s.z]), ...SHEEP.map(s => [s.x, s.z])].every(p => !fieldAt(...p))"""))
 check("bales lie in fields and are solid", pg.evaluate("BALES.length > 50 && BALES.every(([x, z]) => fieldAt(x, z) && roadAt(x, z).d > 5 && collide({ x: x + .3, z }, .3))"), pg.evaluate("BALES.length"))
 check("colour of a field can be asked for", pg.evaluate("fieldRGB(...BALES[0]).every(v => v > 0 && v < 256) && fieldRGB(...START) === null"))
+
+# Smooth ride: how far the road surface leaves a straight line over 10 m (root mean square, m). Before the roads were graded: 0.13 on the B8
+pg = page(300, 200)
+rough = pg.evaluate("""(() => { const by = {}; for (const r of ROADS) { if (r.k === 'p') continue; const y = resample(r.p, 1).map(p => surf(p[0], p[1])), o = by[r.k] = by[r.k] || [0, 0]; for (let i = 5; i < y.length - 5; i++) { o[0] += (y[i - 5] - 2 * y[i] + y[i + 5]) ** 2; o[1]++; } }
+  for (const k in by) by[k] = Math.sqrt(by[k][0] / by[k][1]); return by; })()""")
+check("roads are smooth", rough["b"] < .015 and rough["l"] < .025 and rough["s"] < .05, {k: round(v, 3) for k, v in rough.items()})
