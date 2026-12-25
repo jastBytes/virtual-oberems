@@ -31,3 +31,8 @@ check("no kinks where roads meet", rough["b"][1] < .05 and rough["l"][1] < .15 a
 for name, how in (("desktop", {}), ("phone", {"phone": True}), ("economy mode", {"lite": True})):
     pg = page(240, 160, season=2, full=True, **how)
     check("everything is drawn, " + name, pg.evaluate("(() => { const g = R.getContext(); LITE || quality(2); while (g.getError()); sim(.2); paint(); return g.getError(); })()") == 0)
+# Trees from the survey: thousands of them, free of roads and fields, as high as measured
+trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] ? 8.9 : 7.65) - .3).sort((a, b) => a - b), bad = T.filter(q => roadAt(q[0], q[1]).d < .3 || fieldAt(q[0], q[1]) || inAir(q[0], q[1]) || !q.slice(0, 7).every(Number.isFinite));
+  const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
+check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
+check("trees as high as measured", 12000 < trees["n"] < 15000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)

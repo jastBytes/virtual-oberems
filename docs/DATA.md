@@ -13,7 +13,8 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
 | `f`, `fv` | Parcel lines and where a hedge grows on them |
-| `t`, `S`, `P` | Trees, shrubs, pools |
+| `t` | Trees: x, z, conifer 0/1, height and crown radius in metres, measured (`trees.py`). In the forest one tree stands for two or three real ones |
+| `S`, `P` | Shrubs, pools |
 | `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
 
 `game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
@@ -52,6 +53,7 @@ python3 ../build.py                # and so on
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
+| 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after changes to houses or fields |
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 

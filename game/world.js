@@ -31,8 +31,6 @@ const inAny = L => { const B = L.map(P => [P, Math.min(...P.map(p => p[0])), Mat
 const inForest = inAny(D0.wood), inAir = inAny(D0.air), inVill = inAny(D0.sied);
 // Brunnenplatz: the official centre line dips south at the junction; the aerial photo shows the carriageway further north
 { const fix = { '-60.6,0.3': [-60.6, -.4], '-48.4,2.9': [-48.4, .4], '-26,2.3': [-26, .9] }, F = P => { P.forEach((p, i) => { const q = fix[p.join()]; if (q) P[i] = q; }); }; const r = D0.r.find(q => q.n === 'Brunnenplatz'); if (r) r.p.splice(0, 1, [-56, .1], [-56.2, 7.5], [-52.5, 16.5]); D0.r.forEach(q => q.n !== 'Brunnenplatz' && F(q.p)); F(D0.main); D0.main.forEach((p, i) => { if (p[0] > -49 && p[0] < -47.5 && p[1] > 2) D0.main[i] = [-48.4, .4]; }); }
-// Large trees around playground, fire station and town hall, read from the 20 cm orthophoto (x, z, conifer, height)
-D0.t.push([-116.2, -27, 0, 14], [-101.6, -29, 0, 12.5], [-87.3, -14.5, 0, 12], [-88, -21, 0, 8.5], [-108, -36, 0, 6], [-103.6, -38.8, 0, 5], [-95.5, -55.5, 0, 13], [-94, -63, 0, 12], [-130.5, -36.5, 0, 7.5], [-126.5, -31.5, 0, 7]);
 const ROADS = D0.r; ROADS.forEach(r => { r.h = (r.k === 's' || r.k === 'l') && !/Zufahrt|L3023/.test(r.n); });
 const SEGG = new Map(); // road segments by 32 m cell
 ROADS.forEach(r => { for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], q = { a, b, r }, m = 14; for (let u = Math.floor((Math.min(a[0], b[0]) - m) / 32); u <= Math.floor((Math.max(a[0], b[0]) + m) / 32); u++) for (let v = Math.floor((Math.min(a[1], b[1]) - m) / 32); v <= Math.floor((Math.max(a[1], b[1]) + m) / 32); v++) { const k = u * 1000 + v; (SEGG.get(k) || SEGG.set(k, []).get(k)).push(q); } } });
@@ -242,10 +240,12 @@ function buildWorld(scene) {
   D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) house(b, i); else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
   buildReal(cell, out, walls, roofCol, scene);
   // tree trunks first, so that sheds, cars and fences keep clear of them
-  const TL = []; for (let [x, z, f, h] of D0.t) { if (inAir(x, z) || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7) continue; 
+  const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7) continue;
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
-    const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
-    if (vil) for (let i = 0; i < 6 && h > 4 && collide({ x, z }, h * (f ? .17 : .24), 1); i++) h *= .85; const s = h / (f ? 8.8 : 7.2); TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f]); addCol({ x, z, r: .22 * s }); }
+    const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
+    // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
+    const s = (h + .3) / (f ? 8.9 : 7.65); let w = clamp(cr / (f ? 2.35 : 2.9), s * .5, s); if (vil) while (w > s * .4 && collide({ x, z }, w * (f ? 1.5 : 1.73), 1)) w *= .85; TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f, w]); addCol({ x, z, r: .22 * w }); }
+  seed = 1664625804; // gardens do not depend on the number of trees
   out.parked = buildGardens(scene, out.houses, cell, near, out.lane);
 
   // small landmarks, placed on free ground near their real position
