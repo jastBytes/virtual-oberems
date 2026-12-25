@@ -2,7 +2,7 @@
 // Karsten Ratzke (Karsten11) on Wikimedia Commons.
 'use strict';
 const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 190, 334, 247]); // generic buildings replaced below
-const REAL_SKIP = new Set([109, 434, 564, 171, 689, 915]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows, just like the hut in the substation
+const REAL_SKIP = new Set([109, 434, 564, 171, 689, 915, ...D0.gone]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows, just like the hut in the substation; D0.gone: neither in the photo nor in the surface model
 const noFence = (x, z) => x > -350 && x < -297 && z > -.58 * x - 188 && z < 34 || x > -14 && x < 12 && z > -9 && z < 18; // open grass and car park of the "Deutsches Haus", forecourt of the car workshop
 const WELLS = [];
 const SAND = [[-110, -31.4], [-108.3, -30.7], [-107.6, -26.6], [-106.7, -24.9], [-106.7, -21], [-111.6, -20.3], [-114.6, -21.6], [-114.8, -25], [-112.2, -25.6], [-111, -28.3]]; // sand pit of the playground, outline from the aerial photo

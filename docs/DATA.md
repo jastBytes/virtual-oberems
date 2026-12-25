@@ -8,13 +8,21 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 |---|---|
 | `h`, `hf` | Heights in cm: 8 m grid as row deltas, and which tiles are refined |
 | `B`, `R` | Surveyed houses (position, roof planes, walls) and their roof colours, panels, windows, chimneys |
-| `b`, `bx` | Simple houses outside the survey as rectangles, and which of them are replaced by `B` |
+| `b`, `bx` | Simple houses outside the survey as rectangles (height of the ridge from the surface model), and which of them are replaced by `B` (`i`) or not drawn at all (`-i-1`) |
+| `gone` | Houses of `B` that no longer stand |
+| `Y` | Sheds, garages, carports, annexes missing in `B`: x, z, width, depth, turn, height of eaves and ridge, roof colour, 1 = open roof on posts |
+| `hg` | Hedges: both ends and height |
+| `W` | Retaining walls: both ends and height of the step, high side to the right |
 | `A`, `X` | House numbers and cadastral building parts |
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
-| `f`, `fv` | Parcel lines and where a hedge grows on them |
-| `t`, `S`, `P` | Trees, shrubs, pools |
-| `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
+| `f`, `fv` | Parcel lines and where a hedge of `hg` grows on them, so that no fence is drawn there (1 = hedge, one digit per 2 m) |
+| `t` | Trees: x, z, conifer 0/1, height and crown radius in metres, measured (`trees.py`). In the forest one tree stands for two or three real ones |
+| `S`, `P` | Shrubs, pools |
+| `w` | Open water, pieces from upstream to downstream: x, z, height of the water, half width |
+| `wp` | Ends of pipes: x, z, height of the water, heading along the open stream |
+| `hs` | Ground with a node every metre, in groups (streams, village, tracks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
+| `wood`, `sied`, `air`, `rocks` | Forest, settlement, airfield, rocks |
 
 `game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
 
@@ -45,6 +53,8 @@ python3 ../build.py                # and so on
 | 5 | `gardens.py`, `paint.py` | Trees, hedges, pools; painted ground maps. Saved as `stages/before_fix.json` |
 | 5b | `yard.py` | Meadow of the substation, painted as paving before; works on the committed maps |
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
+| 6a | `survey.py`, `stream.py` | Streams, pipes and the 1 m ground -> `w`, `wp`, `hs`. Fetches the terrain model itself (`SURVEY` = folder to keep it). Reads only `h`, `hf`, `r`, `sied` and the houses, so it can be repeated at any time and has to be after changes to these |
+| 6b | `objects.py` | Hedges, shrubs, sheds, retaining walls and heights of simple houses from the surface model minus the terrain (1 m) and the photo. Works on the finished `data.json`, can be repeated; run it after changes to roads |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
 | 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
@@ -52,7 +62,14 @@ python3 ../build.py                # and so on
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
+| 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after `objects.py` and after changes to houses, roads or fields |
 
-`stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
+**Streams.** The rough course comes from OpenStreetMap, basemap.de and the ALKIS water areas, the exact one is the cheapest way through the lowest ground of the 1 m terrain model. The height of the water is the measured ground in the bed (the laser does not see through water), smoothed so that it only falls. The width is measured, but at least 1.4 m, because a node every metre shows no less. Pipes: OpenStreetMap, and wherever a street or track crosses. The depth of the water (up to 25 cm), the stones, the shape of the pipe ends with their railings and whether the small ditches carry water are invented.
+
+`stages/before_roads.json` still contains the OpenStreetMap part under `osm`. `survey.py` fetches the 1 m terrain and surface model into the folder `SURVEY`.
+
+How `objects.py` decides: a hedge is green, 0.7 to 3.4 m high, at least 6 m long and not the edge of a taller crown (about 9 in 10 of a random sample were hedges or rows of shrubs in the photo). Sheds and walls are found by height and by steps in the ground, but only those confirmed by eye in the photo are kept, as the lists `SEEN` and `WALLS` in the script. A 1 m raster shows no thin walls, so many real garden walls are missing. Walls, doors, posts and masonry are invented.
+
+Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 
 Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. `npm run bundle` in `tools/three/` rebuilds Three.js.

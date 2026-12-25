@@ -9,6 +9,14 @@ bad = [f for f in found if f[3] < -1.6 and "onBeforeC" not in f[5] and "rpaint" 
 check("no building part on a road", not bad, bad[:5])
 print("       narrow spots:", [f[:5] for f in found if -1.6 <= f[3] < -.8 and "onBeforeC" not in f[5] and "rpaint" not in f[5] and "rcar" not in f[5]])
 
+# Things measured in the surface model: off the roads, solid, and surveyed houses that no longer stand leave nothing behind
+bad = pg.evaluate("""D0.Y.filter(([x, z, w, d, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].some(([a, b]) => roadAt(x + a * w / 2 * Math.cos(r) + b * d / 2 * Math.sin(r), z - a * w / 2 * Math.sin(r) + b * d / 2 * Math.cos(r), q => q.k !== 'p').d < .3))""")
+check("sheds and carports keep off the roads", not bad, bad[:5])
+check("sheds are solid, hedges have a sound height", pg.evaluate("D0.Y.length > 100 && D0.Y.every(y => y[8] || collide({ x: y[0], z: y[1] }, .1)) && D0.hg.length > 300 && D0.hg.every(h => h[4] >= .7 && h[4] <= 4.2)"))
+check("nothing is left of houses that are gone", pg.evaluate("D0.gone.every(k => REAL_SKIP.has(k) && !collide({ x: D0.B[k][0], z: D0.B[k][2] }, .1))"))
+inside = pg.evaluate("[...VEH.filter(v => v.x !== undefined), ...NPC, P].filter(o => D0.Y.some(([x, z, w, d, r, , , , open]) => { const X = o.x - x, Z = o.z - z, c = Math.cos(r), s = Math.sin(r); return !open && Math.abs(X * c - Z * s) < w / 2 && Math.abs(X * s + Z * c) < d / 2; })).map(o => [o.x, o.z])")
+check("nobody stands in a shed", not inside, inside)
+
 # Fields: open land only, nothing grows or lies on roads, in the airfield, the substation or the sheep's meadow; bales can be hit
 HOOK = """(() => { let m; scene.traverse(o => { if (o.isMesh && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'ground') m = o.material; }); const s = { uniforms: {}, ...THREE.ShaderLib.standard }; s.uniforms = {}; m.onBeforeCompile(s); return s.fragmentShader.includes('texelFetch(uFp') && s.uniforms.uFi === GU.uFi; })()"""
 pg = page(400, 300, season=3)
@@ -27,7 +35,35 @@ check("roads are smooth", rough["b"][0] < .01 and rough["l"][0] < .025 and rough
 # The survey itself has sharp breaks (0.4 to 0.8 m where steep streets meet flat ones), the drawn roads stay below that
 check("no kinks where roads meet", rough["b"][1] < .05 and rough["l"][1] < .15 and rough["s"][1] < .3, rough)
 
+# Streams: the water falls downstream in a bed below the banks, in the open only beside houses and streets, and the ground one stands on is the drawn one
+r = pg.evaluate("""(() => { const o = { up: [], dry: [], bank: [], road: [], house: [], n: 0 }, walls = []; D0.B.forEach(b => b[6].forEach(p => p[1].forEach(q => walls.push([b[0] + q[0] / 100, b[2] + q[1] / 100, b[0] + q[2] / 100, b[2] + q[3] / 100]))));
+  for (const L of D0.w) for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (b[2] > a[2]) o.up.push(b);
+    for (const t of [.2, .7]) { const x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t), y = lerp(a[2], b[2], t), w = lerp(a[3], b[3], t); if (x < BX0 + 8 || z < BZ0 + 8 || z > BZ1 - 8) continue; o.n++; const at = d => H(x - (b[1] - a[1]) / l * d, z + (b[0] - a[0]) / l * d);
+      if (i > 1 && i < L.length - 1 && surf(x, z) > y - .05) o.dry.push([x, z, surf(x, z) - y]); for (const s of [-1, 1]) if (i > 1 && i < L.length - 1 && !D0.w.some(q => q !== L && q.some(p => Math.hypot(p[0] - x, p[1] - z) < 4)) && at(s * (w + .5)) < y - .06) o.bank.push([x, z, at(s * (w + .5)) - y]);
+      if (roadAt(x, z, q => q.k !== 'p').d < w) o.road.push([x, z]); if (walls.some(q => segDist(x, z, [q[0], q[1]], [q[2], q[3]]) < Math.min(w, .6))) o.house.push([x, z]); } }
+  return o; })()""")
+check("water falls downstream", r["n"] > 1500 and not r["up"], [r["n"], r["up"][:3]])
+check("water covers its bed and stays inside the banks", not r["dry"] and not r["bank"], [len(r["dry"]), len(r["bank"]), r["dry"][:3], r["bank"][:3]])
+check("no stream over streets or through houses", not r["road"] and not r["house"], [r["road"][:3], r["house"][:3]])
+r = pg.evaluate("""(() => { let n = 0, tri = 0, worst = [0]; const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), area = [0]; scene.traverse(o => { if (!o.isMesh || !o.material.customProgramCacheKey || o.material.customProgramCacheKey() !== 'ground') return; const p = o.geometry.attributes.position, q = o.geometry.index; if (Math.abs(p.getX(0) - BX0) % CELL || p.getX(0) < BX0 || p.getZ(0) < BZ0) return;
+  for (let i = 0; i < q.count; i += 3) { A.fromBufferAttribute(p, q.getX(i)); B.fromBufferAttribute(p, q.getX(i + 1)); C.fromBufferAttribute(p, q.getX(i + 2)); tri++; area[0] += ((B.z - A.z) * (C.x - A.x) - (B.x - A.x) * (C.z - A.z)) / 2; for (const [u, v] of [[.34, .33], [.1, .8], [.05, .05]]) { const x = A.x + (B.x - A.x) * u + (C.x - A.x) * v, y = A.y + (B.y - A.y) * u + (C.y - A.y) * v, z = A.z + (B.z - A.z) * u + (C.z - A.z) * v, d = Math.abs(H(x, z) - y); n++; if (d > worst[0]) worst = [d, x, z]; } } });
+  return { n, tri, worst, area: area[0] / (BX1 - BX0) / (BZ1 - BZ0), fine: FC.reduce((a, c) => a + (c > 0), 0) }; })()""")
+check("the ground underfoot is the drawn ground", r["worst"][0] < .002 and abs(r["area"] - 1) < 1e-4 and r["fine"] > 4000, r)
+off = pg.evaluate("(() => { const o = [], R = NX + 1; D0.B.forEach(b => b[6].forEach(p => p[1].forEach(q => { for (const t of [0, .25, .5, .75, 1]) { const x = b[0] + lerp(q[0], q[2], t) / 100, z = b[2] + lerp(q[1], q[3], t) / 100, u = (x - BX0) / CELL, v = (z - BZ0) / CELL, i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * R + i, c = f + g < 1 ? HG[k] + f * (HG[k + 1] - HG[k]) + g * (HG[k + R] - HG[k]) : HG[k + R + 1] + (1 - f) * (HG[k + R] - HG[k + R + 1]) + (1 - g) * (HG[k + 1] - HG[k + R + 1]), w = brook(x, z); if (Math.abs(H(x, z) - c) > .1 && !(w && w.d < 2.5)) o.push([x, z, H(x, z) - c]); } }))); return o; })()")
+check("finer ground leaves the houses where they are", not off, off[:4])
+# On foot and by car through the bed, at places along all streams and in both directions
+r = pg.evaluate("""(() => { $('go').click(); sim(.2); const bad = [], S = []; D0.w.forEach(L => { for (let i = 6; i < L.length - 6; i += 24) if (Math.abs(L[i][0]) < 1500 && Math.abs(L[i][1]) < 640) S.push([L[i], L[i + 1]]); }); let n = 0;
+  for (const [a, b] of S) for (const s of [0, Math.PI]) { const h = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2 + s, far = d => [a[0] + Math.sin(h) * d, a[1] + Math.cos(h) * d], [x, z] = far(-4); if ([-4, -2, 0, 2, 4].some(d => collide({ x: far(d)[0], z: far(d)[1] }, .5))) continue; n++; ride = null; P.x = x; P.z = z; P.y = surf(x, z); yaw = h; key.KeyW = 1; dragT = 9; sim(2.2); key.KeyW = 0; if ((P.x - x) * Math.sin(h) + (P.z - z) * Math.cos(h) < 8 || Math.abs(P.y - surf(P.x, P.z)) > .5) bad.push(['foot', ...a]); }
+  const v = VEH.find(v => v.t !== 'glider'); let m = 0; for (const [a, b] of S) { if (m > 24) break; const h = Math.atan2(b[0] - a[0], b[1] - a[1]); let free = 1; for (let d = -9; d <= 9; d += 1.5) if (collide({ x: a[0] + Math.cos(h) * d, z: a[1] - Math.sin(h) * d }, 1.2)) free = 0; if (!free) continue; m++; v.x = a[0]; v.z = a[1]; v.a = h + 1.57; v.v = 0; ride = v; key.KeyW = 1; sim(4); key.KeyW = 0; if (Math.hypot(v.x - a[0], v.z - a[1]) < 6 || !isFinite(v.y)) bad.push(['car', ...a]); } ride = null; return { n, m, bad }; })()""")
+check("nobody gets stuck in the stream", r["n"] > 40 and r["m"] > 10 and not r["bad"], [r["n"], r["m"], r["bad"][:6]])
+check("no vehicle and no stamp stands in the water", pg.evaluate("(() => { VEH.forEach(resetV); return [...VEH, ...STAMPS].every(o => !(b => b && b.d < b.w + .3)(brook(o.x, o.z))); })()"), pg.evaluate("STAMPS.filter(s => /Emsbach/.test(s.n)).map(s => [s.x, s.z, H(s.x, s.z)])"))
+
 # WebGL refuses to draw without a word when a material misses a picture. Best quality on desktop and phone, and the economy mode
 for name, how in (("desktop", {}), ("phone", {"phone": True}), ("economy mode", {"lite": True})):
     pg = page(240, 160, season=2, full=True, **how)
     check("everything is drawn, " + name, pg.evaluate("(() => { const g = R.getContext(); LITE || quality(2); while (g.getError()); sim(.2); paint(); return g.getError(); })()") == 0)
+# Trees from the survey: thousands of them, free of roads and fields, as high as measured
+trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] ? 8.9 : 7.65) - .3).sort((a, b) => a - b), bad = T.filter(q => roadAt(q[0], q[1]).d < .3 || fieldAt(q[0], q[1]) || inAir(q[0], q[1]) || !q.slice(0, 7).every(Number.isFinite));
+  const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
+check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
+check("trees as high as measured", 12000 < trees["n"] < 15000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
