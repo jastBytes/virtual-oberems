@@ -150,16 +150,11 @@ for q in HG:                                                  # a hedge above a 
         L=math.dist(w[:2],w[2:4]); nx,nz=-(w[3]-w[1])/L,(w[2]-w[0])/L; c=((q[0]+q[2])/2-w[0],(q[1]+q[3])/2-w[1]); o,t=c[0]*nx+c[1]*nz,(c[0]*(w[2]-w[0])+c[1]*(w[3]-w[1]))/L
         if -.8<o<.7 and 0<t<L: q[:4]=[round(v+(.7-o)*n,1) for v,n in zip(q[:4],(nx,nz,nx,nz))]
 
-# ---- shrubs: drop those where nothing stands, add clear ones that are missing
-hed=[LineString([q[:2],q[2:4]]) for q in HG]; HT=STRtree(hed); trees=np.array([t[:2] for t in D['t']]); was=len(D['S'])
+# ---- shrubs: drop those where nothing stands (missing ones cannot be told from crops and undergrowth: 24 of 40 right)
+hed=[LineString([q[:2],q[2:4]]) for q in HG]; HT=STRtree(hed); was=len(D['S'])
 def free(x,z,r): p=Point(x,z); return not get(house,x,z) and not any(hed[i].distance(p)<.8 for i in HT.query(p.buffer(1))) and roads.distance(p)>r*.7
-top=cv2.dilate(hag,E(5)); S=[q for q in D['S'] if get(top,q[0],q[1])>.5 and free(*q)]; low=len(S)
-g=cv2.GaussianBlur(hag,(0,0),1.5); ys,xs=np.where((g>=cv2.dilate(g,E(9))-1e-4)&(hag>.9)&(hag<2.6)&(ndvi>.5)&(house==0)); P_=np.array([q[:2] for q in S])
-for i in np.argsort(-g[ys,xs]):
-    x,z=round(X0+(xs[i]+.5)/R,1),round(Z0+(ys[i]+.5)/R,1); r=round(float(np.clip(hag[ys[i],xs[i]]*.58,.55,1.45)),2)
-    if get(top,x,z)<=.5 or not settled.contains(Point(x,z)) or wood.contains(Point(x,z)) or not free(x,z,r) or np.hypot(*(P_-(x,z)).T).min()<1.6 or np.hypot(*(trees-(x,z)).T).min()<1.8: continue
-    S.append([round(x,1),round(z,1),r]); P_=np.vstack([P_,[x,z]])
-print('shrubs',was,'dropped',was-low,'added',len(S)-low)
+top=cv2.dilate(hag,E(5)); S=[q for q in D['S'] if get(top,q[0],q[1])>.5 and free(*q)]
+print('shrubs',was,'dropped',was-len(S))
 
 # ---- write
 D['b']=[[float(v) if isinstance(v,np.floating) else v for v in b] for b in D['b']]; plain=lambda L:[[v if isinstance(v,(str,int)) else float(v) for v in q] for q in L]

@@ -7,7 +7,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | Quelle | Wofür | Lizenz | Vermerk |
 |---|---|---|---|
 | [Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG)](https://hvbg.hessen.de): DGM1 | Gelände, 1 m genau | [Datenlizenz Deutschland – Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | nicht verlangt, wird trotzdem genannt |
-| HVBG: DOM1 (Oberflächenmodell) | Lage und Höhe von Hecken und Sträuchern, Umriss und Höhe von Schuppen, Garagen und Carports, die im Gebäudemodell fehlen, Höhe der einfachen Häuser; Stützmauern aus Stufen im DGM1. Türen, Wände und Mauerwerk daran sind erfunden | Zero 2.0 | wie oben |
+| HVBG: DOM1 (Oberflächenmodell) | Lage und Höhe von Hecken, Prüfung der Sträucher, Umriss und Höhe von Schuppen, Garagen und Carports, die im Gebäudemodell fehlen, Höhe der einfachen Häuser; Stützmauern aus Stufen im DGM1. Türen, Wände und Mauerwerk daran sind erfunden | Zero 2.0 | wie oben |
 | HVBG: 3D-Gebäudemodell LoD2 | Form und Höhe der Häuser | Zero 2.0 | wie oben |
 | HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile; Umrisse der Äcker (Nutzung). Welche Frucht auf welchem Feld steht, wann sie blüht und geerntet wird, sowie die Lage der Strohballen sind erfunden | Zero 2.0 | wie oben |
 | HVBG: Orthofotos DOP20 (Farbe und Infrarot) | Vorlage für die gemalten Bodenkarten; Bäume, Hecken, Pools, Solaranlagen, Dachfenster, Schornsteine, Dachfarben; Farben der Landschaft um die Karte | Zero 2.0 | wie oben |
