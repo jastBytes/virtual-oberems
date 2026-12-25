@@ -8,7 +8,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 |---|---|---|---|
 | [Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG)](https://hvbg.hessen.de): DGM1 | Gelände, 1 m genau | [Datenlizenz Deutschland – Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | nicht verlangt, wird trotzdem genannt |
 | HVBG: 3D-Gebäudemodell LoD2 | Form und Höhe der Häuser | Zero 2.0 | wie oben |
-| HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile | Zero 2.0 | wie oben |
+| HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile; Umrisse der Äcker (Nutzung). Welche Frucht auf welchem Feld steht, wann sie blüht und geerntet wird, sowie die Lage der Strohballen sind erfunden | Zero 2.0 | wie oben |
 | HVBG: Orthofotos DOP20 (Farbe und Infrarot) | Vorlage für die gemalten Bodenkarten; Bäume, Hecken, Pools, Solaranlagen, Dachfenster, Schornsteine, Dachfarben | Zero 2.0 | wie oben |
 | [basemap.de](https://basemap.de) Web Vektor | Straßen- und Wegenetz, Wald, Gewässer, Gebäude außerhalb der Gemeinde | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | **© GeoBasis-DE / [BKG](https://www.bkg.bund.de) (2026) CC BY 4.0, Daten verändert** |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Wegweiser, Hochsitze, Bänke und Wegkreuz an Wald- und Feldwegen; Hochspannungsmasten und Portale des Umspannwerks; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
