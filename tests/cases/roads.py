@@ -14,6 +14,13 @@ bad = pg.evaluate("""(() => { const o = []; for (const r of ROADS) { if (r.k ===
 check("no pavement on a road", not bad, [len(bad), bad[:5]])
 check("pavement has no gap where a street goes on", pg.evaluate("[[-1, -357], [6, -357], [141, -387.5]].every(p => PV.has(pvk(...p)))"))
 
+check("pavements meet at a corner", pg.evaluate("[[-14.5, -5.5], [52.5, -468]].every(p => onPave(...p, .5))"))
+# Where a street goes on in its next piece, both have the same edges, even if their widths differ. A side street at the joint is left out
+jump = pg.evaluate("""(() => { const tip = (p, e) => { const a = p[e ? p.length - 1 : 0], b = p[e ? p.length - 2 : 1], L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0], a[1], (a[0] - b[0]) / L, (a[1] - b[1]) / L]; }, o = [], E = [];
+  ROADS.forEach(r => r.k !== 'p' && [0, 1].forEach(e => E.push([r, ...tip(r.p, e)]))); const half = (x, z, nx, nz) => { let d = .8; while (d < 6 && roadY(x + nx * d, z + nz * d, -1e9) > -1e8) d += .02; return d; };
+  E.forEach((a, i) => E.slice(i + 1).forEach(b => { if (a[0] === b[0] || Math.hypot(a[1] - b[1], a[2] - b[2]) > .5 || a[3] * b[3] + a[4] * b[4] > -.9) return; for (const s of [-1, 1]) { const h = [half(a[1] - a[3] * .3, a[2] - a[4] * .3, -a[4] * s, a[3] * s), half(b[1] - b[3] * .3, b[2] - b[4] * .3, b[4] * s, -b[3] * s)]; if (Math.max(...h) < 5) o.push([+Math.abs(h[0] - h[1]).toFixed(2), a[0].n, Math.round(a[1]), Math.round(a[2])]); } })); return o.sort((a, b) => b[0] - a[0]); })()""")
+check("no jump in the edge where a street goes on", len(jump) > 30 and jump[0][0] < .3, [len(jump), jump[:3]])
+
 # Things measured in the surface model: off the roads, solid, and surveyed houses that no longer stand leave nothing behind
 bad = pg.evaluate("""D0.Y.filter(([x, z, w, d, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].some(([a, b]) => roadAt(x + a * w / 2 * Math.cos(r) + b * d / 2 * Math.sin(r), z - a * w / 2 * Math.sin(r) + b * d / 2 * Math.cos(r), q => q.k !== 'p').d < .3))""")
 check("sheds and carports keep off the roads", not bad, bad[:5])
