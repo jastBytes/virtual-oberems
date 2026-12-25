@@ -16,7 +16,7 @@ for e in etree.parse('alkis/NutzungAll.xml',etree.XMLParser(resolve_entities=Fal
     for q in e.iter(G+'Polygon',G+'PolygonPatch'): R=[ring(r) for r in q.iter(G+'LinearRing',G+'Ring')]; A.append(Polygon(R[0],R[1:]).buffer(0))
 # what stays free: roads and tracks, forest, village, airfield with the runway, trees, buildings, streams, substation (buildPower in places.js)
 P=lambda L:unary_union([Polygon(q).buffer(0) for q in L])
-free=unary_union([LineString(r['p']).buffer(r['w']/2+1) for r in d['r']]+[LineString(w).buffer(4) for w in d['w']]+[P(d['wood']).buffer(3),P(d['sied']).buffer(2),P(d['air']).buffer(6),LineString([(-130,-236),(-640,-712)]).buffer(45),box(-672,-147,-482,-60)]
+free=unary_union([LineString(r['p']).buffer(r['w']/2+1) for r in d['r']]+[LineString([q[:2] for q in w]).buffer(4) for w in d['w']]+[P(d['wood']).buffer(3),P(d['sied']).buffer(2),P(d['air']).buffer(6),LineString([(-130,-236),(-640,-712)]).buffer(45),box(-672,-147,-482,-60)]
     +[MultiPoint([t[:2] for t in d['t']]).buffer(3.2)]+[box(b[0]-b[2]/2-4,b[1]-b[3]/2-4,b[0]+b[2]/2+4,b[1]+b[3]/2+4) for b in d['b']])
 sd=5
 def rn():

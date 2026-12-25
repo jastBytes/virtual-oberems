@@ -14,7 +14,10 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `main`, `bund` | Routes of the traffic |
 | `f`, `fv` | Parcel lines and where a hedge grows on them |
 | `t`, `S`, `P` | Trees, shrubs, pools |
-| `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
+| `w` | Open water, pieces from upstream to downstream: x, z, height of the water, half width |
+| `wp` | Ends of pipes: x, z, height of the water, heading along the open stream |
+| `hs` | Ground with a node every metre, in groups (streams, village, tracks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
+| `wood`, `sied`, `air`, `rocks` | Forest, settlement, airfield, rocks |
 
 `game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
 
@@ -52,6 +55,9 @@ python3 ../build.py                # and so on
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
+| 9 | `survey.py`, `stream.py` | Streams, pipes and the 1 m ground -> `w`, `wp`, `hs`. Fetches the terrain model itself (`SURVEY` = folder to keep it). Reads only `h`, `hf`, `r`, `sied` and the houses, so it can be repeated at any time and has to be after changes to these |
+
+**Streams.** The rough course comes from OpenStreetMap, basemap.de and the ALKIS water areas, the exact one is the cheapest way through the lowest ground of the 1 m terrain model. The height of the water is the measured ground in the bed (the laser does not see through water), smoothed so that it only falls. The width is measured, but at least 1.4 m, because a node every metre shows no less. Pipes: OpenStreetMap, and wherever a street or track crosses. The depth of the water (up to 25 cm), the stones, the shape of the pipe ends with their railings and whether the small ditches carry water are invented.
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 
