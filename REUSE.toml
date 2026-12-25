@@ -35,6 +35,13 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Land around the map: heights, forest, colours
+[[annotations]]
+path = ["game/far.bin", "game/far.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Materials from Poly Haven and ambientCG, models from KayKit
 [[annotations]]
 path = ["game/mat_d.webp", "game/mat_n.webp", "game/leaf.webp", "game/sky.webp"]

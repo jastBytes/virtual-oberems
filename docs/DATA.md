@@ -20,6 +20,10 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 
 `game/fields.json` is a list of the arable fields: crop `c` (`w` wheat, `b` barley, `r` rapeseed, `h` oats; invented), direction of the rows `a`, rings `p` (outline, then holes). The outlines are the arable land of the ALKIS land use, without roads, trees, airfield and substation.
 
+## `game/far.bin`, `game/far.webp`
+
+Made by `far.py` for the land up to 9.6 km around the map. `far.bin` has three height grids (32, 96 and 256 m) from the Terrain Tiles, for each node the share of forest and of conifers (basemap.de) and for each 12 m cell of the strip next to the map whether a tree stands there, then streets and tracks close to the map as lines. `far.webp` holds the colours: orthophotos of the HVBG, matched to the painted ground inside. Its axes are true to scale inside the map and squeezed outside. Clearings in the photo count as open land. The exact layout is described at the top of the script.
+
 ## Rebuilding
 
 The committed files are the source of truth for the game. The scripts document how they were made. They grew step by step, some contain corrections found by eye, so this is **not** a one-command build. `osm.py`, `roads.py` and `tools/stars.py` have been checked to reproduce the committed files exactly. The earlier steps have not been rerun since they moved into this repo.
@@ -46,6 +50,7 @@ python3 ../build.py                # and so on
 | 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
 | 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
+| 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
