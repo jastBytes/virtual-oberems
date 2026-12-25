@@ -89,6 +89,14 @@ E("$('bS').onclick()"); check("fog follows snow", E("WX.fog && !snow && !rain &&
 E("$('bS').onclick(); for (let i = 0; i < 25; i++) weather(1)"); check("thunderstorm follows fog", E("WX.storm && !WX.fog && GU.uRain.value === 1 && GU.uGust.value === 1 && GU.uFogA.value === 0 && $('bS').textContent === 'Klar'"))
 E("$('bS').onclick(); for (let i = 0; i < 9; i++) weather(1)"); check("clear follows the storm", E("!snow && !rain && !WX.fog && !WX.storm && GU.uGust.value === 0 && $('bS').textContent === 'Regen'"))
 
+# Too slow at the lowest resolution: a desktop ends at the saver level in full resolution, the picked level stays in the save, the button does what it says
+AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('ecoT').textContent, $('bEco').textContent]"
+E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
+E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('bEco').textContent === 'Sparsam'"), E(AUTO))
+E("for (let i = 0; i < 4000 && PR[pi] > .7; i++) adapt(40); for (let i = 0; i < 149; i++) adapt(20)"); check("lowest resolution is enough: no saver level", E("ql === 1 && pi === 0 && !S.eco"), E(AUTO))
+E("for (let i = 0; i < 4000; i++) adapt(40); draw()"); check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "Grafik: sparsam (automatisch)", "Maximal"], E(AUTO))
+E("$('bEco').onclick()"); check("button leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco"), E(AUTO))
+
 E("quality(0)")
 
 # Gamepad: stick walks, start pauses
