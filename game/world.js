@@ -224,7 +224,7 @@ function buildWorld(scene) {
   { const S = new Soft(); for (const [rx, rz, ar] of D0.rocks) { const R0 = clamp(Math.sqrt(ar) / 2.6, 3, 11); for (let i = 0; i < 8 + R0; i++) { const a = rnd() * 6.3, q = i < 2 ? rr(0, 1.5) : rr(0, R0), X = rx + Math.cos(a) * q, Z = rz + Math.sin(a) * q, r = rr(1.5, 3.4) * (i < 2 ? 1.25 : 1), hh = rr(1.4, 3.8) * (1 - q / R0 * .75); if (roadAt(X, Z).d < r || collide({ x: X, z: Z }, .1)) continue; crag(S, X, H(X, Z) + hh * .15, Z, r, hh, i * 1.7 + rx); addCol({ x: X, z: Z, r: r * .85 }); } }
     for (let i = 0; i < (LOWEND ? 160 : 380); i++) { const X = rr(BX0 + 40, BX1 - 40), Z = rr(BZ0 + 40, BZ1 - 40); if (!inForest(X, Z) || roadAt(X, Z).d < 2.5) continue; const r = rr(.35, 1.1); crag(S, X, H(X, Z) + r * .1, Z, r, r * .75, i, 1); if (r > .6) addCol({ x: X, z: Z, r: r * .8 }); }
     S.n = null; const m = new THREE.Mesh(S.make(), MATS.rock()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
-  buildPower(scene, cell);
+  buildPower(scene, cell); buildTrails(scene, cell, near);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
   for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();

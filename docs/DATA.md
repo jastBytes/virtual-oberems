@@ -41,6 +41,7 @@ python3 ../build.py                # and so on
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
+| 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
