@@ -82,7 +82,7 @@ out=out*(1-RM[...,None]/255.)+np.array([100,96,92.])*(RM[...,None]/255.)
 # at the seam: exactly the colour inside, the difference fades out over 160 m
 ci,cj=np.clip(ii,inn[1].start,inn[1].stop-1),np.clip(jj,inn[0].start,inn[0].stop-1); d=np.hypot(ii-ci,jj-cj)*W; T_=out.copy(); T_[inn]=IN; dif=(cv2.blur(IN,(3,3))-cv2.blur(out[inn].astype(np.float32),(3,3)))[cj-inn[0].start,ci-inn[1].start]; T_=np.where((d>0)[...,None],out+dif*np.clip(1-d/160,0,1)[...,None]**2,T_)
 # both axes: true to scale inside, then squeezed with the logarithm of the distance (the same in far.js)
-FAR_S=1200; TW,TH=1536,1248; k=FAR_S*math.log(1+D/FAR_S)
+FAR_S=1200; TW,TH=1280,1040; k=FAR_S*math.log(1+D/FAR_S)
 def back(q,h): a=np.abs(q); return np.sign(q)*np.where(a<h,a,h+FAR_S*(np.exp((a-h)/FAR_S)-1))
 qx=back(((np.arange(TW)+.5)/TW*2-1)*(HX+k),HX); qz=back(((np.arange(TH)+.5)/TH*2-1)*(HZ+k),HZ); gx,gz=np.meshgrid(qx,qz); gx+=CX; gz+=CZ
 T2=cv2.GaussianBlur(T_.astype(np.float32),(0,0),2.2); u,v=(gx-X0+D)/W-.5,(gz-Z0+D)/W-.5; far=np.clip((np.hypot(np.maximum(np.abs(gx-CX)-HX,0),np.maximum(np.abs(gz-CZ)-HZ,0))-600)/1800,0,1)[...,None]
@@ -121,7 +121,7 @@ I2=np.vstack([np.hstack([cv2.imread(f'{GAME}p{i}{j}.jpg') for i in range(4)]) fo
 dif=(cv2.blur(I2,(3,3))-cv2.blur(o2[q:-q,q:-q].astype(np.float32),(3,3)))[cj-q,ci-q]; o2+=dif*np.clip(1-d/60,0,1)[...,None]**2; o2[q:-q,q:-q]=I2
 o2=(o2+.7*(o2-cv2.GaussianBlur(o2,(0,0),1.6))).astype(np.float32); u,v=(gx-X0+D2)/W2-.5,(gz-Z0+D2)/W2-.5; dd=np.hypot(np.maximum(np.abs(gx-CX)-HX,0),np.maximum(np.abs(gz-CZ)-HZ,0)); t=np.clip((950-dd)/300,0,1)[...,None]
 OUT=remap(o2,u,v)*t+OUT*(1-t); mid=np.clip((np.minimum(HX-np.abs(gx-CX),HZ-np.abs(gz-CZ))-30)/60,0,1)[...,None]; OUT=OUT*(1-mid)+cv2.GaussianBlur(OUT.astype(np.float32),(0,0),25)*mid # inside the map nobody sees it
-cv2.imwrite('far/far.png',np.clip(OUT,0,255).astype(np.uint8)); cv2.imwrite(GAME+'far.webp',np.clip(OUT,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,int(os.environ.get('Q',38))])
+cv2.imwrite('far/far.png',np.clip(OUT,0,255).astype(np.uint8)); cv2.imwrite(GAME+'far.webp',np.clip(OUT,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,int(os.environ.get('Q',30))])
 # --- height grids with forest
 trees=np.clip(wood*(1-clear),0,1)*(RT==0); buf=b''; meta=[]
 for cell,ext,un in GRIDS:

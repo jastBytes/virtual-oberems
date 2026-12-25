@@ -29,5 +29,5 @@ up = E("LOS(WELL[0], WELL[1] + 200, WELL[2], PEAK[0], PEAK[1] + 25, PEAK[2])")  
 check("Feldberg: seen from the glider 200 m above the village", up > 0, up)
 check("towers stand on the Feldberg", E("(b => b.max.y - PEAK[1] > 100 && b.max.y - PEAK[1] < 125)(new THREE.Box3().setFromObject(world.land.summit))"))
 board = E("""(() => { const x = 936, z = -678, y = H(x, z) + 1.8, X = 3748, Z = 566, Y = landH(X, Z) + 25, L = Math.hypot(X - x, Z - z); let m = 1e9; for (let s = 10; s < L - 60; s += 10) { const t = s / L; m = Math.min(m, y + (Y - y) * t - landH(x + (X - x) * t, z + (Z - z) * t)); }
-  const cut = world.TL.filter(q => { const s = ((q[0] - x) * (X - x) + (q[1] - z) * (Z - z)) / L; return s > 0 && Math.abs((q[0] - x) * (Z - z) - (q[1] - z) * (X - x)) / L < q[2] * 2 && q[4] + q[2] * 7 > y + (Y - y) * s / L; }).length; return [+m.toFixed(1), cut]; })()""")
+  const cut = world.TL.filter(q => { const s = ((q[0] - x) * (X - x) + (q[1] - z) * (Z - z)) / L; return s > 0 && Math.abs((q[0] - x) * (Z - z) - (q[1] - z) * (X - x)) / L < q[2] * 3 && q[4] + q[2] * 9 > y + (Y - y) * s / L; }).length; return [+m.toFixed(1), cut]; })()""")
 check("Feldberg: towers seen from the view point on the Hühnerberg", board[0] > 0 and board[1] == 0, board)  # metres above the ground, trees in the way
