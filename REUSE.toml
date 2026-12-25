@@ -10,7 +10,7 @@ SPDX-License-Identifier = "MIT"
 
 # World data: HVBG (dl-de/zero-2-0), basemap.de (CC BY 4.0), Terrain Tiles; road axes adjusted with OpenStreetMap
 [[annotations]]
-path = ["game/data.json", "tools/pipeline/stages/before_roads.json.gz"]
+path = ["game/data.json", "game/fields.json", "tools/pipeline/stages/before_roads.json.gz"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
 SPDX-License-Identifier = "ODbL-1.0"
@@ -21,11 +21,25 @@ precedence = "override"
 SPDX-FileCopyrightText = "OpenStreetMap contributors"
 SPDX-License-Identifier = "ODbL-1.0"
 
+# The skyline of the panorama board (PANO) comes from Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); heights and places of the summits from Wikidata (CC0)
+[[annotations]]
+path = "game/places.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Jan Steffen and contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
+SPDX-License-Identifier = "MIT"
+
 # Painted ground maps and earlier data stages without OpenStreetMap content
 [[annotations]]
 path = ["game/map.jpg", "game/p*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/roadarea.wkb"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "2026 Jan Steffen and contributors"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Land around the map: heights, forest, colours
+[[annotations]]
+path = ["game/far.bin", "game/far.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # Materials from Poly Haven and ambientCG, models from KayKit

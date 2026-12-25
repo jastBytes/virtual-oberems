@@ -8,3 +8,15 @@ return [[...C.values()].map(c=>[Math.round(c.x/c.n),Math.round(c.z/c.n),c.n,+c.d
 bad = [f for f in found if f[3] < -1.6 and "onBeforeC" not in f[5] and "rpaint" not in f[5] and "rcar" not in f[5]]  # mission beams and parked cars belong there
 check("no building part on a road", not bad, bad[:5])
 print("       narrow spots:", [f[:5] for f in found if -1.6 <= f[3] < -.8 and "onBeforeC" not in f[5] and "rpaint" not in f[5] and "rcar" not in f[5]])
+
+# Fields: open land only, nothing grows or lies on roads, in the airfield, the substation or the sheep's meadow; bales can be hit
+HOOK = """(() => { let m; scene.traverse(o => { if (o.isMesh && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'ground') m = o.material; }); const s = { uniforms: {}, ...THREE.ShaderLib[REAL ? 'standard' : 'lambert'] }; s.uniforms = {}; m.onBeforeCompile(s); return s.fragmentShader.includes('texelFetch(uFp') && s.uniforms.uFi === GU.uFi && REAL; })()"""
+pg = page(400, 300, painted=True)
+check("fields are in the ground shader, painted", pg.evaluate(HOOK.replace("&& REAL", "&& !REAL")))
+pg = page(400, 300, season=3)
+check("fields are in the ground shader, realistic", pg.evaluate(HOOK))
+bad = pg.evaluate("""(() => { const o = []; for (const r of ROADS) for (const [x, z] of resample(r.p, 4)) if (fieldAt(x, z)) o.push([r.n, x, z]); return o; })()""")
+check("no field on a road", not bad, bad[:5])
+check("fields stay out of special places", pg.evaluate("""FIELDS.length > 30 && [RUNWAY[0], RUNWAY[1], [-385, -474], [-560, -100], [-600, -90], PEN, ...STAMPS.map(s => [s.x, s.z]), ...SHEEP.map(s => [s.x, s.z])].every(p => !fieldAt(...p))"""))
+check("bales lie in fields and are solid", pg.evaluate("BALES.length > 50 && BALES.every(([x, z]) => fieldAt(x, z) && roadAt(x, z).d > 5 && collide({ x: x + .3, z }, .3))"), pg.evaluate("BALES.length"))
+check("colour of a field can be asked for", pg.evaluate("fieldRGB(...BALES[0]).every(v => v > 0 && v < 256) && fieldRGB(...START) === null"))

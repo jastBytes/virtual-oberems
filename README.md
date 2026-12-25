@@ -17,12 +17,13 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 ## Was drin ist
 
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
-- Laufen, Autos, Traktor und Segelflugzeug, fünf Missionen und 16 Stempelstellen
+- Laufen, Autos, Traktor und Segelflugzeug, sechs Missionen und 16 Stempelstellen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
 - Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Knopfdruck
+- Morgennebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Beides ist erfunden, keine Vorhersage. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
 - Leistungsmessung im Menü: misst alle Grafikstufen und Stile und schreibt einen Bericht zum Kopieren
@@ -51,7 +52,7 @@ Dann <http://localhost:8000> öffnen.
 | Umschalt / Leertaste | Rennen / Springen, Bremsen |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
 | C / H | Kamera / Hupe |
-| T / N | Uhrzeit / Wetter (klar, Regen, Schnee) |
+| T / N | Uhrzeit / Wetter (klar, Regen, Schnee, Nebel, Gewitter) |
 | Escape, M | Pause und Menü |
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.

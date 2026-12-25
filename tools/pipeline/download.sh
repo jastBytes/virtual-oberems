@@ -35,7 +35,11 @@ done < tiles.txt
 for t in Flurstueck GebaeudeBauwerk Nutzung; do
   get "alkis/$t.xml" "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:$t&BBOX=456900,5564460,458200,5565900,urn:ogc:def:crs:EPSG::25832"
 done
+# land use of the whole map, for the fields
+get alkis/NutzungAll.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5564460,459036,5565997,urn:ogc:def:crs:EPSG::25832"
 # OpenStreetMap extract of the village (ODbL). Contains user names of the mappers: never commit it
 get m.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.396,50.2315,8.413,50.243"
 # the same for the 110 kV line and the substation west of the village
 get power.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.378,50.234,8.398,50.239"
+# the same for the whole map: things along the forest and field paths
+get paths.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.3823,50.2306,8.4257,50.2448"

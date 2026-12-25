@@ -113,7 +113,7 @@ function collide(p, r, high) {
 
 // ---- landmarks and collectibles ---------------------------------------------
 const RUNWAY = [[-130, -236], [-640, -712]];
-const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',1160,-598],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650]].map(([n, x, z]) => ({ n, x, z }));
+const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650]].map(([n, x, z]) => ({ n, x, z }));
 
 // Height of the drawn road surface: the road triangles, indexed by 6 m cells. surf() is what wheels and feet stand on.
 const ROADT = new Map();
@@ -131,7 +131,7 @@ function buildWorld(scene) {
   };
   for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) {
     const t = ld.load('p' + a + b + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;', fc: (REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
+    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(REAL ? GROUND_R : GROUND_FC) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: REAL ? NRM('1.') : '', fr: REAL ? 'roughnessFactor=clamp(tn.z+.05,.6,1.);' : '' });
     for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j]), f = ([i, j]) => FINE.has(j * 16 + i); if (!T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
@@ -145,7 +145,7 @@ function buildWorld(scene) {
   // r (roads only): the surface is lifted wherever the ground would poke through; a pale kerb runs along both sides inside the village
   const ribbon = (G, P, w, off, col, step, r) => {
     const pts = resample(P, step || 4), K = r ? [-1, -.5, 0, .5, 1] : [-1, -.33, .33, 1];
-    const rows = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; const hw = r ? halfAt(p[0], p[1], nx, nz, w / 2) : [w / 2, w / 2]; return K.map(k => { const W = hw[k > 0 ? 1 : 0], x = p[0] + nx * W * k, z = p[1] + nz * W * k; return [x, H(x, z) + off, z, nx * Math.sign(k), nz * Math.sign(k), ...(r && r.k !== 'p' && Math.abs(k) === 1 && inVill(x, z) ? (w => w ? [Math.min(PAVE, room(p[0], p[1], nx, nz, k) - W - .16), w] : [0, 0])(walkAt(p[0], p[1], nx * k, nz * k)) : [0, 0])]; }); });
+    const rows = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; const hw = r ? halfAt(p[0], p[1], nx, nz, w / 2) : [w / 2, w / 2]; return K.map(k => { const W = hw[k > 0 ? 1 : 0], x = p[0] + nx * W * k, z = p[1] + nz * W * k; return [x, landH(x, z) + off + landEdge(x, z) * .004, z, nx * Math.sign(k), nz * Math.sign(k), ...(r && r.k !== 'p' && Math.abs(k) === 1 && inVill(x, z) ? (w => w ? [Math.min(PAVE, room(p[0], p[1], nx, nz, k) - W - .16), w] : [0, 0])(walkAt(p[0], p[1], nx * k, nz * k)) : [0, 0])]; }); });
     if (r) for (let i = 1; i < rows.length; i++) for (let k = 1; k < K.length; k++) { const q = [rows[i - 1][k - 1], rows[i - 1][k], rows[i][k - 1], rows[i][k]]; let m = 0; for (const u of [0, .33, .67, 1]) for (const v of [0, .33, .67, 1]) { const g = [(1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v], c = t => q[0][t] * g[0] + q[1][t] * g[1] + q[2][t] * g[2] + q[3][t] * g[3]; m = Math.max(m, H(c(0), c(2)) + .05 - c(1)); } if (m > 0) q.forEach(p => { p[1] += m; }); }
     for (let i = 1; i < rows.length; i++) { const A = rows[i - 1], B = rows[i]; for (let k = 1; k < K.length; k++) { G.quad(A[k], A[k - 1], B[k - 1], B[k], col); if (r) { roadTri(A[k], A[k - 1], B[k - 1]); roadTri(A[k], B[k - 1], B[k]); } }
       // main street: kerb stone and asphalt pavement on both sides
@@ -220,11 +220,11 @@ function buildWorld(scene) {
   // small landmarks, placed on free ground near their real position
   const put = (p, r, f) => { const [x, z] = spot(p, r), C = cell(x, z); C.w.t(x, H(x, z), z, 0); f(C.w, x, z); addCol({ x, z, r: r * .8 }); return [x, z]; };
   for (const p of [[8, -330], [-6, -150]]) { const q = snap(p); put([q[0] + 6, q[1]], 1.5, w => { w.box(-.8, 0, 0, .1, 2.3, 3.4, '#9fc0c8'); w.box(0, 0, -1.7, 1.6, 2.3, .1, '#9fc0c8'); w.box(0, 0, 1.7, 1.6, 2.3, .1, '#9fc0c8'); w.box(0, 2.3, 0, 2, .15, 3.8, '#3f5a4a'); w.box(-.5, .45, 0, .4, .1, 2.6, '#8a6a45'); }); }
-  put([1166, -605], 1, w => { w.box(0, 0, 0, .35, 5.5, .35, '#6b4a33'); w.box(0, 3.8, 0, 2.6, .35, .35, '#6b4a33'); w.box(0, -.3, 0, 2, 1, 2, '#8d8a84'); });
+  put([878, -615], 1, w => { w.box(0, 0, 0, .35, 5.5, .35, '#6b4a33'); w.box(0, 3.8, 0, 2.6, .35, .35, '#6b4a33'); w.box(0, -.3, 0, 2, 1, 2, '#8d8a84'); });
   { const S = new Soft(); for (const [rx, rz, ar] of D0.rocks) { const R0 = clamp(Math.sqrt(ar) / 2.6, 3, 11); for (let i = 0; i < 8 + R0; i++) { const a = rnd() * 6.3, q = i < 2 ? rr(0, 1.5) : rr(0, R0), X = rx + Math.cos(a) * q, Z = rz + Math.sin(a) * q, r = rr(1.5, 3.4) * (i < 2 ? 1.25 : 1), hh = rr(1.4, 3.8) * (1 - q / R0 * .75); if (roadAt(X, Z).d < r || collide({ x: X, z: Z }, .1)) continue; crag(S, X, H(X, Z) + hh * .15, Z, r, hh, i * 1.7 + rx); addCol({ x: X, z: Z, r: r * .85 }); } }
     for (let i = 0; i < (LOWEND ? 160 : 380); i++) { const X = rr(BX0 + 40, BX1 - 40), Z = rr(BZ0 + 40, BZ1 - 40); if (!inForest(X, Z) || roadAt(X, Z).d < 2.5) continue; const r = rr(.35, 1.1); crag(S, X, H(X, Z) + r * .1, Z, r, r * .75, i, 1); if (r > .6) addCol({ x: X, z: Z, r: r * .8 }); }
     S.n = null; const m = new THREE.Mesh(S.make(), MATS.rock()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
-  buildPower(scene, cell);
+  buildPower(scene, cell); buildTrails(scene, cell, near);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
   for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();
@@ -240,7 +240,7 @@ function buildWorld(scene) {
   const tintL = new THREE.Color(), D = new THREE.Object3D(); for (const [g, m, old] of [[lg, lam()], [hg, out.lampMat], [lo, lam(), 1], [ho, out.lampMat, 1]]) { const L = out.lamps.filter(l => !!l.old === !!old), I = new THREE.InstancedMesh(g.make(), m, L.length); L.forEach((l, i) => { D.position.set(l.x, l.y, l.z); D.rotation.set(0, l.r, 0); D.scale.set(1, l.h, 1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); if (m !== out.lampMat) I.setColorAt(i, tintL.set(old ? '#24282b' : '#59636a')); }); I.frustumCulled = false; scene.add(I); }
 
   // trees where the aerial photo shows them, grouped in tiles so that off-screen ones are skipped
-  out.forest = makeForest(scene, R, TL); out.trees = TL.length; out.TL = TL;
+  out.forest = makeForest(scene, R, TL.concat(landTrees())); out.trees = TL.length; out.TL = TL; out.land = makeLand(scene);
   // garden shrubs
   { const L = []; for (const [x, z, r] of D0.S) if (roadAt(x, z).d > r * .7 && !collide({ x, z }, .3, 1)) L.push([x, z, r / .75]); const cl = new THREE.Color(), BG = TREES.bush(), BM = MATS.leaf(REAL ? 'card' : 'hi'), T = new Map(); L.forEach((q, i) => { q[3] = i; const k = Math.floor(q[0] / 128) + ',' + Math.floor(q[1] / 128); (T.get(k) || T.set(k, []).get(k)).push(q); }); for (const Q of T.values()) { const g = new THREE.BufferGeometry(), B = new THREE.Box3(), V = new THREE.Vector3(); for (const a in BG.attributes) g.setAttribute(a, BG.attributes[a]); const I = new THREE.InstancedMesh(g, BM, Q.length); Q.forEach((q, n) => { const i = q[3], y = H(q[0], q[1]) - .1; D.position.set(q[0], y, q[1]); D.rotation.set(0, i, 0); D.scale.setScalar(q[2]); D.updateMatrix(); I.setMatrixAt(n, D.matrix); B.expandByPoint(V.copy(D.position)); const t = i % 9; I.setColorAt(n, t === 0 ? cl.setRGB(1.5, .8, 1.1) : t === 1 ? cl.setRGB(1.5, 1.1, .7) : cl.setRGB(.8 + i % 5 * .09, .95, .85)); }); g.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 3; I.boundingSphere = g.boundingSphere; I.castShadow = !LOWEND; scene.add(I); near(I); } }
   return out;
