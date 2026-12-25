@@ -39,7 +39,7 @@ def fill(L):
     return k
 def rect(x,z,w,d,r): c,s=math.cos(r),math.sin(r); return Polygon([(x+u*w/2*c+v*d/2*s,z-u*w/2*s+v*d/2*c) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))])
 FP=[unary_union([Polygon([(b[0]+F[k]/100,b[2]+F[k+2]/100) for k in range(0,len(F),3)]).buffer(0) for p in b[6] for F in p[2]]) for b in D['B']]
-HAND=[104,153,223,224,225,156,361,362,113,190,334,247]                        # PLACE_SKIP in places.js
+HAND=[104,153,223,224,225,156,361,362,113,114,190,334,247]                        # PLACE_SKIP in places.js
 D['bx']+=[-i-1 for i in BARE if -i-1 not in D['bx']]; bx={i if i>=0 else -i-1 for i in D['bx']}; near=[p for i,p in enumerate(FP) if i not in GONE]+[rect(*b[:5]) for i,b in enumerate(D['b']) if i not in bx or i in HAND]
 roads=unary_union([LineString(r['p']).buffer(r['w']/2) for r in D['r'] if r['k']!='p']); village=unary_union([Polygon(p).buffer(10) for p in D['sied']]); settled=unary_union([Polygon(p).buffer(0) for p in D['sied']]); wood=unary_union([Polygon(p).buffer(0) for p in D['wood']])
 house=fill([p.buffer(.8) for p in near]); tight=fill([p.buffer(.3) for p in near]); E=lambda d:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(d,d))
