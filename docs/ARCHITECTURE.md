@@ -9,6 +9,7 @@
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`, `FACES` draws hand-made fronts of businesses (car workshop, Collegium); everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
+| `fields.js` | Arable fields through the year: colour in the ground material, plants near the camera, round bales |
 | `fx.js` | Picture finishing: averaging of several pictures (all levels but 0), desktop effects (occlusion, bloom, mirrors) at level 2 only |
 | `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops; pylons and substation (`buildPower`) |
 | `stars.js` | Star catalogue, planet positions, star shader |
@@ -18,7 +19,7 @@
 | `xmas.js` | Christmas decoration: tree, chains of lights, stars on the street lamps |
 | `game.js` | Player, vehicles, traffic, missions, clock, sun and moon, camera, input, HUD, main loop |
 | `bench.js` | Benchmark from the menu: measures, reloads into the other look, writes the report |
-| `data.json`, `osm.json` | World data, see [DATA.md](DATA.md) |
+| `data.json`, `osm.json`, `fields.json` | World data, see [DATA.md](DATA.md) |
 | `models.json` | KayKit models as base64 GLB with vertex colours: cars and people of the painted look, pines |
 | `cars.bin`, `cars.webp`, `bus.webp`, `people.bin`, `people0-8.webp` | Realistic cars and people, made by `tools/models/`. Only loaded in the realistic look |
 | `map.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, eight tiles, detail of the village |
@@ -31,6 +32,7 @@
 - **Cars and people.** In the realistic look they come from `models.js`: one draw call per person and per car body. In the alpha channel of `cars.webp` and `bus.webp` 1 is paint (takes the vertex colour), one half is glass, 0 the rest. All people share one skeleton and the movements for men or women; `walk` in `realPerson` mixes standing, walking and running by speed. Which car has which shape comes from its colour (`realKind`). If the files do not load, the KayKit models take over.
 - **Roads** are ribbons laid over the terrain. `ROADS` holds centre lines, `roadAt(x, z)` the distance to the nearest road edge (negative = on the road), `surf(x, z)` the drawn height. Where walls are close, the ribbon gets narrower.
 - **Forest.** Trees near the camera are real meshes, all others are cards showing a picture of the same mesh. The picture is taken at start-up, so seasons work for both.
+- **Fields** (`fields.js`). `fields.json` gives outline, row direction and crop (wheat, barley, rapeseed, oats). `CROPS` is the calendar: plants, height, colour, cover and bales until a day of the year (`FDAY`: today, or a typical day when another season is picked). `fieldGround` puts this into the ground material: the texture `uFi` holds field number and distance to the edge, `uFp` the values of each field. The painted map stays as it is. `makeCrops` plants tufts in the rows around the camera (nothing at quality 0); walkers and vehicles press them down. `fieldAt`, `fieldEdge` and `cropHeight` answer questions about a place, `fieldRGB(x, z)` the mean colour seen from afar. Arable land that is green in the painted map counts as meadow. Crops, dates and bales are invented.
 - **Shadows.** The static shadow map is cached and only redrawn when the light or the area moves.
 - **Clock.** `live` follows the real time in Europe/Berlin. The time button leaves it, then a day passes in 15 minutes. `astro(ms)` gives sun and moon, `planet()` and `horizon()` the rest.
 - **Traffic.** `NPC` vehicles follow the poly-lines `main` (village) and `bund` (B 8). `paceOf` holds speed limits, bends and braking distances. Beside the parking strip one side gives way (`STRIP`, `inStrip`).

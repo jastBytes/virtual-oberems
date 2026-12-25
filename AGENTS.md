@@ -19,7 +19,7 @@ reuse lint                                   # licence of every file is declared
 ## Conventions
 
 - Code, comments, identifiers and commit messages are in English. Everything the player reads is in German.
-- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, world, houses, gfx, fx, places, stars, bus, ambient, birds, xmas, game, bench`. Do not add modules, a bundler or a framework without asking.
+- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, world, houses, gfx, fields, fx, places, stars, bus, ambient, birds, xmas, game, bench`. Do not add modules, a bundler or a framework without asking.
 - The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
 - The page must not request anything from other hosts. The `start` test checks this. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal`. Old saves must keep working. Reads and writes stay in try/catch.
