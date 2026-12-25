@@ -36,9 +36,10 @@ function makeFx(R, scene, cam, full, movers, late) {
     for (const g of movers) { if (!g.visible || !g.parent) continue; const e = g.matrixWorld.elements, D = Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z); if (D > 90) continue; let q = seen.get(g); if (!q) seen.set(g, q = { m: new THREE.Matrix4(), o: new THREE.Matrix4(), f: -9 }); q.o.copy(q.m); q.m.copy(g.matrixWorld); if (q.f === fr - 1 && !q.o.equals(q.m)) L.push([D, g, q]); q.f = fr; }
     L.sort((a, b) => a[0] - b[0]); T.n.value = Math.min(N, L.length); L.slice(0, N).forEach(([, g, q], i) => { const b = boxOf(g); T.mL.value[i].copy(q.m).invert().multiply(cam.matrixWorld); T.mA.value[i + 1].multiplyMatrices(vpO, q.o).multiply(T.mL.value[i]); T.lo.value[i].copy(b.min); T.hi.value[i].copy(b.max); }); vpO.copy(vpM);
   };
+  // This buffer has half the size, so u lies on the edge between two pixels of the depth. c = the middle of one of them: without it, rounding made neighbours the same pixel, their distance 0 and the normal invalid, dark stripes on some phones
   const mAO = mat(Z + `
-    void main(){float z=lz(u);if(z>150.){gl_FragColor=vec4(1.);return;}vec3 p=vp(u);
-      vec3 l=p-vp(u-vec2(px.x,0.)),r=vp(u+vec2(px.x,0.))-p,b=p-vp(u-vec2(0.,px.y)),t=vp(u+vec2(0.,px.y))-p;
+    void main(){vec2 c=(floor(u/px)+.5)*px;float z=lz(c);if(z>150.){gl_FragColor=vec4(1.);return;}vec3 p=vp(c);
+      vec3 l=p-vp(c-vec2(px.x,0.)),r=vp(c+vec2(px.x,0.))-p,b=p-vp(c-vec2(0.,px.y)),t=vp(c+vec2(0.,px.y))-p;
       vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
       float s=0.,w=0.,an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
       for(int k=0;k<2;k++){float R=k==0?.45:1.7,rs=clamp(R/z/P.y*.5,px.y*1.5,.22);
