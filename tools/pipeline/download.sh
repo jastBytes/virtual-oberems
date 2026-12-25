@@ -37,3 +37,5 @@ for t in Flurstueck GebaeudeBauwerk Nutzung; do
 done
 # OpenStreetMap extract of the village (ODbL). Contains user names of the mappers: never commit it
 get m.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.396,50.2315,8.413,50.243"
+# the same for the 110 kV line and the substation west of the village
+get power.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.378,50.234,8.398,50.239"

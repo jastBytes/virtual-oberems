@@ -16,7 +16,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `t`, `S`, `P` | Trees, shrubs, pools |
 | `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
 
-`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`.
+`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`).
 
 ## Rebuilding
 
@@ -37,8 +37,10 @@ python3 ../build.py                # and so on
 | 3 | `lod2.py` | LoD2 houses and DGM1 terrain |
 | 4 | `roofs.py`, `enrich.py` | Panels, roof windows, chimneys from the photo; house numbers |
 | 5 | `gardens.py`, `paint.py` | Trees, hedges, pools; painted ground maps. Saved as `stages/before_fix.json` |
+| 5b | `yard.py` | Meadow of the substation, painted as paving before; works on the committed maps |
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
+| 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 
 `stages/before_roads.json` still contains the OpenStreetMap part under `osm`. Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
