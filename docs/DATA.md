@@ -16,7 +16,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `t`, `S`, `P` | Trees, shrubs, pools |
 | `w`, `wood`, `sied`, `air`, `rocks` | Streams, forest, settlement, airfield, rocks |
 
-`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`).
+`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
 
 ## Rebuilding
 
@@ -41,6 +41,7 @@ python3 ../build.py                # and so on
 | 6 | `fix.py stages/before_fix.json` | Corrects house heights |
 | 7 | `osm.py` | OpenStreetMap facts -> `osm.json` (needs `m.osm`) |
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
+| 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
 | 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 

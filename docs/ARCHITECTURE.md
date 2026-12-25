@@ -10,7 +10,7 @@
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`, `FACES` draws hand-made fronts of businesses (car workshop, Collegium); everything else is random per house |
 | `gfx.js` | Painted look, shared shaders and noise, forest, grass, cars, garden details |
 | `fx.js` | Picture finishing: averaging of several pictures (all levels but 0), desktop effects (occlusion, bloom, mirrors) at level 2 only |
-| `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops; pylons and substation (`buildPower`); panorama board (`buildTrails`). `READ` lists what can be read with the action button |
+| `places.js` | Hand-built places: town hall, fire station, church, kindergarten, inn, playgrounds, signs, stops; pylons and substation (`buildPower`); panorama board and what stands along the paths (`buildTrails`). `READ` lists what can be read with the action button |
 | `stars.js` | Star catalogue, planet positions, star shader |
 | `bus.js` | Bus 223: model, simplified departures, stops, public holidays |
 | `ambient.js` | Sounds of the surroundings: birds, crickets, leaves, water, sheep, church bell |

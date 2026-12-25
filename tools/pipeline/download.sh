@@ -39,3 +39,5 @@ done
 get m.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.396,50.2315,8.413,50.243"
 # the same for the 110 kV line and the substation west of the village
 get power.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.378,50.234,8.398,50.239"
+# the same for the whole map: things along the forest and field paths
+get paths.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.3823,50.2306,8.4257,50.2448"
