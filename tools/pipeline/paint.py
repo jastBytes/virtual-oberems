@@ -59,7 +59,6 @@ trees=__import__('json').load(open('../../../game/data.json'))['t']
 for x,z,t,h in trees: cv2.circle(tm,(int(x-X0),int(z-Z0)),max(2,int(h*.24)),1,-1)
 out*=(1-.27*cv2.GaussianBlur(tm,(0,0),2))[...,None]
 out*=(1+.05*n3+.05*n1)[...,None]; out=np.clip(out,0,255).astype(np.uint8)
-import os
 # ---- detail map of the village for desktop: 0.4 m per pixel, x -448..384, z -704..688
 def detail():
     import os

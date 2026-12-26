@@ -2,7 +2,7 @@
 # routes: name, mark and pieces inside the map. trk: one character for each road of data.json in its order: a asphalt or paving, c gravel, e earth, g grass, . not known. A narrow path without an entry counts as earth.
 # Narrow paths that carry a route and are missing in data.json are added there as roads of kind p, 1.2 m wide.
 # Start in tools/pipeline/work after trails.py, needs paths.osm. Repeat after changes to the roads.
-import collections,json,math,sys; sys.argv[1:]=['paths.osm']; from osm_load import N,W,r as ROOT
+import collections,json,sys; sys.argv[1:]=['paths.osm']; from osm_load import N,W,r as ROOT
 from shapely.geometry import LineString,Point,Polygon,box
 from shapely.ops import linemerge,unary_union
 from shapely.strtree import STRtree

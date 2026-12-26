@@ -1,6 +1,4 @@
-import shapely,sys,json,pickle,cv2,numpy as np; import look
-from shapely.geometry import Polygon
-from lxml import etree
+import shapely,sys,json,cv2,numpy as np; import look
 U=shapely.from_wkb(open('stages/roadarea.wkb','rb').read()); D=json.load(open('../../../game/data.json')); O=json.load(open('stages/before_roads.json'))
 x,z,w=map(float,sys.argv[1:4]); w=int(w); look.D={'B':D['B']}; I=cv2.resize(look.crop(x,z,w),(1100,1100),interpolation=cv2.INTER_CUBIC); k=1100/w; T=lambda P:np.array([((a-x+w/2)*k,(b-z+w/2)*k) for a,b in P]).astype(int)
 for g in getattr(U,'geoms',[U]): cv2.polylines(I,[T(g.exterior.coords)],True,(255,120,0),2)

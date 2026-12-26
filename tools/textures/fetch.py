@@ -1,4 +1,4 @@
-import sys,os,urllib.request,concurrent.futures as cf
+import os,urllib.request,concurrent.futures as cf
 def g(a):
     u,f=a
     if os.path.exists(f) and os.path.getsize(f)>500: return f,'ok'

@@ -1,5 +1,5 @@
 # Facts from OpenStreetMap (ODbL) -> game/osm.json: pavements, lane marks, parking, stops, signs, street furniture. Run last.
-import sys,json,math; from osm_load import PT,W
+import json,math; from osm_load import PT,W
 from shapely.geometry import Polygon
 P='../../../game/data.json'; D=json.load(open(P)); inb=lambda p:abs(p[0])<640 and -720<p[1]<640
 S=[]; surf=lambda t,s:{'paving_stones':2,'sett':2}.get(t.get(f'sidewalk:{s}:surface') or t.get('sidewalk:both:surface'),1)

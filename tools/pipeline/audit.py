@@ -1,4 +1,4 @@
-import json,sys,numpy as np,collections
+import json,sys,numpy as np
 D=json.load(open(sys.argv[1] if len(sys.argv)>1 else '../../../game/data.json'));print({k:(len(v) if hasattr(v,'__len__') else v) for k,v in D.items()})
 rows=[]
 for i,b in enumerate(D['B']):

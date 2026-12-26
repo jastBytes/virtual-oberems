@@ -20,6 +20,8 @@ E("document.exitPointerLock()"); pg.wait_for_timeout(200)
 check("freed mouse pauses", E("paused"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
+check("shortcuts of the browser do not play", E("""(() => { const k = (t, o) => dispatchEvent(new KeyboardEvent(t, o)); k('keydown', { code: 'KeyA', metaKey: true }); k('keydown', { code: 'KeyF', ctrlKey: true }); const a = !key.KeyA && !key.KeyF && !card && !paused;
+  k('keydown', { code: 'KeyW' }); const b = key.KeyW === 1; k('keyup', { code: 'MetaLeft', key: 'Meta' }); return a && b && !key.KeyW; })()"""))
 
 # Black discs once lay at the stamp boxes: distances below -4 m wrapped round in the bytes of the field map
 check("field map fits into its bytes", E("FDI.every(d => d >= -4 && d <= 12)"))
@@ -267,9 +269,13 @@ said = float(re.search(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read
 
 # Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
 home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
-pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r)); pg.goto(home)
+pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r))
+lost = []  # the first request for these files fails, as with a short gap in the mobile network
+def gap(f): pg.route("**/" + f, lambda r: r.continue_() if f in lost else (lost.append(f), r.abort()))
+for f in ("data.json", "osm.json", "wild.js"): gap(f)
+pg.goto(home)
 pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
-pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
+pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); check("loading goes on after a short gap in the network", len(lost) == 3, lost); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
 pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: wet evening, a car with its lights on, camera beside the road", pg.evaluate("GU.uWet.value > .9 && !live && Math.hypot(TC.x - TITLE.car[0], TC.z - TITLE.car[1]) < .1 && roadAt(TITLE.x, TITLE.z).d > .3"))
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))

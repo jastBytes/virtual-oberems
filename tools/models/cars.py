@@ -7,7 +7,7 @@ Alpha of the sheet says what a spot is: 255 = paint (takes the colour of the car
 Same file layout as people.bin: uint32 length of the JSON head, the head, then the arrays."""
 import json, math, pathlib, struct, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 SRC, OUT = map(pathlib.Path, sys.argv[1:3])

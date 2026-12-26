@@ -1,5 +1,5 @@
 # Reads solar panels, roof windows and chimneys from the 20 cm true orthophoto, per LoD2 roof plane. Adds colour per plane.
-import json,math,collections,sys,numpy as np,cv2,os
+import json,math,collections,numpy as np,cv2,os
 D=json.load(open('../../../game/data.json')); C={}
 def tile(i,j):
     if (i,j) not in C:

@@ -1,5 +1,5 @@
 # LoD2 buildings + DGM1 terrain (HVBG) -> data.json: h (row deltas), hf (fine tiles), B (real buildings), bx (replaced rectangles)
-import glob,json,math,re,collections,pickle,os,sys,numpy as np,cv2
+import glob,json,math,re,collections,pickle,os,numpy as np,cv2
 from lxml import etree
 from shapely.geometry import Polygon,Point,box
 from shapely.ops import unary_union

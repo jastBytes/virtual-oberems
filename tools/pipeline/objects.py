@@ -1,7 +1,7 @@
 # Hedges, shrubs, sheds and retaining walls measured in the 1 m survey (surface minus ground) and the 20 cm orthophoto (colour and infrared, HVBG, Zero 2.0)
 # Reads game/data.json and replaces only fv, S, hg, Y, W, gone, the heights of the simple houses in b and the marks in bx of houses that are gone. Can be repeated, the result stays the same.
-import json,math,os,sys,urllib.request,numpy as np,cv2
-from shapely.geometry import Polygon,Point,LineString,box
+import json,math,os,urllib.request,numpy as np,cv2
+from shapely.geometry import Polygon,Point,LineString
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from survey import at,DGM,DOM,HERE,E0,N0

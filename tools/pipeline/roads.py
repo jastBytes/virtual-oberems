@@ -1,7 +1,6 @@
 # Moves road axes into the middle of the cadastral road parcels (ALKIS), allowing for one-sided pavements (OSM). Source axes: game_v17/data.json
-import shapely,json,math,pickle,numpy as np
+import shapely,json,math,numpy as np
 from shapely.geometry import LineString,Point
-from shapely.prepared import prep
 U=shapely.from_wkb(open('stages/roadarea.wkb','rb').read()); D=json.load(open('../../../game/data.json')); O=json.load(open('stages/before_roads.json')); S=O['osm']['s']; PW=1.45
 def walks(x,z,tx,tz):
     b,bd=None,7
