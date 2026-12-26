@@ -1,11 +1,11 @@
 # Trees from the survey: surface minus ground (1 m) says where crowns stand and how high they are, the orthophoto (colour and infrared) tells crowns from roofs and
 # conifers from broadleaf trees -> key `t` in data.json: [x, z, conifer, height, crown radius]. Needs survey.py and the finished houses, roads and fields; can be repeated.
-# `trees.py -848` changes only the trees north of that line, `trees.py 688` only those south of it.
+# `trees.py -848` changes only the trees north of that line, `trees.py 688` or `1072` only those south of it.
 # In the forest one tree stands for two or three real ones: the tallest crown of its surroundings. Its radius covers the canopy that belongs to it.
 import json,math,os,sys,urllib.request,cv2,numpy as np
 from PIL import Image
 from survey import at,DGM,DOM,HERE,E0,N0,E1,N1,W,HT
-GAME=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/'); X0,X1,Z0,Z1,M=-1584,1488,-1424,1072,8  # map, rim that is looked at as well
+GAME=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/'); X0,X1,Z0,Z1,M=-1584,1488,-1424,1648,8  # map, rim that is looked at as well
 D=json.load(open(GAME+'data.json')); osm=json.load(open(GAME+'osm.json')); fields=json.load(open(GAME+'fields.json')); w,h=X1-X0+2*M,Z1-Z0+2*M
 px=lambda x,z:(int(round((x-X0+M)*16-8)),int(round((z-Z0+M)*16-8)))                       # 1/16 cells for cv2, centre of cell 0 = 0.5 m
 def fill(A,P,v=1): cv2.fillPoly(A,[np.array([px(*p) for p in P],np.int32)],v,shift=4)

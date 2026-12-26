@@ -9,7 +9,7 @@
 import os,sys,json,math,time,urllib.request,numpy as np,cv2,mapbox_vector_tile as mvt
 from concurrent.futures import ThreadPoolExecutor
 from pyproj import Transformer as T
-E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-1424,1072; D=9600; GAME='../../../game/'
+E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-1424,1648; D=9600; GAME='../../../game/'
 CX,CZ,HX,HZ=(X0+X1)/2,(Z0+Z1)/2,(X1-X0)/2,(Z1-Z0)/2
 GRIDS=[(32,1024,.25),(96,3072,.5),(256,D,1)] # cell, how far beyond the map edge, unit of the heights
 BAND,TREE=264,12                             # strip with single trees

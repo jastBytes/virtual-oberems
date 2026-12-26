@@ -51,7 +51,7 @@ SPDX-License-Identifier = "MIT"
 
 # Painted ground maps and earlier data stages without OpenStreetMap content
 [[annotations]]
-path = ["game/map.jpg", "game/n*.jpg", "game/p*.jpg", "game/s*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/roadarea.wkb"]
+path = ["game/l*.jpg", "game/map.jpg", "game/n*.jpg", "game/p*.jpg", "game/s*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/roadarea.wkb"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC-BY-4.0"

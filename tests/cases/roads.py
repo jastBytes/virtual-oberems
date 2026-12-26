@@ -85,12 +85,14 @@ rock = pg.evaluate("""(() => { const o = {}; for (const [n, x, z] of [['gz', 133
 check("measured cliffs stand there, with room to look from", all(v[0] > 1.8 and v[1] >= 10 for v in rock["o"].values()) and rock["views"] and not rock["trees"], rock)
 # Hiking routes, field names, surface of the tracks
 r = pg.evaluate("""(() => ({ n: ROUTES.length, km: ROUTES.reduce((s, r) => s + r.len, 0) / 1000, off: ROUTES.flatMap(r => r.p.flatMap(p => resample(p, 10))).filter(q => roadAt(q[0], q[1]).d > 3).length, all: ROUTES.flatMap(r => r.p.flatMap(p => resample(p, 10))).length, marks: ROUTES.marks, posts: ROUTES.posts, pins: ROUTES.every(r => r.pin.every(Number.isFinite)), trk: OSM.trk.length === ROADS.length, names: [[-1482, -287], [1240, -1310], [1318, 834], [-563, -948], [0, 0]].map(q => landName(...q)) }))()""")
-check("hiking routes follow the tracks and carry marks", r["n"] == 15 and 23 < r["km"] < 27 and r["off"] < r["all"] * .03 and r["marks"] > 180 and r["posts"] < r["marks"] / 2 and r["pins"] and r["trk"], r)
+check("hiking routes follow the tracks and carry marks", r["n"] == 16 and 26 < r["km"] < 31 and r["off"] < r["all"] * .03 and r["marks"] > 180 and r["posts"] < r["marks"] / 2 and r["pins"] and r["trk"], r)
 check("field names", r["names"][:4] == ["Galgenstatt", "Pfaffenwald", "Großer Zacken", "Hohenstein"], r["names"])
 trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] ? 8.9 : 7.65) - .3).sort((a, b) => a - b), bad = T.filter(q => roadAt(q[0], q[1]).d < .3 || fieldAt(q[0], q[1]) || inAir(q[0], q[1]) || !q.slice(0, 7).every(Number.isFinite));
   const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
 check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
-check("trees as high as measured", 22000 < trees["n"] < 27000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
+limes = pg.evaluate("""(() => { const up = (x, z, r) => H(x, z) - Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => H(x + Math.sin(i * .785) * r, z + Math.cos(i * .785) * r))); return { wall: [[217, 1632], [235, 1628]].map(([x, z]) => +Math.min(H(x, z) - H(x - 1.2, z - 5), H(x, z) - H(x + 1.2, z + 5)).toFixed(2)), mounds: [LIMES.T, LIMES.P].map(p => +up(...p, 7).toFixed(1)), trees: world.TL.filter(t => Math.hypot(t[0] - LIMES.T[0], t[1] - LIMES.T[1]) < 11).length }; })()""")
+check("Limes: wall and mounds stand in the ground, free of trees", min(limes["wall"]) > .2 and min(limes["mounds"]) > 1 and not limes["trees"], limes)
+check("trees as high as measured", 28000 < trees["n"] < 34000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
 
 # The streets beyond the edge (far.bin) stay outside the map. Read from the wrong place they once ran through the middle of the village
 L = pg.evaluate("(() => { const p = LAND.lines.flatMap(l => l.p); return { n: LAND.lines.length, inside: p.filter(q => landEdge(...q) === 0 && q[0] > BX0 + 1 && q[0] < BX1 - 1 && q[1] > BZ0 + 1 && q[1] < BZ1 - 1).length, wide: LAND.lines.filter(l => l.w < 2.5 || l.w > 8).length }; })()")
