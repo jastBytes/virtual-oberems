@@ -11,7 +11,7 @@ Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no bui
 ```bash
 python3 -m http.server 8000 -d game          # play at http://localhost:8000
 for f in game/*.js; do node --check "$f"; done
-python3 tests/run.py [case ...]              # start bench bench_phone sky traffic roads missions models views
+python3 tests/run.py [case ...]              # start bench bench_phone sky traffic roads missions models views readme
 CHROME=/path/to/chrome python3 tests/run.py  # use an installed Chrome
 reuse lint                                   # licence of every file is declared
 ```
@@ -57,4 +57,4 @@ reuse lint                                   # licence of every file is declared
 1. `node --check` passes for the changed files.
 2. The matching test cases pass. For changes to the world, roads or vehicles: `roads traffic missions`.
 3. You looked at a rendered picture of the change, on desktop and phone if both are affected.
-4. Docs and credits are up to date.
+4. Docs and credits are up to date. When the look of the game changes, so do the pictures in `README.md`: `tests/run.py readme`, look at them, copy them to `docs/images/`.
