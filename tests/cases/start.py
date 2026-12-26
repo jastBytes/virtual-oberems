@@ -264,8 +264,8 @@ xb.evaluate("quality(0); endTitle(); step(1 / 30); paint()"); xb.screenshot(path
 
 # Progress while loading: the size it counts with fits the files, otherwise the bar stands still or jumps
 import re
-real = sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d", "mat_n", "leaf", "sky", "cars", "bus", *(f"people{i}" for i in range(9))]), "cars.bin", "people.bin", "animals.bin"])
-said = float(re.search(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())[1]); check("progress knows the size of the files", abs(said / real - 1) < .03, [said, real])
+real = lambda s: sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d" + s, "mat_n" + s, "leaf", "sky", "cars", "bus"]), "cars.bin", "people.bin", "animals.bin"])
+said = [float(v) for v in re.findall(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())]; check("progress knows the size of the files, full and with half materials", len(said) == 2 and all(abs(a / real(s) - 1) < .03 for a, s in zip(said, ("", "_s"))), [said, real(""), real("_s")])
 
 # Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
 home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
@@ -279,3 +279,12 @@ pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); 
 pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: wet evening, a car with its lights on, camera beside the road", pg.evaluate("GU.uWet.value > .9 && !live && Math.hypot(TC.x - TITLE.car[0], TC.z - TITLE.car[1]) < .1 && roadAt(TITLE.x, TITLE.z).d > .3"))
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
+
+# As published: tools/stamp.py gives every file an address with its checksum
+import hashlib, sys
+sys.path.insert(0, str(ROOT / "tools")); from stamp import stamp
+ctx.close()  # the game is running there in full quality, on a machine without a graphics card nothing else gets its turn
+pub = page(480, 300); seen = []; pub.on("request", lambda r: seen.append(r.url)); html = stamp(ROOT / "game"); pub.route("**/index.html", lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8"))
+pub.reload(); pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
+seen = [u.rsplit("/", 1)[1].partition("?v=") for u in seen if u.startswith("http://127.0.0.1")]; bad = [n for n, _, v in seen if (ROOT / "game" / n).suffix not in (".html", ".woff2", ".ico") and n != "three-r188.js" and v != hashlib.sha256((ROOT / "game" / n).read_bytes()).hexdigest()[:8]]
+check("published page: every file has its checksum in the address", len(seen) > 50 and not bad, [len(seen), bad])

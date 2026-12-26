@@ -65,7 +65,7 @@ SPDX-License-Identifier = "CC-BY-4.0"
 
 # Materials from Poly Haven and ambientCG
 [[annotations]]
-path = ["game/mat_d.webp", "game/mat_n.webp", "game/leaf.webp", "game/sky.webp"]
+path = ["game/mat_d.webp", "game/mat_n.webp", "game/mat_d_s.webp", "game/mat_n_s.webp", "game/leaf.webp", "game/sky.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Poly Haven", "ambientCG"]
 SPDX-License-Identifier = "CC0-1.0"

@@ -67,6 +67,7 @@ for k,t in LAY:
         d=rd(f'{k}_d.jpg',N); n=rd(f'{k}_n.jpg',N)[:,:,::-1]; r=rd(f'{k}_r.jpg',N,0); i=json.load(urllib.request.urlopen(urllib.request.Request('https://api.polyhaven.com/info/'+k,headers={'User-Agent':'oberems-game'}))); dim=i.get('dimensions',[2000])[0]/1000
     lin=((d[:,:,::-1]/255.)**2.2).reshape(-1,3).mean(0); D.append(d); q=cv2.resize(n,(512,512),interpolation=cv2.INTER_AREA).copy(); q[:,:,2]=cv2.resize(r,(512,512),interpolation=cv2.INTER_AREA); NN.append(q); info.append([k,round(dim,2),[round(float(v),4) for v in lin]]); print(info[-1])
 Image.fromarray(np.vstack(D)[:,:,::-1]).save(G+'mat_d.webp',quality=80,method=5); Image.fromarray(np.vstack(NN)).save(G+'mat_n.webp',quality=86,method=5)
+for f,q in (('mat_d',80),('mat_n',86)): Image.open(G+f+'.webp').reduce(2).save(G+f+'_s.webp',quality=q,method=5) # half size for phones and economy mode; 2 x 2 pixels each, so the layers do not mix
 json.dump(info,open('layers.json','w'))
 # cloud map from the sky photo: r = cloud cover, g = brightness; the sun disc is taken out
 S=cv2.imread(R+'sky.hdr',-1).astype(np.float32); S=S[:S.shape[0]//2]; lum=S.mean(2); y,x=np.unravel_index(cv2.GaussianBlur(lum,(0,0),4).argmax(),lum.shape); print('sun at',x,y,S.shape)

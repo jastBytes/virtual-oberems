@@ -1,7 +1,7 @@
 # Diagnosis (?diagnose): adds one step per load and names what loses the graphics
 ph = page(320, 480, phone=True)
 ph.evaluate("save()"); before = ph.evaluate("localStorage.getItem('emsbachtal')"); url = ph.url.split("?")[0]
-ph.add_init_script("window.__diagSteps = ['lite', 'norm', 'dusk', 'wet']; window.__diagSec = 1;")
+ph.add_init_script("window.__diagSteps = ['lite', 'norm', 'dusk', 'wet']; window.__diagSec = (JSON.parse(sessionStorage.getItem('emsbachtal-diag')) || {}).i === 2 ? 600 : 1;")  # dusk waits for the loss below, otherwise a slow machine is already at the next step
 ph.goto(url + "?diagnose")
 ph.wait_for_function("window.DIAG && DIAG.has('dusk') && document.getElementById('go').textContent === 'Losspielen'", timeout=180000)
 check("the step has what went well before", ph.evaluate("!LITE && !!TI && ql === 1 && GU.uWet.value < .1"), ph.evaluate("[LITE, !!TI, ql, GU.uWet.value]"))
