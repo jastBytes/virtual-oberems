@@ -3,7 +3,7 @@
 'use strict';
 const K = 1.97938, OX = 800, OY = 430;
 const W = p => [(p[0] - OX) * K, (p[1] - OY) * K];
-const BX0 = -1584, BX1 = 1488, BZ0 = -848, BZ1 = 688, CELL = 4;
+const BX0 = -1584, BX1 = 1488, BZ0 = -1424, BZ1 = 688, CELL = 4;
 const NX = (BX1 - BX0) / CELL, NZ = (BZ1 - BZ0) / CELL;
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -56,7 +56,7 @@ function H(x, z) {
 // Roads are graded like real ones. The terrain grid is too coarse for them: banks and ditches beside a road end up as bumps in it. So the nodes around the roads
 // move a little, all at once, to the smallest sum of (move)^2 + stiff * (change of slope along the road)^2 + level * (tilt across)^2. Crossings find their height by themselves
 function gradeRoads() {
-  const R = NX + 1, KINDS = { b: [6000, 60], l: [2000, 30], s: [6000, 30] }, STEP = 3, ptr = [0], id = [], val = [], no = new Map(), node = [];
+  const R = NX + 1, KINDS = { b: [6000, 60], l: [6000, 30], s: [6000, 30] }, STEP = 3, ptr = [0], id = [], val = [], no = new Map(), node = [];
   const dir = (P, end) => { const a = P[end ? P.length - 1 : 0], b = P[end ? P.length - 2 : 1], l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [(a[0] - b[0]) / l, (a[1] - b[1]) / l]; }; // out of the road
   const put = (x, z, f, row) => { const u = clamp((x - BX0) / CELL, 0, NX - .001), v = clamp((z - BZ0) / CELL, 0, NZ - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = j * R + i; for (const [n, w] of a + b < 1 ? [[q, 1 - a - b], [q + 1, a], [q + R, b]] : [[q + R + 1, a + b - 1], [q + R, 1 - a], [q + 1, 1 - b]]) row.set(n, (row.get(n) || 0) + w * f); }; // the same triangles as H()
   const add = (w, L) => { const row = new Map(); for (const [p, f] of L) put(p[0], p[1], f * w, row); row.forEach((v, q) => { if (!no.has(q)) { no.set(q, node.length); node.push(q); } id.push(no.get(q)); val.push(v); }); ptr.push(id.length); };
@@ -158,20 +158,21 @@ function roadY(x, z, y = 1e9) { const none = y; y = -1e9; for (const [a, b, c, D
 
 function buildWorld(scene) {
   const out = { lamps: [], houses: [], uSnow: GU.uSnow };
-  // terrain: 4 x 2 photo tiles of 768 m, cut into smaller meshes for culling
+  // terrain: 4 x 2 photo tiles of 768 m (p) and north of them 4 of 768 x 576 m (n), cut into smaller meshes for culling
+  const NORTH = 144; // cells of the northern strip
   const ld = new THREE.TextureLoader();
   const ground = (m, i0, j0, n, st) => { // n x n quads, st nodes apart
-    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, pj = Math.floor(j0 / P) * P;
-    const put = (gi, gj, y, g) => { const x = BX0 + gi * CELL, z = BZ0 + gj * CELL, dx = (H(x - g, z) - H(x + g, z)) / g / 2, dz = (H(x, z - g) - H(x, z + g)) / g / 2, L = Math.hypot(dx, 1, dz); pos.push(x, y, z); uv.push((gi - pi) / P, 1 - (gj - pj) / P); nor.push(dx / L, 1 / L, dz / L); return pos.length / 3 - 1; }, quad = (a, b, c, d) => ix.push(a, c, b, b, c, d);
+    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, pj = j0 < NORTH ? 0 : NORTH + Math.floor((j0 - NORTH) / P) * P, Q = j0 < NORTH ? NORTH : P;
+    const put = (gi, gj, y, g) => { const x = BX0 + gi * CELL, z = BZ0 + gj * CELL, dx = (H(x - g, z) - H(x + g, z)) / g / 2, dz = (H(x, z - g) - H(x, z + g)) / g / 2, L = Math.hypot(dx, 1, dz); pos.push(x, y, z); uv.push((gi - pi) / P, 1 - (gj - pj) / Q); nor.push(dx / L, 1 / L, dz / L); return pos.length / 3 - 1; }, quad = (a, b, c, d) => ix.push(a, c, b, b, c, d);
     const sub = (gi, gj) => { const c = FC[gj * NX + gi], at = (u, v) => { const k = (gj * 4 + v) * (NX * 4 + 1) + gi * 4 + u; let q = fine.get(k); if (q === undefined) fine.set(k, q = put(gi + u / 4, gj + v / 4, c ? FH[c * 25 + v * 5 + u] : HG[(gj + v / 4) * (NX + 1) + gi + u / 4], c && (u & 3 || v & 3) ? 1.5 : 6)); return q; }, s = c ? 1 : 4; for (let v = 0; v < 4; v += s) for (let u = 0; u < 4; u += s) quad(at(u, v), at(u + s, v), at(u, v + s), at(u + s, v + s)); };
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) put(i0 + i * st, j0 + j * st, HG[(j0 + j * st) * (NX + 1) + i0 + i * st], 6);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i, gi = i0 + i * st, gj = j0 + j * st; let f = 0; for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) f |= FC[(gj + v) * NX + gi + u]; if (!f) quad(q, q + 1, q + n + 1, q + n + 2); else for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) sub(gi + u, gj + v); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix); const M = new THREE.Mesh(g, m); M.receiveShadow = true; M.renderOrder = 2; scene.add(M); // after everything that hides it
   };
-  for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) {
-    const t = ld.load('p' + a + b + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  for (let a = 0; a < 4; a++) for (let b = -1; b < 2; b++) {
+    const t = ld.load((b < 0 ? 'n' + a : 'p' + a + b) + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(GROUND_R) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
-    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j]), f = ([i, j]) => FINE.has(j * 16 + i); if (!T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
+    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j + (b < 0 ? 4 : 3)]).filter(q => b >= 0 || q[1] < 3), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
   // ribbons for roads and water
@@ -283,7 +284,7 @@ function buildWorld(scene) {
   };
   out.fountain = buildPlaces(scene, cell);
   const real = new Map(D0.bx.map(i => i < 0 ? [-i - 1, 0] : [i, 1])); // rectangles replaced by surveyed buildings; they still serve as obstacles
-  D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) house(b, i); else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
+  D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) { const q = seed; house(b, i); if (b[1] < -848) seed = q; /* the houses added later in the north do not change the others */ } else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
   buildReal(cell, out, walls, roofCol, scene); buildSheds(cell); buildSteps(cell);
   // tree trunks first, so that sheds, cars and fences keep clear of them
   const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7) continue;

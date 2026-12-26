@@ -16,7 +16,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 ## Was drin ist
 
-- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 1,5 km Umgebung
+- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 2,1 km Umgebung
 - Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, sieben Missionen und 16 Stempelstellen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
@@ -99,7 +99,7 @@ python3 tests/run.py start sky  # nur einzelne
 |---|---|
 | Programmcode, Werkzeuge, Dokumente | [MIT](LICENSE) |
 | Weltdaten `game/data.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
-| Gemalte Bodenkarten `game/map.jpg`, `game/p*.jpg`, `game/v.jpg` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Gemalte Bodenkarten `game/map.jpg`, `game/n*.jpg`, `game/p*.jpg`, `game/v.jpg` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
 | Texturen und Modelle | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
 

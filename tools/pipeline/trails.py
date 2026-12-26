@@ -1,8 +1,9 @@
 # Signposts, benches, hunting stands, tables and crosses along forest and field paths from OpenStreetMap (ODbL) -> "trails" in game/osm.json.
 # Whole map; osm.py already has those near the village, they are left out here. Run after osm.py, needs paths.osm.
-import json,math,re,sys; sys.argv[1:]=['paths.osm']; from osm_load import PT,W
+# `trails.py -848` adds only what is north of that line.
+import json,math,re,sys; TOP=float(sys.argv[1]) if len(sys.argv)>1 else None; sys.argv[1:]=['paths.osm']; from osm_load import PT,W
 P='../../../game/osm.json'; D=json.load(open(P)); L=[p for p,t in W if t.get('highway') in('path','track','footway','bridleway','cycleway','service','unclassified')]
-kind=lambda t:'guide' if t.get('information')=='guidepost' else 'table' if t.get('leisure')=='picnic_table' else 'bench' if t.get('amenity') in('bench','lounger') else 'stand' if t.get('amenity')=='hunting_stand' else 'cross' if t.get('historic')=='wayside_cross' else None
+kind=lambda t:'guide' if t.get('information')=='guidepost' else 'table' if t.get('leisure')=='picnic_table' else 'lounge' if t.get('amenity')=='lounger' else 'bench' if t.get('amenity')=='bench' else 'stand' if t.get('amenity')=='hunting_stand' else 'cross' if t.get('historic')=='wayside_cross' else None
 C={'north':0,'northeast':45,'east':90,'southeast':135,'south':180,'southwest':225,'west':270,'northwest':315}
 def ways(p): # headings of the paths that leave a point (a junction of the map, else the nearest path), degrees from north
     def near(l):
@@ -19,9 +20,10 @@ def ways(p): # headings of the paths that leave a point (a junction of the map, 
 o=[]
 for p,t in PT+[((round(sum(q[0] for q in w)/len(w),1),round(sum(q[1] for q in w)/len(w),1)),t) for w,t in W if kind(t)]:
     k=kind(t)
-    if not k or not(-1580<p[0]<1484 and -844<p[1]<684) or any(math.dist(p,q[1:3])<6 for q in D['props']): continue
+    if not k or not(-1580<p[0]<1484 and -1420<p[1]<(TOP or 684)) or any(math.dist(p,q[1:3])<6 for q in D['props']): continue
     e=[k,*p]
     if k=='guide': g=[[C[a[10:]],v] for a,v in t.items() if a[10:] in C and a.startswith('direction_')]; e+=[t.get('ref:naturpark',''),g or [[a,''] for a in ways(p)]]
     if k=='bench' and re.fullmatch(r'\d+',t.get('direction','')): e.append(int(t['direction']))
     o.append(e)
+if TOP: o+=[q for q in D['trails'] if q[2]>=TOP]
 D['trails']=sorted(o,key=lambda q:(q[0],q[1])); json.dump(D,open(P,'w'),separators=(',',':'),ensure_ascii=False); print(*D['trails'],sep='\n')

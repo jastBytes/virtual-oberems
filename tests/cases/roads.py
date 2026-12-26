@@ -83,4 +83,4 @@ for name, how in (("desktop", {}), ("phone", {"phone": True}), ("economy mode", 
 trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] ? 8.9 : 7.65) - .3).sort((a, b) => a - b), bad = T.filter(q => roadAt(q[0], q[1]).d < .3 || fieldAt(q[0], q[1]) || inAir(q[0], q[1]) || !q.slice(0, 7).every(Number.isFinite));
   const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
 check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
-check("trees as high as measured", 12000 < trees["n"] < 15000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
+check("trees as high as measured", 18000 < trees["n"] < 22000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
