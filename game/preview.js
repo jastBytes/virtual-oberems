@@ -60,5 +60,5 @@ function frame() {
 onmessage = ({ data: m }) => {
   if (m.size) { [c.width, c.height] = m.size; frame(); }
   if (m.goal) goal = Math.max(goal, m.goal);
-  if (m.data) { c = m.canvas; g = c.getContext('2d', { alpha: false }); start = m.start; yaw0 = m.t0; build(m.data); last = Date.now(); const tick = () => { const a = performance.now(); frame(); if (!tick.n) { tick.n = 1; postMessage(items.length); } setTimeout(tick, Math.max(8, 33 - performance.now() + a)); }; tick(); }
+  if (m.data) { c = m.canvas; g = c.getContext('2d', { alpha: false, willReadFrequently: true }); start = m.start; yaw0 = m.t0; build(m.data); last = Date.now(); const tick = () => { const a = performance.now(); frame(); if (!tick.n) { tick.n = 1; postMessage(items.length); } setTimeout(tick, Math.max(8, 33 - performance.now() + a)); }; tick(); }
 };
