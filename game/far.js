@@ -2,7 +2,7 @@
 // Data: far.bin and far.webp from tools/pipeline/far.py. Without them the world ends at the map edge as before.
 'use strict';
 const LAND_D = 9600, LAND_S = 1200, LAND_BAND = LOWEND ? 132 : 264, // width of the land; stretch of the colour picture (FAR_S in far.py); strip with single trees
-  LAND_G = [[32, 161, 131, -2608, -2448, .25], [96, 97, 87, -4656, -4496, .5], [256, 89, 85, -11312, -11152, 1]]; // cell, columns, rows, x, z, unit of the heights: printed by far.py
+  LAND_G = [[32, 161, 143, -2608, -2448, .25], [96, 97, 91, -4656, -4496, .5], [256, 89, 87, -11312, -11152, 1]]; // cell, columns, rows, x, z, unit of the heights: printed by far.py
 const landEdge = (x, z) => Math.hypot(Math.max(BX0 - x, 0, x - BX1), Math.max(BZ0 - z, 0, z - BZ1)); // distance to the map
 const LAND = (() => {
   const buf = window.OBEREMS.far; if (!buf) return null; const V = new DataView(buf); let o = 0;

@@ -80,7 +80,10 @@ for name, how in (("desktop", {}), ("phone", {"phone": True}), ("economy mode", 
     pg = page(240, 160, season=2, full=True, **how)
     check("everything is drawn, " + name, pg.evaluate("(() => { const g = R.getContext(); LITE || quality(2); while (g.getError()); sim(.2); paint(); return g.getError(); })()") == 0)
 # Trees from the survey: thousands of them, free of roads and fields, as high as measured
+rock = pg.evaluate("""(() => { const o = {}; for (const [n, x, z] of [['gz', 1330, 817], ['kz', 1152, 751], ['be', 1190, 400]]) { let s = 0, lo = 1e9, hi = -1e9; for (let u = -30; u <= 30; u++) for (let v = -30; v <= 30; v++) { const c = cliff(x + u, z + v), y = H(x + u, z + v); s = Math.max(s, c); if (c > 1) { lo = Math.min(lo, y); hi = Math.max(hi, y); } } o[n] = [+s.toFixed(1), Math.round(hi - lo)]; }
+  return { o, views: VIEWS.filter(v => v.rock).every(v => cliff(v.x, v.z) < 1.2), trees: world.TL.filter(t => cliff(t[0], t[1]) > 1.6).length }; })()""")
+check("measured cliffs stand there, with room to look from", all(v[0] > 1.8 and v[1] >= 10 for v in rock["o"].values()) and rock["views"] and not rock["trees"], rock)
 trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] ? 8.9 : 7.65) - .3).sort((a, b) => a - b), bad = T.filter(q => roadAt(q[0], q[1]).d < .3 || fieldAt(q[0], q[1]) || inAir(q[0], q[1]) || !q.slice(0, 7).every(Number.isFinite));
   const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
 check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
-check("trees as high as measured", 18000 < trees["n"] < 22000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
+check("trees as high as measured", 22000 < trees["n"] < 27000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
