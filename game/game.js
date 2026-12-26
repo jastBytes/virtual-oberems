@@ -58,8 +58,8 @@ const STRIP = (() => { const I = main.map((p, i) => stripAt(p[0], p[1]) ? i : -1
 // distance to the entry of the narrow part, seen in the driving direction, between a and b steps; pass = from there to its far end counts, too
 const inStrip = (n, a, b, pass) => { const q = n.d > 0 ? STRIP[0] - n.i : n.i - STRIP[1]; return pass ? q < b && q > -(STRIP[1] - STRIP[0]) - 14 : q > a && q < b; };
 const BUSES = [0, 1].map(() => makeBus(scene, main, PACE.get(main)[0])), BUS = BUSES[0]; NPC.push(...BUSES);
-// cars that have their lights on at night: all traffic, and what the player drives. z = lamps in front, b = lamps at the back, y = height, w = half the distance between them; see shine()
-const CARL = [...NPC, ...VEH.filter(v => v.t !== 'glider')].map(n => { const z = n.g.lamp > 0 ? n.g.lamp : n.bus ? 4.78 : n === LF10 ? 3.6 : 1.9; return { n, z, b: n === LF10 ? 4 : z, y: n.bus ? .72 : n === LF10 ? .75 : .66, w: n.bus || n === LF10 ? .86 : .6 }; });
+// cars that have their lights on at night: all traffic, and what the player drives. g.lights = places of the lamps; see shine()
+const CARL = [...NPC, ...VEH.filter(v => v.t !== 'glider')].map(n => ({ n })), lampV = new THREE.Vector3();
 const SAY = ['Gude! Schönes Wetter heute.', 'Warst du schon oben am Hühnerberg?', 'Oben am Felsen im Wald gibt es einen Stempel.', 'Ein Segelflieger! Der hat bestimmt Aufwind.', 'Die Schafe an der Obstwiese sind wieder ausgebüxt.', 'Der Emsbach plätschert heute besonders schön.', 'Der gelbe Flitzer am Schulungszentrum ist schnell.', 'Nachts sieht das Dorf richtig gemütlich aus.'];
 const WALK = ['Hauptstraße', 'Alfred-Teves-Straße', 'Sandweg', 'Am Trieb', 'Mühlweg', 'Feldstraße', 'Erlenblick', 'Am Steinchen'].map(n => ROADS.filter(q => q.n === n).sort((a, b) => resample(b.p, 5).length - resample(a.p, 5).length)[0]).filter(Boolean);
 const FOLK = SAY.map((s, i) => { const r = WALK[i % WALK.length], p = resample(r.p, 2), g = realPerson(i + 1); scene.add(g); return { s, p, w: r.w / 2 + .8, i: (i * 17 + 9) % (p.length - 3), d: i % 2 ? 1 : -1, g, x: 0, z: 0, a: 0 }; });
@@ -270,10 +270,11 @@ function shine() {
   const on = sstep(.08, .5, NIGHT_), c = cam.position, F = cam.getWorldDirection(camV), wet = GU.uWet.value > .01 ? on : 0; lampGlow.on(on); if (!on) return; const cars = [], L = [], cut = camO.distanceTo(c) > 15; camO.copy(c); shN++;
   const see = (x, y, z, col, k, o, i) => { // o keeps how much of the light is not behind a house, looked up every few pictures
     const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); if (!wet || d > 130 || dx * F.x + dz * F.z < -4) return; if (cut || o.see === undefined || (shN + i) % 6 === 0) o.to = c.y - y < 9 && hidden(c.x, c.z, x, z) ? 0 : 1; o.see = cut || o.see === undefined ? o.to : o.see + (o.to - o.see) * .12; if (o.see > .02) L.push([d, x, y, z, col, k * o.see]); };
-  CARL.forEach((q, i) => { const { n, z, b, y, w } = q, g = n.g, lit = g.visible && g.parent && (n === ride || TI && n === TI.v || !VEH.includes(n)), s = Math.sin(n.a), k = Math.cos(n.a), Y = g.position.y + y, dx = c.x - n.x, dz = c.z - n.z, d = Math.hypot(dx, dz), f = d > .1 ? (dx * s + dz * k) / d : 0;
-    for (let e = 0; e < 4; e++) { const t = e > 1 ? -b - .06 : z + .06, u = e % 2 ? w : -w, a = e > 1 ? sstep(-.1, .5, -f) : sstep(-.05, .6, f); lampGlow.put(i * 4 + e, n.x + s * t + k * u, Y, n.z + k * t - s * u, e > 1 ? TAILC : HEADC, lit ? a * (e > 1 ? n === ride ? .26 : .42 : .75) : 0); }
-    if (!lit) return; if (d < 110) cars.push([n === ride ? 0 : d, q, s, k, Y]); if (f > .1) see(n.x + s * z, Y, n.z + k * z, HEADC, 1.3 * f, q, i); else if (f < -.1) see(n.x - s * b, Y, n.z - k * b, TAILC, -.9 * f, q, i); }); lampGlow.done();
-  cars.sort((a, b) => a[0] - b[0]); GU.uHp.value.forEach((v, i) => { const q = cars[i]; if (!q) return v.set(0, 0, 0, 0); const [d, { n, z }, s, k, Y] = q; v.set(n.x + s * z, Y, n.z + k * z, sstep(110, 75, d)); GU.uHd.value[i].set(s, -Math.sin(n.g.rotation.x), k, 0); });
+  CARL.forEach((q, i) => { const { n } = q, g = n.g, [h, r] = g.lights, at = (x, y, z) => lampV.set(x, y, z).applyMatrix4(g.matrix), lit = g.visible && g.parent && (n === ride || TI && n === TI.v || !VEH.includes(n)), s = Math.sin(n.a), k = Math.cos(n.a), dx = c.x - n.x, dz = c.z - n.z, d = Math.hypot(dx, dz), f = d > .1 ? (dx * s + dz * k) / d : 0;
+    g.updateMatrix(); for (let e = 0; e < 4; e++) { const l = e > 1 ? r : h, p = at(e % 2 ? l[0] : -l[0], l[1], l[2] + (e > 1 ? -.06 : .06)), a = e > 1 ? sstep(-.1, .5, -f) : sstep(-.05, .6, f); lampGlow.put(i * 4 + e, p.x, p.y, p.z, e > 1 ? TAILC : HEADC, lit ? a * (e > 1 ? n === ride ? .26 : .42 : .75) : 0); }
+    if (!lit) return; if (d < 110) cars.push([n === ride ? 0 : d, n, s, k, at(0, h[1], h[2] + .25).toArray()]); if (f > .1) see(...at(0, h[1], h[2]), HEADC, 1.3 * f, q, i); else if (f < -.1) see(...at(0, r[1], r[2]), TAILC, -.9 * f, q, i); }); lampGlow.done();
+  cars.sort((a, b) => a[0] - b[0]); GU.uHp.value.forEach((v, i) => { const q = cars[i]; if (!q) return v.set(0, 0, 0, 0); const [d, n, s, k, p] = q; v.set(...p, sstep(110, 75, d)); // in front of the bumper, or the car lights itself
+    GU.uHd.value[i].set(s, -Math.sin(n.g.rotation.x), k, 0); });
   if (wet) world.lamps.forEach((l, i) => see(...lampHead(l), LAMPC, l.old ? .8 : 1.1, l, i)); L.sort((a, b) => a[0] - b[0]); const N = GU.uLp.value.length, R0 = Math.min(130, L[N] ? L[N][0] : 130);
   GU.uLp.value.forEach((v, i) => { const q = L[i]; if (!q) return v.set(0, 0, 0, 0); v.set(q[1], q[2], q[3], wet * q[5] * sstep(R0, R0 * .75, q[0])); GU.uLc.value[i].fromArray(q[4]); });
 }
@@ -294,7 +295,7 @@ function light() {
   const f = ride || P, sd = night > .6 ? moonUp ? [SKY.moon.x, Math.max(.25, SKY.moon.y), SKY.moon.z] : [.4, .8, .4] : [U.s.value.x, Math.max(.22, U.s.value.y), U.s.value.z]; const L = Math.hypot(...sd), q = 75 * 2 / sun.shadow.mapSize.x, st = Math.round(4 / q) * q, tx = Math.round(f.x / st) * st, tz = Math.round(f.z / st) * st, y = Math.round((ride && ride.air ? H(f.x, f.z) : f.y) / 4) * 4;
   // the sun and its shadow box move in steps too small to see; in between the shadows of everything that stands still are reused
   if (SH.stale || tx !== SH.x || tz !== SH.z || y !== SH.y || Math.abs(tod - SH.tod) > (touch ? .00035 : .00022) || world.forest.rev !== SH.rev) { SH.stale = true; SH.x = tx; SH.z = tz; SH.y = y; SH.tod = tod; SH.rev = world.forest.rev; sun.target.position.set(tx, y, tz); sun.position.set(tx + sd[0] / L * 220, y + sd[1] / L * 220, tz + sd[2] / L * 220); }
-  head.intensity = lit && ride && ride.t !== 'glider' ? 700 : 0; head.visible = head.intensity > 0; if (head.intensity) { const s = Math.sin(ride.a), c = Math.cos(ride.a); head.position.set(ride.x + s * 2, ride.y + 1.1, ride.z + c * 2); head.target.position.set(ride.x + s * 22, ride.y - 1 + Math.tan(ride.p || 0) * -20, ride.z + c * 22); }
+  head.intensity = lit && ride && ride.t !== 'glider' ? 700 : 0; head.visible = head.intensity > 0; if (head.intensity) { const s = Math.sin(ride.a), c = Math.cos(ride.a); const l = ride.g.lights[0][2] + .3; head.position.set(ride.x + s * l, ride.y + 1.1, ride.z + c * l); head.target.position.set(ride.x + s * 22, ride.y - 1 + Math.tan(ride.p || 0) * -20, ride.z + c * 22); }
 }
 
 // ---- simulation ----------------------------------------------------------------
@@ -418,7 +419,7 @@ const mirror = (() => {
     const on = !!ql && calm && (!touch || fxOn), f = ride || P, w = GU.uCw; if (sun.castShadow && !sun.shadow.map) return; /* the first picture makes the shadows */ if (!on) { GU.uCx.value.w = done = 0; side = -1; at.x = 1e9; return; }
     const to = cur ? 1 : 0; w.value = clamp(w.value + Math.sign(to - w.value) * .12, 0, 1); const now = GU.uRain.value + GU.uWet.value + (snow ? 9 : 0);
     if (side < 0) { const d = Math.hypot(f.x - at.x, f.z - at.z); if (w.value !== to || d < 5 && Math.abs(tod - t0) < .004 && Math.abs(now - wx) < .2) return; at.set(f.x, f.g.position.y + 1.1, f.z); t0 = tod; wx = now; side = 0; C.position.copy(at); C.updateMatrixWorld(true); }
-    const rt = R.getRenderTarget(), s = R.shadowMap.needsUpdate; R.shadowMap.needsUpdate = false; R.setRenderTarget(T[done ? 1 - cur : cur], side); R.render(scene, C.children[side]); R.setRenderTarget(rt); R.shadowMap.needsUpdate = s;
+    const rt = R.getRenderTarget(), s = R.shadowMap.needsUpdate; R.shadowMap.needsUpdate = false; R.setRenderTarget(T[done ? 1 - cur : cur], side); const I = head.intensity, hp = GU.uHp.value.map(v => v.w); head.intensity = 0; GU.uHp.value.forEach(v => v.w = 0); /* headlights turn with the cars, the picture does not */ R.render(scene, C.children[side]); head.intensity = I; GU.uHp.value.forEach((v, i) => v.w = hp[i]); R.setRenderTarget(rt); R.shadowMap.needsUpdate = s;
     if (++side === 6) { side = -1; if (done) cur = 1 - cur; else w.value = cur; done = 1; GU.uCx.value.set(at.x, at.y, at.z, 1); }
   };
 })();

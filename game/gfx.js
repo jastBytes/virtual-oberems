@@ -48,7 +48,7 @@ const ROOM = 'vec3 roomC(vec3 N,vec3 V,float day){float q=floor(vPn.z*255.+.5),W
   + 'return r;}';
 // Rain. uWet = how wet the ground is, uRain = how hard it rains, uLp = lamps, headlights and rear lights nearby and their strength, uLc = their colours, uSkG = grey of the clouds, uMir = write the strength of the mirror into the alpha channel for fx.js
 // What cars mirror: two cube pictures of the surroundings, uCw = how much of the second one, uCx = where they were taken and whether there are any. See mirror() in game.js
-Object.assign(GU, { uCa: { value: null }, uCb: { value: null }, uCw: { value: 0 }, uCx: { value: new THREE.Vector4() } });
+Object.assign(GU, { uCa: { value: null }, uCb: { value: null }, uCw: { value: 0 }, uCx: { value: new THREE.Vector4(0, 0, 0, 0) } });
 const LN = LITE ? 4 : LOWEND ? 6 : 12;
 Object.assign(GU, { uWet: { value: 0 }, uRain: { value: 0 }, uLp: vec4s(LN), uLc: { value: Array.from({ length: LN }, () => new THREE.Vector3()) }, uSkG: { value: new THREE.Vector3() }, uMir: { value: 0 }, uLd: { value: null }, uLp2: { value: new THREE.Vector3() } });
 const LATE = 'uniform sampler2D uLd;uniform vec3 uLp2;', LATED = 'if(uLp2.z>.5&&gl_FragCoord.z>texture2D(uLd,gl_FragCoord.xy*uLp2.xy).r)discard;'; // for what is drawn after the averaging in fx.js
