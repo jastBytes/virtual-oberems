@@ -1,18 +1,18 @@
 # Arable fields from ALKIS land use (HVBG) -> game/fields.json: outline, direction of the rows and crop of each field.
 # The outlines are real. Which crop stands in which field is invented (small generator of its own, so it stays the same).
-# `fields.py -848` adds the fields north of that line (alkis/north.xml) to the committed ones, `fields.py 688` those south of it (alkis/south.xml), grown together with their other half.
+# `fields.py -848` adds the fields north of that line (alkis/north.xml) to the committed ones, `fields.py 688` those south of it (alkis/south.xml, `1072`: alkis/limes.xml), grown together with their other half.
 # Reads alkis/NutzungAll.xml and the committed game data. No parcel numbers or ids are kept.
 import json,math,os,re,sys,cv2,numpy as np
 from lxml import etree
 from shapely.geometry import Polygon,LineString,MultiPoint,box
 from shapely.ops import unary_union
-E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-1424,1072; TOP=float(sys.argv[1]) if len(sys.argv)>1 else None; G='{http://www.opengis.net/gml/3.2}'
+E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-1424,1648; TOP=float(sys.argv[1]) if len(sys.argv)>1 else None; G='{http://www.opengis.net/gml/3.2}'
 GAME=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/')
 d=json.load(open(GAME+'data.json')); osm=json.load(open(GAME+'osm.json')); I=cv2.imread(GAME+'map.jpg').astype(int)
 def ring(r):
     v=[float(t) for pl in r.iter(G+'posList') for t in pl.text.split()]; return [(v[i]-E0,N0-v[i+1]) for i in range(0,len(v),2)]
 A=[]
-for e in etree.parse(('alkis/north.xml' if TOP<0 else 'alkis/south.xml') if TOP else 'alkis/NutzungAll.xml',etree.XMLParser(resolve_entities=False,no_network=True)).iter('{*}Nutzung'):
+for e in etree.parse(('alkis/north.xml' if TOP<0 else 'alkis/south.xml' if TOP<1000 else 'alkis/limes.xml') if TOP else 'alkis/NutzungAll.xml',etree.XMLParser(resolve_entities=False,no_network=True)).iter('{*}Nutzung'):
     if not any(re.sub('{.*}','',c.tag)=='bez' and c.text=='Ackerland' for c in e): continue
     for q in e.iter(G+'Polygon',G+'PolygonPatch'): R=[ring(r) for r in q.iter(G+'LinearRing',G+'Ring')]; A.append(Polygon(R[0],R[1:]).buffer(0))
 # what stays free: roads and tracks, forest, village, airfield with the runway, trees, buildings, streams, substation (buildPower in places.js)

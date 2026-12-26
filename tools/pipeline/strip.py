@@ -1,13 +1,13 @@
-# The strips north (z -1424 to -848) and south (z 688 to 1072) of the first map -> data.json, pictures n0-n3.jpg / s0-s3.jpg and map.jpg. What is there stays as it is.
+# The strips north (z -1424 to -848), south (z 688 to 1072) and limes (z 1072 to 1648) of the first map -> data.json, pictures n0-n3.jpg / s0-s3.jpg / l0-l3.jpg and map.jpg. What is there stays as it is.
 # Start in tools/pipeline/work, north first: `strip.py north land` once (it stops if the strip is already there), then stream.py and trees.py -848,
-# then `strip.py north paint` (can be repeated), fields.py -848, trails.py -848, far.py. The same with `south` and 688.
-# Needs vt/ (basemap.de, zoom 15) and north/, south/ (orthophoto) from download.sh.
+# then `strip.py north paint` (can be repeated), fields.py -848, trails.py -848, far.py. The same with `south` and 688, then `limes` and 1072.
+# Needs vt/ (basemap.de, zoom 15) and north/, south/, limes/ (orthophoto) from download.sh.
 import glob,json,math,sys,collections,numpy as np,cv2,mapbox_vector_tile as mvt
 from pyproj import Transformer as T
 from shapely.geometry import shape,box,LineString,Point
 from shapely.ops import unary_union,linemerge,transform,split
 from survey import at,DGM,DOM
-E0,N0=457547.5,5565148.87; X0,X1=-1584,1488; SIDE,JOB=sys.argv[1:3]; S=SIDE=='south'; Z0,Z1=(688,1072) if S else (-1424,-848); OLD=Z0 if S else Z1; inner=lambda z:OLD-z if S else z-OLD; GAME='../../../game/'; R=20037508.342789244; tr=T.from_crs(3857,25832,always_xy=True)
+E0,N0=457547.5,5565148.87; X0,X1=-1584,1488; SIDE,JOB=sys.argv[1:3]; S=SIDE!='north'; Z0,Z1={'north':(-1424,-848),'south':(688,1072),'limes':(1072,1648)}[SIDE]; OLD=Z0 if S else Z1; inner=lambda z:OLD-z if S else z-OLD; GAME='../../../game/'; R=20037508.342789244; tr=T.from_crs(3857,25832,always_xy=True)
 D=json.load(open(GAME+'data.json')); W=box(X0,Z0,X1,Z1); hyp=math.dist
 def forks(L): # carriageways that part at an island leave the common road along its line, not with a wedge
     for r in L:
@@ -48,13 +48,13 @@ def rings(g): # the game knows no holes: areas with a clearing are cut in two th
     return o
 
 if JOB=='land':
-    RO=265 if S else 193; assert len(D['h'])==RO*385,'the strip is already there'
+    RO=(OLD+1424)//8+1 if S else 193; assert len(D['h'])==RO*385,'the strip is already there'
     # --- heights: 8 m nodes, softened like those outside the village (lod2.py). The row at the old edge keeps its heights, the small difference fades out over 40 m
     old=np.array(D['h']).reshape(RO,385); old[:,0]=np.cumsum(old[:,0]); old=np.cumsum(old,axis=1); gx,gz=np.meshgrid(np.arange(X0,X1+1,8.),np.arange(Z0,Z1+1,8.))
     H=np.round(at(cv2.GaussianBlur(DGM,(0,0),3.2),gx,gz)*100); e=(-1,0) if S else (0,-1); d=old[e[0]]-H[e[1]]; print('step at the old edge, cm: median %.0f, most %.0f'%(np.median(abs(d)),abs(d).max())); H+=d*np.clip(1+inner(gz)/40,0,1); H=np.round(H).astype(int); H=np.vstack([old,H[1:]] if S else [H[:-1],old])
     h=H.copy(); h[:,1:]=np.diff(H,axis=1); h[1:,0]=np.diff(H[:,0]); D['h']=h.flatten().tolist()
     for t,V in zip(*D['hf']): # fine tiles at the old edge now have a coarse neighbour: their rim lies on its triangles
-        if S and t>>4==10: V[-24:]=[0]*24
+        if S and t>>4==(OLD+1424)//192-1: V[-24:]=[0]*24
         if not S and t<16: V[:24]=[0]*24
     if not S: D['hf'][0]=[t+48 for t in D['hf'][0]]
     # --- streets and tracks. Those that end at the old edge are carried on, new ones are added
@@ -139,8 +139,8 @@ if JOB=='paint': # the ground picture, 1 m per pixel, with the recipe of paint.p
     for t in D['t']:
         if inner(t[1])<0: cv2.circle(tm,(int(t[0]-X0),int(t[1]-Z0)),max(2,int(t[3]*.24)),1,-1)
     out*=(1-.5*np.clip(cv2.GaussianBlur(bm.astype(np.float32),(0,0),2.6)*1.5,0,1))[...,None]; out*=(1-.27*cv2.GaussianBlur(tm,(0,0),2))[...,None]; out*=(1+.05*n3+.05*n1)[...,None]
-    o=np.hstack([cv2.imread(f'{GAME}p{i}{int(S)}.jpg') for i in range(4)]).astype(np.float32); y=np.arange(sz[1]); a,b,y=(o[-12:],out[:12],y+.5) if S else (o[:12],out[-12:],sz[1]-.5-y) # rows at both sides of the old edge, distance to it
+    o=np.hstack([cv2.imread(f'{GAME}'+(f's{i}' if SIDE=='limes' else f'p{i}{int(S)}')+'.jpg') for i in range(4)]).astype(np.float32); y=np.arange(sz[1]); a,b,y=(o[-12:],out[:12],y+.5) if S else (o[:12],out[-12:],sz[1]-.5-y) # rows at both sides of the old edge, distance to it
     dif=cv2.blur(a,(15,1)).mean(0)-cv2.blur(b.astype(np.float32),(15,1)).mean(0); out+=dif[None]*(np.clip(1-y/45,0,1)**1.5)[:,None,None] # same colour at the old edge
     out=np.clip(out,0,255).astype(np.uint8)
     for i in range(4): cv2.imwrite(f'{GAME}{SIDE[0]}{i}.jpg',out[:,i*768:i*768+768],[1,90])
-    m=cv2.imread(GAME+'map.jpg'); q=cv2.resize(out,(2048,sz[1]*2//3),interpolation=cv2.INTER_AREA); cv2.imwrite(GAME+'map.jpg',np.vstack([m[:1408],q] if S else [q,m[384 if len(m)>1024 else 0:]]),[1,86])
+    m=cv2.imread(GAME+'map.jpg'); q=cv2.resize(out,(2048,sz[1]*2//3),interpolation=cv2.INTER_AREA); cv2.imwrite(GAME+'map.jpg',np.vstack([m[:(OLD+1424)*2//3],q] if S else [q,m[384 if len(m)>1024 else 0:]]),[1,86])

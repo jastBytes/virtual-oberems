@@ -5,7 +5,7 @@ import collections,json,re
 from lxml import etree
 from shapely.geometry import Polygon,box
 from shapely.ops import unary_union,polylabel
-P='../../../game/data.json'; D=json.load(open(P)); E0,N0=457547.5,5565148.87; G='{http://www.opengis.net/gml/3.2}'; MAP=box(-1584,-1424,1488,1072)
+P='../../../game/data.json'; D=json.load(open(P)); E0,N0=457547.5,5565148.87; G='{http://www.opengis.net/gml/3.2}'; MAP=box(-1584,-1424,1488,1648)
 streets={r['n'] for r in D['r']}|{'Ortsbering','Privatweg','Berg','Friedhof'}; A=collections.defaultdict(list)
 for f in etree.parse('alkis/parcels.xml',etree.XMLParser(resolve_entities=False,no_network=True,huge_tree=True)).iter('{*}Flurstueck'):
     t=next((c.text for c in f if etree.QName(c).localname=='lagebeztxt'),None)

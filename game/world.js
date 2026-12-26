@@ -3,7 +3,7 @@
 'use strict';
 const K = 1.97938, OX = 800, OY = 430;
 const W = p => [(p[0] - OX) * K, (p[1] - OY) * K];
-const BX0 = -1584, BX1 = 1488, BZ0 = -1424, BZ1 = 1072, CELL = 4;
+const BX0 = -1584, BX1 = 1488, BZ0 = -1424, BZ1 = 1648, CELL = 4;
 const NX = (BX1 - BX0) / CELL, NZ = (BZ1 - BZ0) / CELL;
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -93,6 +93,8 @@ const LANE = 2.05, STRIPS = [[-1, -208, -298], [1, -327, -341.5], [-1, -350, -38
 const PAVE = 1.3, PV = new Set(), pvk = (x, z) => Math.round(x * 2) * 10000 + Math.round(z * 2), onPave = (x, z, m = 0) => { if (PV.has(pvk(x, z))) return true; if (m > .05) for (let k = 0; k < 8; k++) if (PV.has(pvk(x + Math.sin(k * .785) * m, z + Math.cos(k * .785) * m))) return true; return false; };
 // Brunnenplatz: cobbled from house to house (local knowledge; the outline follows the house fronts). Convex pieces, clockwise seen from above
 const COBBLE = [[[-62, 3], [-44.5, 3], [-40.6, 8.8], [-43.9, 19], [-60.5, 19]], [[-60.5, 19], [-43.9, 19], [-43.6, 24], [-44.6, 39], [-52, 39], [-58, 31]], /* lane to the south */ [[-52, 39], [-44.6, 39], [-38.6, 57.5], [-40, 60], [-43.2, 60.2], [-46.2, 56]], /* yard on the east side */ [[-43.6, 24], [-41, 23.5], [-30, 32.5], [-33, 37.3], [-43, 41.5], [-44.6, 39]]], cobbled = (x, z) => COBBLE.some(P => P.every((a, i) => { const b = P[(i + 1) % P.length]; return (b[0] - a[0]) * (z - a[1]) >= (b[1] - a[1]) * (x - a[0]); }));
+// Car park of the supermarket in the south, outline from the aerial photo, the same way round
+const LOT = [[[53, 1568], [78, 1559], [104, 1617], [113, 1646], [80, 1646]], [[104, 1617], [122, 1610], [124, 1630], [113, 1646]]];
 // Street facts from OpenStreetMap: pavement left/right (1 asphalt, 2 paving stones), no centre line, unlit, cobbled
 const OSM = D0.osm || { s: [], signs: [], stops: [], props: [], bays: [] }, OG = new Map(); OSM.s.forEach(s => { const L = Math.hypot(s[7] - s[5], s[8] - s[6]) || 1; s.dx = (s[7] - s[5]) / L; s.dz = (s[8] - s[6]) / L; const S = new Set(); for (let i = 0; i <= Math.ceil(L / 8); i++) for (const u of [-8, 8]) for (const v of [-8, 8]) S.add(Math.floor((s[5] + s.dx * i * 8 + u) / 16) * 1000 + Math.floor((s[6] + s.dz * i * 8 + v) / 16)); S.forEach(k => (OG.get(k) || OG.set(k, []).get(k)).push(s)); });
 const osmAt = (x, z, tx, tz) => { let b = null, d = 7; for (const s of OG.get(Math.floor(x / 16) * 1000 + Math.floor(z / 16)) || []) { if (tx !== undefined && Math.abs(s.dx * tx + s.dz * tz) < .75) continue; const q = segDist(x, z, [s[5], s[6]], [s[7], s[8]]); if (q < d) { d = q; b = s; } } return b; };
@@ -160,7 +162,7 @@ function hidden(ax, az, bx, bz) {
 
 // ---- landmarks and collectibles ---------------------------------------------
 const RUNWAY = [[-645, -795], [-150, -300]]; // start on the rise in the north-west, view and winch towards the village
-const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650],['Großer Zacken',1318,834],['Kleiner Zacken',1150,755],['Beilstein',1212,392]].map(([n, x, z]) => ({ n, x, z }));
+const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650],['Großer Zacken',1318,834],['Kleiner Zacken',1150,755],['Beilstein',1212,392],['Limeswall',262,1631],['Wachtposten Emsbachtal',1206,1503],['Glasöfen',1428,1527]].map(([n, x, z]) => ({ n, x, z }));
 
 // Height of the drawn road surface: the road triangles, indexed by 6 m cells. surf() is what wheels and feet stand on.
 const ROADT = new Map();
@@ -192,23 +194,23 @@ function buildCliffs() {
 
 function buildWorld(scene) {
   const out = { lamps: [], houses: [], uSnow: GU.uSnow };
-  // terrain: 4 x 2 photo tiles of 768 m (p) north of them 4 of 768 x 576 m (n) and south 4 of 768 x 384 m (s), cut into smaller meshes for culling
-  const NORTH = 144, SOUTH = NZ - 96; // cells of the northern strip, first row of the southern one
+  // terrain: 4 x 2 photo tiles of 768 m (p) north of them 4 of 768 x 576 m (n), south 4 of 768 x 384 m (s) and 4 of 768 x 576 m (l), cut into smaller meshes for culling
+  const STRIPS = [0, 144, 336, 528, 624, NZ]; // first row of cells of each picture: n, p with two rows, s, l
   const ld = new THREE.TextureLoader();
   // do the 4 m nodes of an 8 m square lie off its two flat triangles? Neighbours share the nodes on the edge, so both are cut there and no gap opens
   const bent = (i, j) => { const R = NX + 1, q = j * R + i, h = (a, b, c) => Math.abs(HG[q + a] - (HG[q + b] + HG[q + c]) / 2) > .001; return h(1, 0, 2) || h(R, 0, 2 * R) || h(R + 1, 2, 2 * R) || h(R + 2, 2, 2 * R + 2) || h(2 * R + 1, 2 * R, 2 * R + 2); };
   const ground = (m, i0, j0, n, st) => { // n x n quads, st nodes apart, finer where the ground needs it
-    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, pj = j0 < NORTH ? 0 : NORTH + Math.floor((j0 - NORTH) / P) * P, Q = j0 < NORTH ? NORTH : j0 < SOUTH ? P : NZ - SOUTH;
+    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, sk = STRIPS.filter(v => v <= j0).length - 1, pj = STRIPS[sk], Q = STRIPS[sk + 1] - pj;
     const put = (gi, gj, y, g) => { const x = BX0 + gi * CELL, z = BZ0 + gj * CELL, dx = (H(x - g, z) - H(x + g, z)) / g / 2, dz = (H(x, z - g) - H(x, z + g)) / g / 2, L = Math.hypot(dx, 1, dz); pos.push(x, y, z); uv.push((gi - pi) / P, 1 - (gj - pj) / Q); nor.push(dx / L, 1 / L, dz / L); return pos.length / 3 - 1; }, quad = (a, b, c, d) => ix.push(a, c, b, b, c, d);
     const sub = (gi, gj) => { const c = FC[gj * NX + gi], at = (u, v) => { const k = (gj * 4 + v) * (NX * 4 + 1) + gi * 4 + u; let q = fine.get(k); if (q === undefined) fine.set(k, q = put(gi + u / 4, gj + v / 4, c ? FH[c * 25 + v * 5 + u] : HG[(gj + v / 4) * (NX + 1) + gi + u / 4], c && (u & 3 || v & 3) ? 1.5 : 6)); return q; }, s = c ? 1 : 4; for (let v = 0; v < 4; v += s) for (let u = 0; u < 4; u += s) quad(at(u, v), at(u + s, v), at(u, v + s), at(u + s, v + s)); };
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) put(i0 + i * st, j0 + j * st, HG[(j0 + j * st) * (NX + 1) + i0 + i * st], 6);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i, gi = i0 + i * st, gj = j0 + j * st; let f = 0; for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) f |= FC[(gj + v) * NX + gi + u]; if (!f && !bent(gi, gj)) quad(q, q + 1, q + n + 1, q + n + 2); else for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) sub(gi + u, gj + v); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix); const M = new THREE.Mesh(g, m); M.receiveShadow = true; M.renderOrder = 2; scene.add(M); // after everything that hides it
   };
-  for (let a = 0; a < 4; a++) for (let b = -1; b < 3; b++) {
-    const t = ld.load((b < 0 ? 'n' + a : b > 1 ? 's' + a : 'p' + a + b) + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 5; b++) {
+    const t = ld.load(['n' + a, 'p' + a + 0, 'p' + a + 1, 's' + a, 'l' + a][b] + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (TRK ? 'uniform sampler2D uTk;' : '') + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(trackGround(GROUND_R)) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
-    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j + (b < 0 ? 4 : 3)]).filter(q => (b >= 0 || q[1] < 3) && q[1] < NZ / 48), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
+    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, STRIPS[b] / 48 + v * 2 + j]).filter(q => q[1] < STRIPS[b + 1] / 48), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
   // ribbons for roads and water
@@ -258,8 +260,8 @@ function buildWorld(scene) {
       for (let t = 0; t <= 1; t += .1) for (let u = 0; u <= 1; u += .2) { const p = mid(1, t), q = mid(4, t); PV.add(pvk(lerp(p[0], q[0], u), lerp(p[1], q[1], u))); }
       const up = (a[4][0] - a[1][0]) * (b[1][2] - a[1][2]) - (a[4][2] - a[1][2]) * (b[1][0] - a[1][0]) < 0; for (let j = 1; j < 6; j++) { const T = up ? [a[j - 1], a[j], b[j], b[j - 1]] : [a[j - 1], b[j - 1], b[j], a[j]]; roadG.quad(...T, ['#b3aea4', '#b3aea4', a.pc, a.pc, '#8d8980'][j - 1]); if (j < 5) { roadTri(T[0], T[1], T[2]); roadTri(T[0], T[2], T[3]); } } }); }
   // the cobbled square between its streets: the triangles of the ground, a little higher, cut at the outline
-  COBBLE.forEach(P => { const X = P.map(p => p[0]), Z = P.map(p => p[1]), put = T => { P.forEach((a, i) => { const b = P[(i + 1) % P.length], d = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), o = []; T.forEach((p, j) => { const q = T[(j + 1) % T.length], u = d(p), v = d(q); if (u >= 0) o.push(p); if (u * v < 0) o.push([lerp(p[0], q[0], u / (u - v)), lerp(p[1], q[1], u / (u - v))]); }); T = o; }); const V = T.map(p => [p[0], H(p[0], p[1]) + .035, p[1]]); for (let j = 2; j < V.length; j++) roadG.tri(V[0], V[j - 1], V[j], '#857f76'); };
-    for (let x = Math.floor(Math.min(...X)); x < Math.max(...X); x++) for (let z = Math.floor(Math.min(...Z)); z < Math.max(...Z); z++) { put([[x, z], [x, z + 1], [x + 1, z]]); put([[x + 1, z], [x, z + 1], [x + 1, z + 1]]); } });
+  [...COBBLE, ...LOT].forEach(P => { const lot = LOT.includes(P), s = lot ? CELL : 1; const X = P.map(p => p[0]), Z = P.map(p => p[1]), put = T => { P.forEach((a, i) => { const b = P[(i + 1) % P.length], d = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), o = []; T.forEach((p, j) => { const q = T[(j + 1) % T.length], u = d(p), v = d(q); if (u >= 0) o.push(p); if (u * v < 0) o.push([lerp(p[0], q[0], u / (u - v)), lerp(p[1], q[1], u / (u - v))]); }); T = o; }); const V = T.map(p => [p[0], H(p[0], p[1]) + (lot ? .06 : .035), p[1]]); for (let j = 2; j < V.length; j++) roadG.tri(V[0], V[j - 1], V[j], lot ? '#6f7072' : '#857f76'); };
+    for (let x = Math.floor(Math.min(...X) / s) * s; x < Math.max(...X); x += s) for (let z = Math.floor(Math.min(...Z) / s) * s; z < Math.max(...Z); z += s) { put([[x, z], [x, z + s], [x + s, z]]); put([[x + s, z], [x, z + s], [x + s, z + s]]); } });
   // main roads: dashed line across the mouth of village streets; outside the village solid edge lines and marker posts
   ROADS.forEach(r => { if (r.k !== 'l' && r.k !== 'b') return; const p = resample(r.p, 1), N = p.map((a, i) => { const u = p[Math.max(0, i - 1)], v = p[Math.min(p.length - 1, i + 1)], L = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [-(v[1] - u[1]) / L, (v[0] - u[0]) / L]; }), at = (i, o) => [p[i][0] + N[i][0] * o, p[i][1] + N[i][1] * o], line = (i, j, o, w) => lineG.quad(...[at(i, o + w), at(i, o - w), at(j, o - w), at(j, o + w)].map(q => [q[0], surf(q[0], q[1]) + .05, q[1]]), '#e9e6da');
     for (const s of [-1, 1]) for (let i = 1; i < p.length; i++) { const near = roadAt(...at(i, s * (r.w / 2 + .5)), q => q !== r && q.k !== 'p' && !(q.n === r.n && q.k === r.k)); if (inVill(...p[i])) { if (r.k === 'l' && near.r.k === 's' && near.d < 0 && i % 2) line(i - 1, i, s * (r.w / 2 - .05), .1); } else if (near.d > .3) { line(i - 1, i, s * (r.w / 2 - .2), .07); if (i % 40 === 20) { const [x, z] = at(i, s * (r.w / 2 + 1)); if (!inVill(x, z) && roadAt(x, z).d > .6) { postG.t(x, H(x, z), z, Math.atan2(N[i][0], N[i][1])); postG.box(0, -.2, 0, .13, 1.15, .1, '#f2f2ee'); postG.box(0, .7, 0, .135, .2, .105, '#1f2327'); } } } } });
@@ -323,7 +325,7 @@ function buildWorld(scene) {
   D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) { const q = seed; house(b, i); if (b[1] < -848 || b[1] > 688) seed = q; /* the houses added later in the north and south do not change the others */ } else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
   buildReal(cell, out, walls, roofCol, scene); buildSheds(cell); buildSteps(cell);
   // tree trunks first, so that sheds, cars and fences keep clear of them
-  const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || cliff(x, z) > 1.1 || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7 || Math.hypot(x - 1106.8, z + 328.9) < 6 /* the radio mast, no tree */) continue;
+  const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || cliff(x, z) > 1.1 || z > 1440 && [[LIMES.T, 12], [LIMES.P, 14], [[1346, 1480], 9], [LIMES.G, 8]].some(([p, r]) => Math.hypot(x - p[0], z - p[1]) < r) /* the finds at the Limes stay visible */ || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7 || Math.hypot(x - 1106.8, z + 328.9) < 6 /* the radio mast, no tree */) continue;
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
     const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
     // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
@@ -349,7 +351,7 @@ function buildWorld(scene) {
   for (const [x, z, y, a] of D0.wp) { const s = Math.sin(a), c = Math.cos(a), X = x - s * .1, Z = z - c * .1; let v = inVill(x, z) ? 1.5 : 1.1; const r = v * .26; while (v > .6 && [-v, v].some(o => roadAt(X + c * o, Z - s * o, q => q.k !== 'p').d < .2)) v -= .1; const C = cell(X, Z), top = clamp(Math.max(H(x - s * 1.4, z - c * 1.4) - y + .12, 0), r * 2 + .15, 1.7); C.w.t(X, y, Z, a); C.w.box(0, -.4, -.15, v * 2, top + .4, .3, '#8f8a84'); C.w.box(0, top, -.15, v * 2 + .1, .09, .4, '#a19a90');
     if (v > 1.1 && roadAt(x, z, q => q.k !== 'p').d < 4) { for (const o of [-v, 0, v]) C.w.box(o, top + .09, -.15, .05, .85, .05, '#5f6a68'); for (const h of [.5, .9]) C.w.box(0, top + h, -.15, v * 2, .05, .05, '#5f6a68'); } // railing beside a street
     for (let i = 0; i < 12; i++) { const p = k => [Math.sin(k / 12 * 6.2832) * r, r * .75 + Math.cos(k / 12 * 6.2832) * r, .012]; C.w.tri([0, r * .75, .012], p(i + 1), p(i), '#14161a'); } }
-  buildPower(scene, cell); buildTrails(scene, cell, near); buildRoutes(scene, cell, near, TL); buildSmall(cell);
+  buildPower(scene, cell); buildTrails(scene, cell, near); buildRoutes(scene, cell, near, TL); buildSmall(cell); buildLimes(scene, cell, near);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
   for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();

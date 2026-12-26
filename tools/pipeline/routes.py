@@ -6,10 +6,10 @@ import collections,json,math,sys; sys.argv[1:]=['paths.osm']; from osm_load impo
 from shapely.geometry import LineString,Point,Polygon,box
 from shapely.ops import linemerge,unary_union
 from shapely.strtree import STRtree
-P='../../../game/osm.json'; O=json.load(open(P)); D=json.load(open('../../../game/data.json')); MAP=box(-1580,-1420,1484,1068); ids={}
+P='../../../game/osm.json'; O=json.load(open(P)); D=json.load(open('../../../game/data.json')); MAP=box(-1580,-1420,1484,1644); ids={}
 for w in ROOT.findall('way'): ids[w.get('id')]=[N[d.get('ref')] for d in w.findall('nd') if d.get('ref') in N]
 # name in the game and mark: what OpenStreetMap says in osmc:symbol
-MARK={'Hühnerstraße-Rennstraße-Pfaffenwald':('Pfaffenwald-Rundweg','mushroom'),'Taunusklub Route 008':('Taunusklub-Weg 8','ring'),'Taunusklub Route 027':('Taunusklub-Weg 27','bar'),'Taunusklub Route 031':('Taunusklub-Weg 31','frame'),'Taunusklub Route 042':('Taunusklub-Weg 42','dot'),'Taunusklub Route 009':('Taunusklub-Weg 9','arrow'),'Taunus Schinderhannes Steig':('Schinderhannes-Steig','green TSS'),'Buchfinkenland-Rundwanderweg Nieder-Oberrod':('Buchfinkenland-Rundweg','green Bfl'),'Zacken Beilstein Steig [Rotmilan]':('Zacken-Beilstein-Steig','kite'),'Rundwanderweg Milan Seelenberg':('Milanweg Seelenberg','redkite')}
+MARK={'Hühnerstraße-Rennstraße-Pfaffenwald':('Pfaffenwald-Rundweg','mushroom'),'Taunusklub Route 008':('Taunusklub-Weg 8','ring'),'Taunusklub Route 027':('Taunusklub-Weg 27','bar'),'Taunusklub Route 031':('Taunusklub-Weg 31','frame'),'Taunusklub Route 042':('Taunusklub-Weg 42','dot'),'Taunusklub Route 009':('Taunusklub-Weg 9','arrow'),'Taunus Schinderhannes Steig':('Schinderhannes-Steig','green TSS'),'Buchfinkenland-Rundwanderweg Nieder-Oberrod':('Buchfinkenland-Rundweg','green Bfl'),'Limeswanderweg [Taunus]':('Limeswanderweg','tower'),'Zacken Beilstein Steig [Rotmilan]':('Zacken-Beilstein-Steig','kite'),'Rundwanderweg Milan Seelenberg':('Milanweg Seelenberg','redkite')}
 geo=lambda g:[q for q in getattr(g,'geoms',[g]) if q.geom_type=='LineString' and q.length>5]
 roads=[LineString(q['p']) for q in D['r']]
 def on(p): # onto the road as the game draws it

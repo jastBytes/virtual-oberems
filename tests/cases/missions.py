@@ -1,4 +1,4 @@
-# An autopilot plays all eight missions
+# An autopilot plays all nine missions
 import json
 
 pg = page(480, 300)
@@ -53,10 +53,15 @@ check("landing beside the runway fails", pg.evaluate("""(() => { const m = MIS[5
 back = pg.evaluate("""[[560, -200], [-60, 20], [-385, -474], [936, -678]].map(([x, z]) => { cur = null; go(MIS[2]); ride = GL; Object.assign(GL, { x, z, a: 1, air: 1, w: 0, v: 30, p: -.9, b: .8 }); GL.y = H(x, z) + 3; sim(6); const down = !GL.air, hint = $('msg').textContent.includes('zurück zum Start'); jy = 1; step(1 / 30); const home = Math.hypot(GL.x - GL.hx, GL.z - GL.hz) < 1; sim(8); jy = 0; const up = GL.air && GL.y > H(GL.x, GL.z) + 30; ride = null; resetV(GL); return [down, hint, home, up]; })""")
 check("glider starts again after a crash", all(all(q) for q in back), back)
 check("glider starts on the rise and looks to the village", pg.evaluate("H(GL.hx, GL.hz) > 398 && inAir(GL.hx, GL.hz) && Math.cos(GL.ha - Math.atan2(START[0] - GL.hx, START[1] - GL.hz)) > .95"))
-check("travelling to a mission: the sign does not cover the view", pg.evaluate("""MIS.map(m => { go(m); sim(.6); const k = MARKS.find(k => Math.hypot(k.x - m.at[0], k.z - m.at[1]) < 1); return camP.distanceTo(k.sign.position) > 4 && k.sign.scale.x < 2; })"""  ) == [True] * 8)
+check("travelling to a mission: the sign does not cover the view", pg.evaluate("""MIS.map(m => { go(m); sim(.6); const k = MARKS.find(k => Math.hypot(k.x - m.at[0], k.z - m.at[1]) < 1); return camP.distanceTo(k.sign.position) > 4 && k.sign.scale.x < 2; })"""  ) == [True] * 9)
 # The marked trail along the rocks, walked on its own line
 r = pg.evaluate("""(() => { const m = MIS[7], r = ROUTES.find(r => r.s === 'kite').p[0]; cur = null; ride = null; P.g.visible = true; delete S.m.zbs; go(m); begin(m); const L = resample(r.filter(q => q[0] < 1466), 2.5); let k = 0, t = 0; key.ShiftLeft = 1; while (cur && t < 700) { while (k < L.length - 1 && Math.hypot(L[k][0] - P.x, L[k][1] - P.z) < 2) k++; yaw = Math.atan2(L[k][0] - P.x, L[k][1] - P.z); jy = 1; dragT = 1; step(1 / 30); t += 1 / 30; } key.ShiftLeft = 0; jy = 0; return [!!S.m.zbs, t | 0, m.time, ci, k, L.length, P.x | 0, P.z | 0]; })()""")
 check("Zacken-Beilstein-Steig", r[0], r)
+# Watch at the Limes: along the trail to the tower and through the wood to the second building. The Roman buildings stand there only during the mission
+r = pg.evaluate("""(() => { const m = MIS[8], r = ROUTES.find(r => r.s === 'tower').p.find(q => q.length > 9).filter(q => q[0] < 1190), [T, B] = m.pts.slice(-2); cur = null; ride = null; P.g.visible = true; delete S.m.lim; const seen = () => [LIMES.on === true && LIMES.g.parent === scene, LIMES.fires.map(f => f.visible).join()].join('/'); go(m); begin(m); const o = [seen()], L = [...resample(r, 2.5).filter(q => q[0] > m.at[0] + 6), [T.x, T.z], [B.x, B.z]]; let k = 0, t = 0; key.ShiftLeft = 1;
+  while (cur && t < m.time + 5) { while (k < L.length - 1 && Math.hypot(L[k][0] - P.x, L[k][1] - P.z) < 2) k++; yaw = Math.atan2(L[k][0] - P.x, L[k][1] - P.z); jy = 1; dragT = 1; step(1 / 30); t += 1 / 30; if (ci === m.pts.length - 1 && o.length < 2) o.push(seen()); } key.ShiftLeft = 0; jy = 0; o.push(seen()); const logs = LIMES.logs; LIMES.show(false); o.push([LIMES.on, LIMES.g.parent === null].join('/')); return [!!S.m.lim, t | 0, m.time, ci, k, L.length, P.x | 0, P.z | 0, logs, o]; })()""")
+check("Wache am Limes", r[0] and r[1] < r[2] * .85, r)
+check("Roman buildings only during the mission, fires one after the other", r[8] > 1500 and r[9] == ["true/false,false", "true/true,false", "true/true,true", "false/true"], r[8:])
 # Fire station: the gate is solid while shut, opens for a visitor, and the engine leaves nobody inside. Blue light and siren go through three steps
 check("gate shuts and opens", pg.evaluate("""(() => { if (cur) finish(false); ride = null; resetV(LF10); const p = (u, v) => { [P.x, P.z] = FIRE.at(u, v); sim(3); }; p(60, 60); const shut = FIRE.open === 0 && collide({ x: FIRE.at(5, 5.5)[0], z: FIRE.at(5, 5.5)[1] }, .3); p(5, 9); const [x, z] = FIRE.at(5, 5.5), free = FIRE.open === 1 && !collide({ x, z }, .3); return shut && free; })()"""))
 check("blue light and siren", pg.evaluate("(() => { ride = LF10; const o = []; for (let i = 0; i < 3; i++) { horn(); o.push(FIRE.siren); } ride = null; return o.join(); })()") == "1,2,0")
