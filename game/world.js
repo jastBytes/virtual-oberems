@@ -149,6 +149,14 @@ function collide(p, r, high) {
   return hit;
 }
 
+// Is there a house on the way from a to b, seen from above? Fences, cars and sheds do not count
+function hidden(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az, n = Math.ceil(Math.hypot(dx, dz) / 8), T = new Set();
+  for (let i = 0; i <= n; i++) { const L = GRID.get(gk(Math.floor((ax + dx * i / n) / 24), Math.floor((az + dz * i / n) / 24))); if (!L || T.has(L)) continue; T.add(L);
+    for (const o of L) { if (o.r || o.low || o.hw < 1.6 || o.hd < 1.6) continue; const x = ax - o.x, z = az - o.z; let a = 0, b = 1; for (const [p, d, w] of [[x * o.c - z * o.s, dx * o.c - dz * o.s, o.hw], [x * o.s + z * o.c, dx * o.s + dz * o.c, o.hd]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > w) b = -1; continue; } const u = (-w - p) / d, v = (w - p) / d; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (a < b) return true; } }
+  return false;
+}
+
 // ---- landmarks and collectibles ---------------------------------------------
 const RUNWAY = [[-645, -795], [-150, -300]]; // start on the rise in the north-west, view and winch towards the village
 const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650],['Großer Zacken',1318,834],['Kleiner Zacken',1150,755],['Beilstein',1212,392]].map(([n, x, z]) => ({ n, x, z }));

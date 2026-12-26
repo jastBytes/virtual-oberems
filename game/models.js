@@ -9,9 +9,14 @@ const RM = (() => {
 })();
 
 // ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
-const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
-  fc: 'vec4 ct=texture2D(map,vMapUv);float pm=smoothstep(.72,.95,ct.a),gl=1.-smoothstep(.12,.24,abs(ct.a-.5));diffuseColor=vec4(ct.rgb*mix(vec3(1.),vColor.rgb,pm),1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),uSnow*.55*pm*smoothstep(.75,.97,normalize(vWn).y));',
-  fr: 'roughnessFactor=mix(mix(.62,.4,pm),.06,gl);', fl: 'material.clearcoat*=max(pm,gl*.6);float dl=mix(.3,1.,max(pm,gl));material.specularColor*=dl;material.specularColorBlended*=dl;material.specularF90*=dl;' });
+const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || shiny(patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
+  fc: 'vec4 ct=texture2D(map,vMapUv);float pm=smoothstep(.72,.95,ct.a),gl=1.-smoothstep(.12,.24,abs(ct.a-.5));diffuseColor=vec4(ct.rgb*mix(vec3(1.),vColor.rgb*(.55+.45*vColor.rgb),pm),1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),uSnow*.55*pm*smoothstep(.75,.97,normalize(vWn).y));',
+  fr: 'roughnessFactor=mix(mix(.62,.4,pm),.06,gl);', fl: 'material.clearcoat*=max(pm,gl*.6);float dl=mix(.3,1.,max(pm,gl));material.specularColor*=dl;material.specularColorBlended*=dl;material.specularF90*=dl;',
+  // paint and glass mirror the surroundings: the cube picture near the player, elsewhere (and on weak devices) sky and dark ground. The pictures are finished ones, cM turns them back into light
+  fh: 'uniform samplerCube uCa,uCb;uniform float uCw;uniform vec4 uCx;vec3 cM(vec3 c){c=pow(clamp(c,0.,.98),vec3(2.2));return c/(1.12-c);}',
+  fo: 'float mi=max(pm,gl)*(1.-uSnow*.5*pm);if(mi>.02){vec3 V=normalize(vWp-uCam),N=normalize(vWn);if(dot(V,N)>0.)N=-N;vec3 r=reflect(V,N),e=mix(vec3(.05,.05,.045),skyR(r),smoothstep(-.06,.05,r.y))*max(uDay,.02);float k=uCx.w*smoothstep(70.,30.,distance(vWp,uCx.xyz));if(k>0.)e=mix(e,cM(mix(textureLod(uCa,r,0.).rgb,textureLod(uCb,r,0.).rgb,uCw)),k);float F=(mix(.055,.1,gl)+.9*pow(1.-max(dot(-V,N),0.),4.5))*mi;gl_FragColor.rgb=mix(gl_FragColor.rgb,e,min(F,1.));if(uLg.w>0.)gl_FragColor.rgb+=lampS(vWp,r)*(.12+F)*mi;}' }));
+// The blurred sky light no longer counts for the clear coat, the sharp mirror replaces it
+function shiny(m) { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old(s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nclearcoatRadiance*=0.;'); }; return m; }
 const realKind = col => ['hatch', 'estate', 'hybrid'][parseInt(col.slice(1), 16) % 3];
 function realParts(kind, col) { const m = RM.C.h.cars[kind], key = kind + col; if (!RCAR[key]) { const c = LC(col), G = k => { const b = RCAR[kind + k] = RCAR[kind + k] || RM.geo(RM.C, m[k]), g = b.clone(), n = b.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }; RCAR[key] = { body: G('body'), wheel: G('wheel'), m }; } return RCAR[key]; }
 function realCar(kind, col) {
