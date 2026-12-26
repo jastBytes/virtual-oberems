@@ -72,7 +72,7 @@ STAMPS.forEach(s => { [s.x, s.z] = spot([s.x, s.z], .5, .3); const g = new THREE
 
 // ---- save game ------------------------------------------------------------
 let S = { st: {}, m: {}, best: {}, eco: 0 }; try { S = Object.assign(S, JSON.parse(localStorage.getItem('emsbachtal') || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem('emsbachtal', JSON.stringify(S)); } catch (e) {} };
+const save = () => { if (window.DIAG) return; try { localStorage.setItem('emsbachtal', JSON.stringify(S)); } catch (e) {} };
 
 // ---- missions -------------------------------------------------------------
 const hs = n => world.houses.filter(h => h.n === n), ground = ([x, z]) => ({ x, z, y: H(x, z) });
@@ -214,7 +214,7 @@ function go(m) { want = m; if (cur) finish(false, cur.n + ' abgebrochen.'); ride
 $('bM').onclick = $('bGo').onclick = menu; $('mini').onclick = () => { tab = 'mMap'; menu(); }; $('bHome').onclick = () => { if (cur) finish(false, cur.n + ' abgebrochen.'); VEH.forEach(resetV); ride = null; P.g.visible = true; [P.x, P.z] = START; P.y = H(P.x, P.z); menu(); };
 // Title picture: the main road on a wet evening, one car with its lights on. It is set up once, before the first picture, and undone when the game begins; a time that was set meanwhile stays
 const TITLE = { x: -4.9, z: -174, a: .02, car: [-12.3, -156, -.04] };
-let TI; { let b = .5; const q = { sun: new THREE.Vector3(), moon: new THREE.Vector3() }; while (b < .97 && astro(t0 + (b - tod0) * 864e5, q).sun.y > -.06) b += .002; TI = { tod: b, v: VEH.find(v => v.t === 'car') }; tod = b; live = false; const [x, z, a] = TITLE.car; Object.assign(TI.v, { x, z, a, y: surf(x, z) }); }
+let TI; if (window.DIAG ? DIAG.has('dusk') : !touch) /* phones: a Pixel 11 Pro XL lost its graphics while starting, see diag.js */ { let b = .5; const q = { sun: new THREE.Vector3(), moon: new THREE.Vector3() }; while (b < .97 && astro(t0 + (b - tod0) * 864e5, q).sun.y > -.06) b += .002; TI = { tod: b, v: VEH.find(v => v.t === 'car') }; tod = b; live = false; const [x, z, a] = TITLE.car; Object.assign(TI.v, { x, z, a, y: surf(x, z) }); }
 function endTitle() { if (!TI) return; if (tod === TI.tod) syncClock(); resetV(TI.v); GU.uWet.value = 0; TI = null; }
 $('go').onclick = () => { playing = true; endTitle(); grab(); awake(); $('start').classList.add('off'); $('ui').classList.remove('off'); audio(); score(); yaw = P.a; say('Willkommen in Oberems! Runde Schilder mit gelbem Ring starten Missionen, rote Kästen sind Stempelstellen.', 6); };
 
@@ -324,7 +324,7 @@ function fly(v, iy, ix, dt) {
 }
 let T = 0; const camP = new THREE.Vector3(), look = new THREE.Vector3();
 function step(dt) {
-  if (!playing && TI) GU.uWet.value = 1; T += dt; GU.uTime.value = T; if (live) { tod = tod0 + (Date.now() - t0) / 864e5; if (tod >= 1) syncClock(); } else if (playing) { tod += dt / 900; if (tod >= 1) tod -= 1; }
+  if (!playing && TI && !(window.DIAG && !DIAG.has('wet'))) GU.uWet.value = 1; T += dt; GU.uTime.value = T; if (live) { tod = tod0 + (Date.now() - t0) / 864e5; if (tod >= 1) syncClock(); } else if (playing) { tod += dt / 900; if (tod >= 1) tod -= 1; }
   let ix = jx + padX + (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), iy = jy + padY + (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0); ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1); if (!playing) ix = iy = 0; if (ride) { if (Math.abs(ix) < .12) ix = 0; if (Math.abs(iy) < .15) iy = 0; }
   const hold = playing && (key.Space || tJump), wet = FIRE.hose, jump = hold && !wet; dragT -= dt;
   if (!ride) {
@@ -394,7 +394,7 @@ const viewDist = (up = 0) => { const d = VSET[S.vd] || (S.eco ? VD[touch ? 0 : 1
 // Keep the frame rate smooth: too slow = desktop effects, then view distance, then the averaging, then resolution go down, at last desktops change to the saver level, which is sharper and faster than the lowest resolution with shadows; fast for a while = resolution, then view distance go up
 function adapt(ms) { if (ms > 200 || S.eco) return; fa += (ms - fa) * .04; if (++fn < 40) return; if (fn === 140) keepLevel(); /* a level that is too slow is left before that */ if (fa > 24 && fxOn && PR[pi] <= 1) { fn = -60; fa = 16; const keep = S.q; quality(1); S.q = keep; qLabel('automatisch gesenkt'); return; } if (fa > 24 && !S.vd && vi > VMIN) { vc = --vi; fn = 0; return; } if (fa > 24 && fx && !fxOn && PR[pi] <= 1) { calm = false; picture(); fn = -60; fa = 16; return; } if (fa > 24 && pi > 0) { pi--; fn = 0; } else if (fa > 24 && !touch && fn > 150) { /* there is no way back up, so wait until fa has forgotten the level before */ const keep = S.q; quality(0); S.q = keep; qLabel('automatisch gesenkt'); return; } else if (fa < 18 && fn > 150 && pi < PR.length - 1) { pi++; fn = -250; } else if (fa < 18 && fn > 150 && !S.vd && (vi < vc || fn > 1800 && vc < VD.length - 1)) { vc = Math.max(vc, ++vi); fn = -100; return; } else return; R.setPixelRatio(PR[pi]); size(); }
 $('selVd').value = VSET[S.vd] ? S.vd : ''; $('selVd').onchange = e => { if (e.target.value) S.vd = e.target.value; else delete S.vd; vc = VD.length - 1; fn = 0; fa = 16; save(); };
-quality(S.q); // the economy mode is the lowest entry of the same list, but it only changes with a reload
+if (window.DIAG && !TI) { tod = .5; live = false; } quality(window.DIAG ? DIAG.q : S.q); // the economy mode is the lowest entry of the same list, but it only changes with a reload
 $('selQ').onchange = e => { const v = e.target.value; if (v === 'lite' || LITE) { S.lite = v === 'lite' ? 1 : 0; if (!S.lite) S.eco = (S.q = +v) ? 0 : 1; save(); return location.reload(); } quality(+v); fn = 0; fa = 16; save(); };
 // Shadows in two layers: 2 = things that stand still (kept in a copy of the depth map), 1 = people, cars and sheep (drawn on top in every picture)
 { const gl = R.getContext(), own = R.shadowMap.render.bind(R.shadowMap), sh = sun.shadow, dyn = new Set(); [P, ...VEH, ...NPC, ...FOLK, ...SHEEP, ...WILD.all].forEach(o => o.g.traverse(m => dyn.add(m))); scene.traverse(m => { if (m.castShadow && !m.isLight) m.layers.enable(dyn.has(m) ? 1 : 2); });
