@@ -1,0 +1,70 @@
+name: Absturz, Ladefehler oder Ruckeln
+description: Das Spiel startet nicht, bleibt schwarz, stürzt ab oder läuft zu langsam.
+title: "Absturz/Leistung: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Solche Fehler hängen fast immer am Gerät. Das Spiel kann deshalb selbst **einen Bericht schreiben, der mehr verrät als jede Beschreibung**. Er wird nicht von allein verschickt, du kopierst ihn unten hinein.
+
+        **Bitte zuerst:** die Seite neu laden und andere Tabs und Spiele schließen. Hilft das schon, melde es trotzdem gern.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Was passiert?
+      options:
+        - Das Spiel lädt nicht fertig
+        - Absturz beim Laden oder direkt nach dem Start
+        - Absturz mitten im Spiel
+        - Das Bild ist schwarz oder bleibt stehen
+        - Es ruckelt oder ist zu langsam
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was genau siehst du, und was hast du kurz davor getan?
+      description: |
+        Schreib Meldungen wörtlich ab oder häng einen Screenshot an. Sag auch, nach wie langer Zeit es passiert und ob jedes Mal.
+
+        ❌ „Stürzt ab.“
+        ✅ „Etwa 10 Sekunden nach ‚Losspielen‘ wird das Bild schwarz, dann steht da ‚Die Grafik ist abgestürzt. Das Spiel lädt neu …‘. Dreimal probiert, jedes Mal.“
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Gerät, System und Browser
+      description: Möglichst genau, am PC auch die Grafikkarte.
+      placeholder: "Samsung Galaxy A54, Android 15, Chrome 143"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Bericht aus dem Spiel
+      description: |
+        - **Es stürzt ab oder lädt nicht:** Öffne <https://jastbytes.github.io/virtual-oberems/?diagnose>, lass den Bildschirm an und warte. Die Seite lädt mehrmals neu, auch nach einem Absturz. Am Ende den Bericht kopieren. Schließt sich der Browser ganz, gibt es keinen: Dann schreib auf, welcher Schritt zuletzt dastand („Schritt 3 von 6: …“).
+        - **Es ruckelt:** Menü → Einstellungen → „Leistung messen“, dauert drei bis vier Minuten. Danach „Kopieren“.
+
+        Den ganzen Text hier einfügen. Er enthält Angaben zu Gerät, Browser und Grafik und ist hier **öffentlich**. Klappt der Bericht nicht, schreib kurz, wie weit er kam.
+      render: text
+  - type: dropdown
+    id: lite
+    attributes:
+      label: Hilft der Sparmodus?
+      description: Menü → Einstellungen → Grafik → Qualität → „Sparmodus“.
+      options:
+        - Ja, damit läuft es
+        - Nein, auch damit nicht
+        - Das Spiel war schon im Sparmodus
+        - Ich komme nicht bis ins Menü
+        - Nicht probiert
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Sonst noch etwas?
+      description: Zum Beispiel, ob es früher lief, ob ein anderer Browser hilft oder an welchem Ort es besonders ruckelt.

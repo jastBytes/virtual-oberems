@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bekannte Grenzen
+    url: https://github.com/jastBytes/virtual-oberems#bekannte-grenzen
+    about: Was bereits bekannt oder Absicht ist, zum Beispiel erfundene Fenster oder schmale Straßen. Bitte vor dem Melden kurz ansehen.

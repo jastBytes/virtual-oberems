@@ -1,0 +1,55 @@
+name: In Oberems ist das anders
+description: Das Spiel läuft, aber etwas stimmt nicht mit dem echten Dorf überein, zum Beispiel ein Weg, ein Haus, ein Name oder eine Busabfahrt.
+title: "Oberems: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ortskenntnis ist Gold wert, danke! Zwei Dinge vorweg:
+
+        - Fenster, Türen und Farben der meisten Häuser sind **erfunden**, das ist Absicht und kein Fehler. Mehr unter [Bekannte Grenzen](https://github.com/jastBytes/virtual-oberems#bekannte-grenzen).
+        - Diese Meldung ist öffentlich. Bitte **keine Namen von Bewohnern und keine Fotos von Privathäusern**. Eine Beschreibung in Worten reicht.
+  - type: textarea
+    id: where
+    attributes:
+      label: Wo ist es?
+      description: Straße und Hausnummer oder ein markanter Punkt. Am besten dazu ein Screenshot der Karte im Menü mit dem Punkt „Du“ an der Stelle.
+      placeholder: "Abzweig Heuweg von der Hauptstraße, rechte Seite in Richtung Wald"
+    validations:
+      required: true
+  - type: textarea
+    id: game
+    attributes:
+      label: Wie ist es im Spiel?
+      description: Ein Bild aus dem Spiel hilft (Taste F oder „Foto“).
+    validations:
+      required: true
+  - type: textarea
+    id: real
+    attributes:
+      label: Wie ist es in Wirklichkeit?
+      description: |
+        So konkret wie möglich: Größe, Seite, Material, Farbe.
+
+        ❌ „Der Weg stimmt nicht.“
+        ✅ „Der Weg ist geschottert, nicht asphaltiert, etwa 2 m breit, und endet an einer Schranke.“
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Woher weißt du das?
+      description: Google Maps, Google Earth und Street View dürfen wir aus rechtlichen Gründen nicht verwenden, auch nicht als Quelle für einzelne Angaben.
+      options:
+        - Ich kenne die Stelle selbst
+        - Offene Quelle (bitte unten verlinken)
+        - Aushang oder Schild vor Ort
+        - Etwas anderes (bitte unten beschreiben)
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Quelle oder weitere Hinweise
+      description: Link und Lizenz der Quelle, wenn du sie kennst, und der Stand (etwa „Dezember 2026“).
