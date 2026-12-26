@@ -370,7 +370,7 @@ function step(dt) {
 
 // ---- HUD ------------------------------------------------------------------------
 function drawRoads(g, sx, sz) { g.lineCap = g.lineJoin = 'round'; for (const r of ROADS) { if (r.k === 'p') g.globalAlpha = .5; else g.globalAlpha = 1; g.beginPath(); r.p.forEach((p, i) => g[i ? 'lineTo' : 'moveTo']((p[0] - BX0) * sx, (p[1] - BZ0) * sz)); g.strokeStyle = r.k === 'p' ? '#c9a868' : '#fff9ea'; g.lineWidth = Math.max(1.5, r.w * sx * 1.3); g.stroke(); } g.globalAlpha = 1; }
-const mapC = document.createElement('canvas'); mapC.width = 2048; mapC.height = 2048; mapC.id = 'big'; $('mIn').prepend(mapC); { const g = mapC.getContext('2d'); const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 2048, 2048); g.filter = 'none'; drawRoads(g, 2 / 3, 2 / 3); }; im.src = 'map.jpg'; }
+const mapC = document.createElement('canvas'); mapC.width = 2048; mapC.height = 2048; mapC.id = 'big'; $('mIn').prepend(mapC); { const g = mapC.getContext('2d'); const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 2048, 2048); g.filter = 'none'; drawRoads(g, 2 / 3, 2 / 3); }; im.src = ver('map.jpg'); }
 const put = (e, t, k = 'textContent') => { if (e['_' + k] !== t) e[k] = e['_' + k] = t; };
 let hudT = 0; function hud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = touch ? .16 : .08; const me = ride || P, g = $('mini').getContext('2d'), z = ride && ride.air ? .55 : 1.15; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#6d8f4a'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.rotate(yaw + Math.PI); g.scale(z, z); g.drawImage(mapC, -(me.x - BX0) * .6667 * 1.5, -(me.z - BZ0) * .6667 * 1.5, 3072, 3072);
