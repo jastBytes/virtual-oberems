@@ -1,10 +1,11 @@
-// Morning fog and thunderstorm. All of it is invented weather, neither measured nor forecast.
+// Weather by itself: the real weather in Oberems from the DWD, by way of api.brightsky.dev (the DWD itself does not let web pages read its data). Without an answer, and in a season other than today's,
+// morning fog and thunderstorms are invented, neither measured nor forecast.
 // The fog itself is the shader function vfog in gfx.js, one ray at a time and without extra passes. Here is when it comes, how thick it is, and the storm: gusts, lightning, thunder.
 'use strict';
 const WX = (() => {
   const TOP = 433, SOFT = 13, calm = matchMedia('(prefers-reduced-motion: reduce)'), U = GU, K = c => new THREE.Color().setHex(c, THREE.LinearSRGBColorSpace), dayMs = 864e5, sun = { sun: new THREE.Vector3(), moon: new THREE.Vector3() }, col = K(0), WHITE = K(0xe6eaec), DAWN = K(0xe9d2c0), DARK = K(0x1d2636), GLOOM = K(0x565f69), GLOOM2 = K(0x7a848c), SOOT = K(0x10141c);
   // auto = the weather comes by itself, until the player picks it with the button. flash = how bright the lightning is right now, log = starts of all flashes for the tests
-  const W = { auto: true, fog: false, storm: false, inside: 0, flash: 0, log: [], booms: [], strikes: 0 };
+  const W = { auto: true, fog: false, storm: false, inside: 0, dull: 0, /* grey sky without rain */ flash: 0, log: [], booms: [], strikes: 0 };
   let hold = false, riseDay = NaN, rise = .3, next = 4, up = 0, last = -9, again = 0, bolt = null, noise = null;
   const hash = (d, k) => { const s = Math.sin(d * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }, today = () => Math.floor((t0 + (.5 - tod0) * dayMs) / dayMs);
   // 0..1 through the morning: up before sunrise, full until an hour after it, burnt off at eleven at the latest
@@ -14,9 +15,30 @@ const WX = (() => {
   // which days have it by themselves: fog mostly in autumn and spring, thunderstorms for an hour on some summer afternoons
   W.foggy = (d = today()) => hash(d, 1) < [.3, .4, .12, .65][SEA];
   W.stormy = (d = today()) => hash(d, 2) < [0, .06, .2, 0][SEA] ? .63 + .13 * hash(d, 3) : 0;
-  W.pick = (fog, storm) => { W.auto = false; W.fog = hold = fog; W.storm = storm; };
-  W.fogNow = () => { if (W.fog) { const m = W.morning(); if (m > .98) hold = false; if (!hold && !m) { W.fog = false; wxLabel(); } return hold ? 1 : m; } return W.auto && !rain && !snow && !W.stormNow() && W.foggy() ? W.morning() * (.75 + .25 * hash(today(), 4)) : 0; };
-  W.stormNow = () => { if (W.storm) return true; if (!W.auto || rain || snow) return false; const a = W.stormy(); return !!a && tod > a && tod < a + 1 / 24; };
+  // The real weather. Rain and temperature are measured in Waldems-Reinborn, 3.5 km away. Sight, clouds and wind come from the forecast for this hour: they are only measured on the Kleiner Feldberg, 400 m higher and often in the clouds.
+  // Whether snow lies is reckoned from the rain and frost of the last two days. now = null: nothing to go by
+  const num = (...v) => v.find(Number.isFinite), HOUR = 36e5; let asked = -1e9, real = null, used = null;
+  W.read = (cur, hours, ms) => { try {
+    const c = cur.weather, t = Date.parse(c.timestamp), T = num(c.temperature), low = new Set(hours.sources.filter(s => s.height < 600).map(s => s.id)), at = q => Math.abs(Date.parse(q.timestamp) - ms); if (!(Math.abs(ms - t) < 3 * HOUR) || T === undefined) return null;
+    const valley = k => { const q = hours.weather.filter(q => Number.isFinite(q[k]) && at(q) < 3 * HOUR && low.has((q.fallback_source_ids || {})[k] ?? q.source_id)).sort((a, b) => at(a) - at(b))[0]; return q && q[k]; };
+    let lie = 0; for (const q of hours.weather) if (Date.parse(q.timestamp) <= ms && Number.isFinite(q.temperature)) lie = Math.max(0, lie + (q.temperature <= 1 ? num(q.precipitation, 0) : 0) - Math.max(0, q.temperature) * .15); // about centimetres
+    const wet = num(c.precipitation_10, 0) > 0 || num(c.precipitation_30, c.precipitation_60, 0) >= .2, snows = wet && T <= 1, storm = c.condition === 'thunderstorm';
+    return { t, T, storm, rain: wet && !snows, flakes: snows, snow: snows || lie >= 1, fog: num(valley('visibility'), 1e5) < 1000, cloud: num(valley('cloud_cover'), c.cloud_cover, 0) / 100, wind: num(valley('wind_speed'), 10) }; } catch (e) { return null; } };
+  W.set = r => { real = r; wxLabel(); };
+  W.now = () => W.auto && SEA === SEA_AUTO && real && Math.abs(Date.now() - real.t) < 3 * HOUR ? real : null;
+  W.load = async () => { asked = Date.now(); try {
+    const get = async q => { const r = await fetch('https://api.brightsky.dev/' + q + 'lat=50.241&lon=8.4', { credentials: 'omit', referrerPolicy: 'no-referrer' }); return r.ok ? r.json() : null; }, iso = h => new Date(Math.floor(asked / HOUR + h) * HOUR).toISOString().slice(0, 16) + 'Z';
+    const [c, h] = await Promise.all([get('current_weather?'), get(`weather?date=${iso(-48)}&last_date=${iso(3)}&`)]), r = W.read(c, h, Date.now()); if (r) W.set(r); } catch (e) {} };
+  W.text = () => { const r = W.now(); return !W.auto ? '' : !r ? 'erfunden' : `${r.storm ? 'Gewitter' : r.flakes ? 'Schneefall' : r.rain ? 'Regen' : r.fog ? 'Nebel' : r.cloud > .8 ? 'bedeckt' : r.cloud > .3 ? 'wolkig' : 'klar'}, ${r.T.toFixed(0).replace('-0', '0')} °C (DWD, ${new Date(r.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr)`; };
+  // hands the real weather to the game. The first time it is simply there, later it changes slowly
+  function follow(dt) {
+    if (W.auto && SEA === SEA_AUTO && Date.now() - asked > 9e5) W.load();
+    const r = TI ? null : W.now(), first = r && !used; W.dull = first ? sstep(.55, .95, r.cloud) : clamp(W.dull + clamp((r ? sstep(.55, .95, r.cloud) : 0) - W.dull, -dt / 10, dt / 10), 0, 1);
+    if (r !== used && !TI) { if (W.auto) { rain = !!r && r.rain; snow = !!r && r.snow; flakes.visible = !!r && r.flakes; wxLabel(); } used = r; if (first) { U.uRain.value = rain ? 1 : 0; U.uWet.value = rain && !snow ? 1 : 0; U.uFogA.value = r.fog ? 1 : 0; } }
+    if (r) world.uSnow.value = first ? +snow : clamp(world.uSnow.value + (snow ? dt : -dt) / 20, 0, 1); else if (W.auto && !snow) world.uSnow.value = 0; }
+  W.pick = (fog, storm) => { W.auto = false; used = null; W.fog = hold = fog; W.storm = storm; };
+  W.fogNow = () => { if (W.fog) { const m = W.morning(); if (m > .98) hold = false; if (!hold && !m) { W.fog = false; wxLabel(); } return hold ? 1 : m; } const r = W.now(); if (r) return +r.fog; return W.auto && !rain && !snow && !W.stormNow() && W.foggy() ? W.morning() * (.75 + .25 * hash(today(), 4)) : 0; };
+  W.stormNow = () => { if (W.storm) return true; const r = W.now(); if (r) return r.storm; if (!W.auto || rain || snow) return false; const a = W.stormy(); return !!a && tod > a && tod < a + 1 / 24; };
 
   // the bolt: a crooked band and three branches, turned to the camera. It is only drawn while it shines
   const N = 54, bg = new THREE.BufferGeometry(), bp = new THREE.BufferAttribute(new Float32Array(N * 18), 3), bx = new Float32Array(N * 12);
@@ -39,8 +61,8 @@ const WX = (() => {
       const k = clamp(1 - d / 3200, 0, 1), len = 3.5 + 3 * (1 - k), now = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), p = AC.createStereoPanner(), c = new Float32Array(80); let v = 0; for (let i = 1; i < 79; i++) { const t = i / 79; if (i % 4 === 1) v = .35 + Math.random() * .65; c[i] = v * Math.min(1, t * (3 + 30 * k)) * (1 - t) ** 1.8 * (.16 + .5 * k * k); }
       n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140 + 1500 * k * k, now); f.frequency.exponentialRampToValueAtTime(75, now + len * .6); p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); g.gain.value = 0; g.gain.setValueCurveAtTime(c, now, len); n.connect(f).connect(g).connect(p).connect(MIX); n.start(now, Math.random()); n.stop(now + len); } catch (e) {} }
 
-  W.step = dt => {
-    const f = U.uFogA, s = U.uGust, st = W.stormNow(), want = W.fogNow(); f.value += clamp(want - f.value, -dt / 5, dt / 5); s.value = clamp(s.value + (st ? dt / 6 : -dt / 6), 0, 1); W.blow = (W.blow || 0) + dt * (1.2 + 4.2 * s.value); U.uBlow.value = W.blow;
+  W.step = dt => { follow(dt); const wind = used ? clamp(used.wind - 10, 0, 50) * .05 : 0;
+    const f = U.uFogA, s = U.uGust, st = W.stormNow(), want = W.fogNow(); f.value += clamp(want - f.value, -dt / 5, dt / 5); s.value = clamp(s.value + (st ? dt / 6 : -dt / 6), 0, 1); W.blow = (W.blow || 0) + dt * (1.2 + wind + 4.2 * s.value); U.uBlow.value = W.blow;
     // seen from above it is a thick white sea; whoever is in it can see far enough to drive: the first metres are clear
     const y = cam.position.y, k = W.inside = 1 - sstep(TOP - 4, TOP + 24, y); U.uFog.value.set(f.value * lerp(.05, .026, k), TOP + 6 * (1 - f.value), SOFT, 12 * k); U.uFogE.value.set(cam.position.x, y, cam.position.z, T * .03);
     if (s.value > .7) { if ((next -= dt) <= 0) { next = 6 + Math.random() * 12; W.strike(); } if (again && (again -= dt) <= 0) { again = 0; flash(.6); } } else { next = 3; again = 0; }

@@ -47,7 +47,8 @@ def main():
                 pages.append(ctx)
                 pg.on("pageerror", lambda e: check("no script error", False, str(e)[:300]))
                 pg.on("console", lambda m: m.type == "error" and "favicon" not in m.location.get("url", "") and check("no console error", False, m.text[:300]))
-                pg.on("request", lambda r: r.url.startswith(("http://127.0.0.1", "data:", "blob:")) or check("no request to other hosts", False, r.url))
+                pg.route("https://api.brightsky.dev/**", lambda r: r.fulfill(json={}, headers={"Access-Control-Allow-Origin": "*"}))  # the only other host the game may ask. No answer: tests do not depend on the weather
+                pg.on("request", lambda r: r.url.startswith(("http://127.0.0.1", "data:", "blob:", "https://api.brightsky.dev/")) or check("no request to other hosts", False, r.url))
                 pg.add_init_script("window.__hold = 1;")
                 if season is not None:
                     pg.add_init_script(f"localStorage.setItem('emsbachtal', JSON.stringify({{sea: {json.dumps(season)}}}));")
