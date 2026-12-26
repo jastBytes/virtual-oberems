@@ -40,6 +40,16 @@ check("sound goes on", E("!paused && AC.state === 'running'"))
 E("NPC[0].idle = 0; for (const c of CARS) c.of = null; sim(.2); { const n = NPC[0]; P.x = n.x + 4; P.z = n.z; } sim(.3)")
 check("vehicle close by is heard", E("CARS.some(c => c.of === NPC[0])"))
 
+# Loudness of what really comes out, in dB: it once was far below hearing while every sound was "running"
+E("""window.AN = AC.createAnalyser(); AN.fftSize = 32768; LIM.connect(AN); window.dB = () => { const b = new Float32Array(AN.fftSize); AN.getFloatTimeDomainData(b); return 10 * Math.log10(b.reduce((s, v) => s + v * v, 0) / b.length + 1e-12); }""")
+def loud(js, n=9):
+    E(js)
+    for _ in range(n): E("sim(.1)"); pg.wait_for_timeout(100)
+    return E("dB()")
+v = [loud(js) for js in ("P.x = 300; P.z = 200; 0", "ride = VEH[0]; ride.v = 8; 0", "ride = LF10; horn(); 0")]; E("FIRE.toggle(); FIRE.toggle(); for (const q of VEH) resetV(q); ride = null; P.g.visible = true; 0")
+check("on foot, van and siren can be heard", v[0] > -36 and v[1] > -26 and v[2] > -20 and max(v) < -6, v)
+E("$('selVol').value = '0'; $('selVol').onchange({ target: $('selVol') })"); q = loud("0", 13); check("sound can be switched off", q < -80 and E("S.vol") == 0, q); E("$('selVol').value = ''; $('selVol').onchange({ target: $('selVol') })"); check("and on again", loud("0") > -45 and E("!('vol' in S)"))
+
 # Surroundings: the fountain is heard close by only, the bell strikes the hour, an owl calls in the forest at night
 E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .02", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
 E("""window.SND = { x: 0, z: 0, yaw: 0, up: 0, shut: 0, sun: .5, sea: 1, rain: 0, snow: false, trees: [], wood: 0, hour: 8.999, fountain: [500, 0], church: [20, 0], sheep: [], stream: 99 }; window.AMT = AC.currentTime;
@@ -209,3 +219,10 @@ check("Christmas decoration, economy mode", ph.evaluate(XM), ph.evaluate("xmas")
 for old in (1, 0):
     ph.evaluate(f"S.painted = {old}; delete S.lite; save()"); reload(lambda: ph.reload())
     check(f"phone: old save with painted = {old}", ph.evaluate("LITE && S.painted === undefined ? 1 : S.painted === undefined ? 0 : -1") == old, ph.evaluate("[LITE, S.lite, S.painted]"))
+
+# Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
+home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
+pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r)); pg.goto(home)
+pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
+pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
+pg.click("#go"); pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad)

@@ -37,7 +37,7 @@ const WX = (() => {
   function thunder({ d, a }) {
     if (!AC) return; try { if (!noise) { noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const q = noise.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; }
       const k = clamp(1 - d / 3200, 0, 1), len = 3.5 + 3 * (1 - k), now = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), p = AC.createStereoPanner(), c = new Float32Array(80); let v = 0; for (let i = 1; i < 79; i++) { const t = i / 79; if (i % 4 === 1) v = .35 + Math.random() * .65; c[i] = v * Math.min(1, t * (3 + 30 * k)) * (1 - t) ** 1.8 * (.16 + .5 * k * k); }
-      n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140 + 1500 * k * k, now); f.frequency.exponentialRampToValueAtTime(75, now + len * .6); p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); g.gain.value = 0; g.gain.setValueCurveAtTime(c, now, len); n.connect(f).connect(g).connect(p).connect(AC.destination); n.start(now, Math.random()); n.stop(now + len); } catch (e) {} }
+      n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140 + 1500 * k * k, now); f.frequency.exponentialRampToValueAtTime(75, now + len * .6); p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); g.gain.value = 0; g.gain.setValueCurveAtTime(c, now, len); n.connect(f).connect(g).connect(p).connect(MIX); n.start(now, Math.random()); n.stop(now + len); } catch (e) {} }
 
   W.step = dt => {
     const f = U.uFogA, s = U.uGust, st = W.stormNow(), want = W.fogNow(); f.value += clamp(want - f.value, -dt / 5, dt / 5); s.value = clamp(s.value + (st ? dt / 6 : -dt / 6), 0, 1); W.blow = (W.blow || 0) + dt * (1.2 + 4.2 * s.value); U.uBlow.value = W.blow;
