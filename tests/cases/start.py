@@ -264,8 +264,8 @@ xb.evaluate("quality(0); endTitle(); step(1 / 30); paint()"); xb.screenshot(path
 
 # Progress while loading: the size it counts with fits the files, otherwise the bar stands still or jumps
 import re
-real = sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d", "mat_n", "leaf", "sky", "cars", "bus", *(f"people{i}" for i in range(9))]), "cars.bin", "people.bin", "animals.bin"])
-said = float(re.search(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())[1]); check("progress knows the size of the files", abs(said / real - 1) < .03, [said, real])
+real = lambda s: sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d" + s, "mat_n" + s, "leaf", "sky", "cars", "bus", *(f"people{i}" for i in range(9))]), "cars.bin", "people.bin", "animals.bin"])
+said = [float(v) for v in re.findall(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())]; check("progress knows the size of the files, full and with half materials", len(said) == 2 and all(abs(a / real(s) - 1) < .03 for a, s in zip(said, ("", "_s"))), [said, real(""), real("_s")])
 
 # Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
 home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
