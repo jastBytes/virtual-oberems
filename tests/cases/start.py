@@ -198,38 +198,31 @@ ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evalu
 check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
 ph.evaluate("delete S.vd;[P.x,P.z]=BACK;P.y=surf(P.x,P.z);sim(.1)")
 
-READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof XMAS !== 'undefined'"
+READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof SEA !== 'undefined'"
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
 
-# On the way: Christmas decoration on, off, and on again in the economy mode at the end
-XM = "xmas && xmas.chains > 50 && xmas.stars > 20 && xmas.n > 1000 && world.fountain && Math.hypot(xmas.tree[0] - world.fountain[0], xmas.tree[1] - world.fountain[1]) < 15 && roadAt(...xmas.tree).d > 2.5"
-check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,29],[2026,11,31],[2027,0,6],[2027,0,7],[2028,11,2],[2028,11,3]].map(q => +xmasTime(new Date(...q))).join('') === '0111001'"))
 
 # Phone: the level that held is the start of the next visit, lost graphics forget it
 ph.evaluate(f"(()=>{{{fast};{slow}}})()")
 check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
 reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("!LITE && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
-ph.evaluate("S.sea = 0; S.xmas = 1; S.q = 2; save()")
+ph.evaluate("S.sea = 0; S.q = 2; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
 check("phone: lost graphics forget the level", ph.evaluate("!LITE && !S.lv && S.q === 1 && viewDist() === 90"))
-check("Christmas decoration, normal", ph.evaluate(XM), ph.evaluate("xmas"))
 ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
-check("phone: triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
-ph.evaluate("S.xmas = 0; save()")
+check("phone: triangle budget in winter", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 
 # Phone: switch to the economy mode in the menu, and by itself after a failed start
 ph.tap("#go"); ph.tap("#bM"); ph.tap("[data-t=mSet]"); reload(lambda: ph.select_option("#selQ", "lite"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: economy mode", ph.evaluate("touch && LITE"))
-check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas"))
 check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
-ph.evaluate("S.lite = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
+ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
-check("Christmas decoration, economy mode", ph.evaluate(XM), ph.evaluate("xmas"))
 
 # Saves of the painted look that is gone: on phones it was the way out for weak devices, so they get the economy mode; a save that said "realistic" stays normal
 for old in (1, 0):
