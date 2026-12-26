@@ -139,7 +139,7 @@ function finish(ok, why) { const m = cur; cur = null; showGoal(); if (m.fire) FI
 function score() { $('score').textContent = 'Missionen ' + MIS.filter(m => S.m[m.id]).length + '/' + MIS.length + ' · Stempel ' + Object.keys(S.st).length + '/' + STAMPS.length; }
 
 // ---- input ----------------------------------------------------------------
-const key = {}; let jx = 0, jy = 0, tJump = false;
+const key = {}, dead = (v, d) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d); /* starts at 0 behind the dead zone: a jump there makes a trembling thumb steer in jerks */ let jx = 0, jy = 0, tJump = false;
 // Camera: near, far, first person (2). EYES = place of the eyes in each vehicle: left, up, forward. There are no cabins and bodies are only drawn from outside, so the eyes are at the windscreen, where the bonnet is seen as a whole
 const EYES = { hatch: [.3, 1.42, .8], estate: [.3, 1.42, 1], hybrid: [.3, 1.38, .8], van: [.4, 1.95, 1.6], tractor: [0, 2.05, .42], fire: [.6, 2.1, 2.6], glider: [0, 1.1, 1.2] };
 let fpOn = false; const tilt = p => clamp(p, camMode === 2 ? -1.2 : -.25, 1.2), nextCam = () => { if (!playing) return; camMode = (camMode + 1) % 3; pitch = camMode === 2 ? .04 : .28; say(['Kamera: nah', 'Kamera: weit', 'Kamera: aus den Augen'][camMode], 1.2); };
@@ -155,7 +155,7 @@ function pad(dt) { const g = navigator.getGamepads && [...navigator.getGamepads(
 // Phone: the screen stays on while playing
 let lockS = null; const awake = async () => { if (!touch || !navigator.wakeLock) return; try { if (playing && !paused && !document.hidden) { if (!lockS || lockS.released) lockS = await navigator.wakeLock.request('screen'); } else if (lockS) { const l = lockS; lockS = null; await l.release(); } } catch (e) {} }; document.addEventListener('visibilitychange', () => awake());
 addEventListener('keyup', e => { key[e.code] = 0; if (e.key === 'Meta') for (const k in key) key[k] = 0; /* macOS does not report keys that are let go while Cmd is held */ }); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
-{ let id = null; const s = $('stick'), mv = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } jx = x; jy = -y; $('knob').style.transform = `translate(${x * 40}px,${y * 40}px)`; }; const up = e => { if (e.pointerId !== id) return; id = null; jx = jy = 0; $('knob').style.transform = ''; }; s.onpointerdown = e => { id = e.pointerId; s.setPointerCapture(id); mv(e); }; s.onpointermove = e => e.pointerId === id && mv(e); s.onpointerup = s.onpointercancel = up; }
+{ let id = null, r; const s = $('stick'), mv = e => { let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } jx = x; jy = -y; $('knob').style.transform = `translate(${x * 40}px,${y * 40}px)`; }; const up = e => { if (e.pointerId !== id) return; id = null; jx = jy = 0; $('knob').style.transform = ''; }; s.onpointerdown = e => { id = e.pointerId; r = s.getBoundingClientRect(); s.setPointerCapture(id); mv(e); }; s.onpointermove = e => e.pointerId === id && mv(e); s.onpointerup = s.onpointercancel = up; }
 // Desktop: the mouse is captured for looking around. Escape frees it, which pauses the game. Where the browser refuses, dragging still works
 const locked = () => document.pointerLockElement === $('gl'); let freed = -1e9, skipM = 0;
 function grab(again = 1) { const c = $('gl'); if (touch || !c.requestPointerLock || locked()) return; const no = () => { if (!playing || paused || locked()) return; if (again) setTimeout(() => { if (playing && !paused) grab(0); }, 1400); else say('Ins Bild klicken, um dich mit der Maus umzusehen.', 4); }; try { const p = c.requestPointerLock(); if (p && p.catch) p.catch(no); } catch (e) { no(); } }
@@ -332,7 +332,7 @@ function fly(v, iy, ix, dt) {
 let T = 0; const camP = new THREE.Vector3(), look = new THREE.Vector3();
 function step(dt) {
   if (!playing && TI && !(window.DIAG && !DIAG.has('wet'))) GU.uWet.value = 1; T += dt; GU.uTime.value = T; if (live) { tod = tod0 + (Date.now() - t0) / 864e5; if (tod >= 1) syncClock(); } else if (playing) { tod += dt / 900; if (tod >= 1) tod -= 1; }
-  let ix = jx + padX + (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), iy = jy + padY + (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0); ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1); if (!playing) ix = iy = 0; if (ride) { if (Math.abs(ix) < .12) ix = 0; if (Math.abs(iy) < .15) iy = 0; }
+  let ix = jx + padX + (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), iy = jy + padY + (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0); ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1); if (!playing) ix = iy = 0; if (ride && ride.t !== 'glider') { ix = dead(ix, .12); iy = dead(iy, .15); } else if (ride) { if (Math.abs(ix) < .12) ix = 0; if (Math.abs(iy) < .15) iy = 0; } /* the glider circles with small, exact angles */
   const hold = playing && (key.Space || tJump), wet = FIRE.hose, jump = hold && !wet; dragT -= dt;
   if (!ride) {
     const m = Math.min(1, Math.hypot(ix, iy)), run = key.ShiftLeft || key.ShiftRight || (touch && m > .92), sp = m * (run ? 8.2 : 4.2);

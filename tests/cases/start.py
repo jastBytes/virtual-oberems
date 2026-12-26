@@ -159,6 +159,8 @@ check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200
 
 ph = page(390, 780, phone=True, full=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
+stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
+check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
 check("phone: neither loading model nor evening before the start", ph.evaluate("!TI && !document.getElementById('pre') || !TI && PRE.n === 0"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
