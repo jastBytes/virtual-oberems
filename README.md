@@ -40,7 +40,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
-- Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Stürzt das Spiel auf einem Handy beim Laden ab, startet es von selbst darin
+- Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 
 ## Starten

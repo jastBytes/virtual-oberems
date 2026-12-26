@@ -251,6 +251,15 @@ for old in (1, 0):
     ph.evaluate(f"S.painted = {old}; delete S.lite; save()"); reload(lambda: ph.reload())
     check(f"phone: old save with painted = {old}", ph.evaluate("LITE && S.painted === undefined ? 1 : S.painted === undefined ? 0 : -1") == old, ph.evaluate("[LITE, S.lite, S.painted]"))
 
+# Xbox: looks like a desktop but has little memory, so it starts in economy mode. Another choice counts, until the start fails with it
+xb = page(480, 300); xb.context.new_cdp_session(xb).send("Network.setUserAgentOverride", {"userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"})
+def again():
+    xb.reload(); xb.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
+xb.evaluate("localStorage.removeItem('emsbachtal')"); again(); check("xbox: starts in economy mode", xb.evaluate("LITE && !touch && $('selQ').value === 'lite'"))
+xb.evaluate("S.lite = 0; S.q = 1; save()"); again(); check("xbox: another quality can be picked", xb.evaluate("!LITE && S.q === 1 && localStorage.getItem('emsbachtal-try') === '1'"))
+xb.evaluate("removeEventListener('pagehide', LOOKOK)"); again(); check("xbox: economy mode after a failed start", xb.evaluate("LITE && S.lite === 1"))
+xb.evaluate("quality(0); endTitle(); step(1 / 30); paint()"); xb.screenshot(path=str(OUT / "xbox.png")); xb.context.close()
+
 # Progress while loading: the size it counts with fits the files, otherwise the bar stands still or jumps
 import re
 real = sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d", "mat_n", "leaf", "sky", "cars", "bus", *(f"people{i}" for i in range(9))]), "cars.bin", "people.bin", "animals.bin"])
