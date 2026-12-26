@@ -24,7 +24,8 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 ## Was drin ist
 
-- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 3 km Umgebung bis zum römischen Limes
+- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 3 km Umgebung bis zum römischen Limes und Blick auf den Feldberg in der Ferne
+- Felder, auf denen je nach Jahreszeit Getreide oder Raps wächst
 - Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
@@ -63,7 +64,7 @@ Dann <http://localhost:8000> öffnen.
 | W A S D | Bewegen, Lenken |
 | Umschalt / Leertaste | Rennen / Springen, Bremsen |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
-| C / H | Kamera / Hupe, im Löschfahrzeug Blaulicht und Sirene |
+| C / H | Kamera / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
 | Leertaste oder Maustaste halten | am Schlauch: löschen |
 | T / N | Uhrzeit / Wetter (klar, Regen, Schnee, Nebel, Gewitter) |
 | F | Foto |
@@ -91,7 +92,7 @@ Mehr dazu in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/DATA.md](doc
 
 ```bash
 pip install -r tests/requirements.txt && playwright install chromium
-python3 tests/run.py            # alles, etwa 10 Minuten ohne Grafikkarte
+python3 tests/run.py            # alles, ohne Grafikkarte über 20 Minuten
 python3 tests/run.py start sky  # nur einzelne
 ```
 
@@ -99,7 +100,7 @@ python3 tests/run.py start sky  # nur einzelne
 
 - Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
-- Der Busfahrplan hat den Stand vom Dezember 2026 und gilt für Schultage, in den Ferien weicht er ab. Es fahren höchstens zwei Busse gleichzeitig.
+- Der Busfahrplan hat den Stand vom Dezember 2026, mit eigenen Zeiten für Samstage und für Sonn- und Feiertage. Werktags gelten die Zeiten eines Schultags, in den Ferien weichen sie ab. Es fahren höchstens zwei Busse gleichzeitig.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
 ## Lizenz
@@ -107,9 +108,11 @@ python3 tests/run.py start sky  # nur einzelne
 | Teil | Lizenz |
 |---|---|
 | Programmcode, Werkzeuge, Dokumente | [MIT](LICENSE) |
-| Weltdaten `game/data.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
-| Gemalte Bodenkarten `game/map.jpg`, `game/n*.jpg`, `game/p*.jpg`, `game/v.jpg` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
-| Texturen und Modelle | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Weltdaten `game/data.json`, `game/fields.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
+| Gemalte Bodenkarten `game/map.jpg`, `game/l*.jpg`, `game/n*.jpg`, `game/p*.jpg`, `game/s*.jpg`, `game/v.jpg`, Umland `game/far.*`, Tiere `game/animals.bin` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Materialien `game/mat_*.webp`, `game/leaf.webp`, `game/sky.webp` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Autos und Bus `game/cars.*`, `game/bus.webp` | CC0 1.0 und MIT |
+| Figuren `game/people*` | [MIT](game/rocketbox-LICENSE.txt) |
 | Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
 
 Alle Quellen mit den nötigen Vermerken stehen in [CREDITS.md](CREDITS.md) und im Spiel unter „Quellen und Datenschutz“. Die Zuordnung je Datei ist in [REUSE.toml](REUSE.toml) festgehalten. Wer das Spiel weitergibt, muss diese Vermerke sichtbar lassen.
