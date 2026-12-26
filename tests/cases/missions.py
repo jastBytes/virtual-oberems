@@ -61,3 +61,7 @@ check("Zacken-Beilstein-Steig", r[0], r)
 check("gate shuts and opens", pg.evaluate("""(() => { if (cur) finish(false); ride = null; resetV(LF10); const p = (u, v) => { [P.x, P.z] = FIRE.at(u, v); sim(3); }; p(60, 60); const shut = FIRE.open === 0 && collide({ x: FIRE.at(5, 5.5)[0], z: FIRE.at(5, 5.5)[1] }, .3); p(5, 9); const [x, z] = FIRE.at(5, 5.5), free = FIRE.open === 1 && !collide({ x, z }, .3); return shut && free; })()"""))
 check("blue light and siren", pg.evaluate("(() => { ride = LF10; const o = []; for (let i = 0; i < 3; i++) { horn(); o.push(FIRE.siren); } ride = null; return o.join(); })()") == "1,2,0")
 check("houses that burn are in the village, on a street", pg.evaluate("FIRE.homes.length > 150 && FIRE.homes.every(h => inVill(h.x, h.z) && h.n)"))
+
+# A sign without its light ground is a plain disc: a symbol that forgets beginPath() fills all of it
+plain = pg.evaluate("""Object.keys(ICON).filter(k => { const D = signTex(k, '#ffd23f').image.getContext('2d').getImageData(0, 0, 256, 256).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 250 && D[i + 1] > 240 && D[i + 2] > 220) n++; return n < 12000 || n > 27000; })""")
+check("every mission sign shows its symbol on a light ground", not plain and pg.evaluate("MIS.every(m => ICON[m.id] || m.id === 'rfl')"), plain)
