@@ -57,4 +57,4 @@ reuse lint                                   # licence of every file is declared
 1. `node --check` passes for the changed files.
 2. The matching test cases pass. For changes to the world, roads or vehicles: `roads traffic missions`.
 3. You looked at a rendered picture of the change, on desktop and phone if both are affected.
-4. Docs and credits are up to date. When the look of the game changes, so do the pictures in `README.md`: `tests/run.py readme`, look at them, copy them to `docs/images/`.
+4. Docs and credits are up to date, also the names of menu items and reports quoted in `.github/ISSUE_TEMPLATE/`. When the look of the game changes, so do the pictures in `README.md`: `tests/run.py readme`, look at them, copy them to `docs/images/`.

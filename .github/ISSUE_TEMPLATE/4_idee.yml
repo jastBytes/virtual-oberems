@@ -1,0 +1,23 @@
+name: Idee oder Wunsch
+description: Etwas Neues für das Spiel, eine Verbesserung oder eine Frage.
+title: "Idee: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Was wünschst du dir?
+      description: Beschreib, was man im Spiel sehen oder tun könnte. Bitte eine Idee pro Meldung.
+      placeholder: "Im Winter könnte man am Hang Schlitten fahren: hochlaufen, Aktion drücken, lenken wie beim Traktor."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Was wird dadurch besser?
+      description: Zum Beispiel, was dir heute fehlt oder was dich stört.
+  - type: textarea
+    id: more
+    attributes:
+      label: Ort, Skizzen, Quellen
+      description: Gehört die Idee zu einer Stelle im Dorf? Bilder und Daten nur, wenn sie frei verwendbar sind, mit Link und Lizenz. Bitte nichts aus Google Maps, Google Earth oder Street View, keine Fotos von Privathäusern und keine Namen von Bewohnern.

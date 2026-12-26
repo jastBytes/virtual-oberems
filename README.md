@@ -103,6 +103,17 @@ python3 tests/run.py start sky  # nur einzelne
 - Der Busfahrplan hat den Stand vom Dezember 2026, mit eigenen Zeiten für Samstage und für Sonn- und Feiertage. Werktags gelten die Zeiten eines Schultags, in den Ferien weichen sie ab. Es fahren höchstens zwei Busse gleichzeitig.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
+## Fehler melden und mitmachen
+
+Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? [Hier melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen durch die nötigen Angaben. Am meisten helfen:
+
+1. **Ein Bild:** Taste F oder „Foto“, dann stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
+2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
+3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
+4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“.
+
+Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer selbst etwas ändern will, findet die Regeln in [AGENTS.md](AGENTS.md).
+
 ## Lizenz
 
 | Teil | Lizenz |

@@ -1,0 +1,104 @@
+name: Fehler im Spiel
+description: Etwas sieht falsch aus oder verhält sich falsch, zum Beispiel ein Auto im Haus, eine Mission, die hängt, oder ein Knopf ohne Wirkung.
+title: "Fehler: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Ein Fehler lässt sich beheben, wenn man ihn **wiederfindet**. Am meisten helfen: **ein Bild, der genaue Ort und die Schritte dorthin.**
+
+        Bitte ein Fehler pro Meldung. Lade die Seite vorher einmal neu: Vielleicht ist er schon behoben.
+        Stürzt das Spiel ab, startet es nicht oder ruckelt es? Dann nimm bitte das Formular [„Absturz, Ladefehler oder Ruckeln“](https://github.com/jastBytes/virtual-oberems/issues/new?template=2_absturz.yml).
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist falsch, und was hättest du erwartet?
+      description: |
+        Beschreibe, was du siehst, nicht nur, dass etwas „nicht geht“.
+
+        ❌ „Der Bus ist kaputt.“
+        ✅ „Der Bus 223 fährt an der Haltestelle durch das Wartehäuschen. Er müsste davor auf der Straße halten.“
+      placeholder: |
+        Ich sehe: …
+        Erwartet hätte ich: …
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Wo im Spiel?
+      description: |
+        Am besten: Menü öffnen (Escape, M oder „Menü“), Seite „Karte“, nah heranzoomen und einen Screenshot mit dem Punkt „Du“ hier hineinziehen. Sonst Straße und etwas Auffälliges in der Nähe, dazu die Blickrichtung.
+        Hat der Fehler mit dem Ort nichts zu tun, schreib „überall“ oder den Namen der Mission oder Menüseite.
+      placeholder: "Hauptstraße, vor dem Deutschen Haus, Blick zum Brunnen"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte bis zum Fehler
+      description: Schreib es so, dass jemand es nachspielen kann, der nicht dabei war. Dazu gehört auch, ob du läufst, fährst oder fliegst und welche Kamera an ist (nah, weit, aus den Augen).
+      placeholder: |
+        1. Am Dorfplatz in das Auto einsteigen
+        2. Die Hauptstraße entlangfahren, Kamera „weit“
+        3. Vor dem Brunnen anhalten und aussteigen
+        4. Die Figur steht im Auto statt daneben
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: Wie oft passiert es?
+      description: Probier es bitte noch einmal, wenn du kannst.
+      options:
+        - Jedes Mal
+        - Manchmal
+        - Bisher einmal
+        - Nicht noch einmal probiert
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Bild oder kurzes Video
+      description: |
+        Einfach hier hineinziehen oder einfügen, am Handy auf das Feld tippen und die Datei anhängen.
+
+        - **Etwas in der Welt sieht falsch aus:** Taste F oder „Foto“. Auf der Postkarte stehen Ort, Datum und Uhrzeit des Spiels schon drauf.
+        - **Anzeige, Knöpfe oder Menü:** ein normaler Screenshot, sie fehlen auf der Postkarte.
+        - **Etwas bewegt sich falsch, flackert oder springt:** ein paar Sekunden Video.
+
+        Bitte prüfe, dass sonst nichts Privates zu sehen ist. Die Meldung ist öffentlich.
+  - type: input
+    id: device
+    attributes:
+      label: Gerät und Browser
+      description: Mit Version, wenn du sie kennst. Bei Problemen mit der Steuerung auch, womit du spielst (Tastatur, Touch, Gamepad und welches).
+      placeholder: "Pixel 8, Android 16, Chrome 143, Touch"
+    validations:
+      required: true
+  - type: dropdown
+    id: quality
+    attributes:
+      label: Grafikqualität
+      description: Menü → Einstellungen → Grafik → Qualität. Viele Bildfehler gibt es nur in einer Stufe.
+      options:
+        - maximal
+        - schön
+        - sparsam
+        - Sparmodus
+        - Weiß ich nicht
+    validations:
+      required: true
+  - type: input
+    id: world
+    attributes:
+      label: Uhrzeit, Wetter und Jahreszeit im Spiel
+      description: Wichtig bei allem, was mit Licht, Schatten, Regen, Schnee, Pflanzen, Tieren oder dem Bus zu tun hat. Schreib dazu, was du im Menü selbst eingestellt hast.
+      placeholder: "22:10 Uhr, Regen (selbst gewählt), Winter nach Datum"
+  - type: textarea
+    id: more
+    attributes:
+      label: Sonst noch etwas?
+      description: Zum Beispiel, seit wann es auftritt, was du schon probiert hast oder ob eine andere Grafikstufe hilft. Wer sich auskennt, kann rote Meldungen aus der Browserkonsole (F12) einfügen.
