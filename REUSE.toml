@@ -28,6 +28,20 @@ precedence = "override"
 SPDX-FileCopyrightText = "OpenStreetMap contributors"
 SPDX-License-Identifier = "ODbL-1.0"
 
+# Contains departures (BUST) from gtfs.de, data of DELFI e.V.
+[[annotations]]
+path = "game/bus.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Jan Steffen and contributors", "gtfs.de, DELFI e.V. CC BY 4.0, data shortened"]
+SPDX-License-Identifier = "MIT AND CC-BY-4.0"
+
+# Contains counts of animals by month (SIGHT) from NABU|naturgucker, https://doi.org/10.15468/uc1apo
+[[annotations]]
+path = "game/ambient.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Jan Steffen and contributors", "naturgucker.de: NABU|naturgucker CC BY 4.0, data summarised"]
+SPDX-License-Identifier = "MIT AND CC-BY-4.0"
+
 # The skyline of the panorama board (PANO) comes from Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); heights and places of the summits from Wikidata (CC0)
 [[annotations]]
 path = "game/places.js"

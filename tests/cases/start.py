@@ -70,6 +70,18 @@ E("for (let i = 0; i < 2400; i++) birds.update(1 / 30, BS({ x: CF.at[0] + 60, z:
 E("GLB = TH[1]; for (let i = 0; i < 900; i++) birds.update(1 / 30, BS({ x: GLB[0], y: H(...GLB) + 200, z: GLB[1], fast: true, air: true }))"); check("buzzards circle in the thermal of the glider", E("(b => Math.hypot(b.x - GLB[0], b.z - GLB[1]) < 60 && Math.abs(b.y - H(...GLB) - 214) < 25)(birds.soar[1])"))
 E("birds.update(.03, BS({ sun: -.5 }))"); check("no birds at night", E("Array.from(birds.mesh.geometry.attributes.iC.array).every((v, i) => i % 4 < 3 || v === 0) && Array.from(birds.mesh.geometry.attributes.iP.array).every(Number.isFinite)"))
 
+# Animals: cranes cross in a wedge, the woodpecker sits on a trunk, squirrels flee up a tree, the fox comes in the dark only
+E("Object.assign(birds.crane, { on: 0, wait: 0, n: 99 }); window.CC = []; for (let i = 0; i < 4500; i++) { birds.update(1 / 30, BS({ x: 0, y: H(0, 0), z: 0 })); if (birds.crane.on) CC.push(birds.crane.B.filter(b => !b.off).every(b => Number.isFinite(b.y) && b.y > H(b.x, b.z) + 20)); }")
+check("cranes pass over", E("CC.length > 1000 && CC.every(Boolean) && birds.crane.c > 9"), E("[CC.length, birds.crane.c]"))
+E("window.WP = spot([700, 200], 1, 1); window.WS = o => ({ x: WP[0], y: H(...WP), z: WP[1], yaw: 0, fast: false, air: false, sun: .5, rain: 0, ...o }); for (let i = 0; i < 3000 && birds.pecker.off; i++) birds.update(1 / 30, WS())")
+check("woodpecker sits on a trunk", E("(q => !q.off && world.TL.some(t => !t[5] && Math.hypot(t[0] - q.x, t[1] - q.z) < 1) && q.y > H(q.x, q.z) + 2)(birds.pecker)"))
+E("for (let i = 0; i < 9000 && !WILD.A.some(q => q.s === 'sit'); i++) WILD.update(1 / 30, WS()); window.SQ = WILD.A.find(q => q.s === 'sit')")
+check("squirrel sits in the wood", E("!!SQ && Math.abs(SQ.y - H(SQ.x, SQ.z)) < .3 && SQ.g.visible"))
+E("{ window.SU = 0; const p = WS({ x: SQ.x + 2, z: SQ.z }); for (let i = 0; i < 300; i++) { WILD.update(1 / 30, p); SU = Math.max(SU, SQ.y - H(SQ.x, SQ.z)); } }"); check("squirrel runs up its tree", E("SU > 6 && !SQ.g.visible"), E("SU"))
+check("no fox by day", E("WILD.F.s === 'off'")); E("for (let i = 0; i < 3000 && WILD.F.s === 'off'; i++) WILD.update(1 / 30, WS({ x: -300, z: -560, sun: -.3 })); for (let i = 0; i < 60; i++) WILD.update(1 / 30, WS({ x: -300, z: -560, sun: -.3 }))")
+check("fox trots in the dark", E("WILD.F.s === 'on' && Math.abs(WILD.F.y - surf(WILD.F.x, WILD.F.z)) < .2 && WILD.F.g.visible"))
+check("every voice has sightings", E("Object.values(SIGHT).every(c => c.length === 12 && c.some(Boolean)) && [0, 1, 2, 3].every(s => sighted('tit', s) > 0)"))
+
 # Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
 pg.set_viewport_size({"width": 480, "height": 300}); E("quality(2)")  # from here on the picture counts, a small one will do
 E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")

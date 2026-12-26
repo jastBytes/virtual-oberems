@@ -13,6 +13,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `Y` | Sheds, garages, carports, annexes missing in `B`: x, z, width, depth, turn, height of eaves and ridge, roof colour, 1 = open roof on posts |
 | `hg` | Hedges: both ends and height |
 | `W` | Retaining walls: both ends and height of the step, high side to the right |
+| `fn` | Field names: name, place of the label, outlines |
 | `A`, `X` | House numbers and cadastral building parts |
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
@@ -59,6 +60,10 @@ python3 ../build.py                # and so on
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
 | 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
 | 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
+| 7c2 | `names.py` | Field names of the ALKIS parcels, merged by name -> `fn` in `data.json` (needs `alkis/parcels.xml`). Parcel numbers are not kept |
+| 7c3 | `routes.py` | Marked hiking routes and the surface of the tracks -> `routes`, `trk` in `osm.json` (needs `paths.osm`; repeat after changes to the roads, `trk` has one letter for each of them) |
+| 7c4 | `animals.py` | Sightings of animals per kind and month (GBIF) -> prints `SIGHT` for `ambient.js`. Needs no other step |
+| 7c5 | `bus_times.py` | Departures of the buses (free GTFS feed of gtfs.de, 263 MB) -> prints `BUST` for `bus.js`. Needs no other step, repeat after a change of the timetable |
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 7g | `strip.py north land`, `strip.py north paint`, the same with `south` | The strips z -1424 to -848 and z 688 to 1072, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg` and `s0`-`s3.jpg`, top and bottom of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`, in the south with 688) is at the top of the script |
