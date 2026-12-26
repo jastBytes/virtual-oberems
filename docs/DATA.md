@@ -24,7 +24,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `hs` | Ground with a node every metre, in groups (streams, village, tracks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
 | `wood`, `sied`, `air`, `rocks` | Forest, settlement, airfield, rocks |
 
-`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
+`game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table, a lounger and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
 
 `game/fields.json` is a list of the arable fields: crop `c` (`w` wheat, `b` barley, `r` rapeseed, `h` oats; invented), direction of the rows `a`, rings `p` (outline, then holes). The outlines are the arable land of the ALKIS land use, without roads, trees, airfield and substation.
 
@@ -61,10 +61,15 @@ python3 ../build.py                # and so on
 | 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
+| 7g | `north.py land`, `north.py paint` | The strip z -1424 to -848, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg` and the top of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`) is at the top of the script |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 | 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after `objects.py` and after changes to houses, roads or fields |
 
 **Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture.
+
+**Size of the map.** x -1584 to 1488, z -1424 to 688. The first map ended at z -848. The strip north of it has simple houses only (outlines from basemap.de, heights from the surface model), no parcels, fences or house numbers. Colours and windows of these houses and the crops are invented.
+
+**Loungers.** Two wooden loungers of the same kind, built after photos taken by a resident, which are not in the repo. The one in the north ("Weitblick") is in OpenStreetMap, its heading comes from the pylons in the photo. The one at the glider field ("Himmelsliege") is not: its place comes from the photo (village, pylons, junction of the tracks) and the orthophoto, so it may be a few metres off (`HIMMEL` in `places.js`). The words are really cut into the frame. The size of the slats, the piles of logs and the shrubs follow the photos roughly.
 
 **Streams.** The rough course comes from OpenStreetMap, basemap.de and the ALKIS water areas, the exact one is the cheapest way through the lowest ground of the 1 m terrain model. The height of the water is the measured ground in the bed (the laser does not see through water), smoothed so that it only falls. The width is measured, but at least 1.4 m, because a node every metre shows no less. Pipes: OpenStreetMap, and wherever a street or track crosses. The depth of the water (up to 25 cm), the stones, the strip of earth along the shore, the shape of the pipe ends with their railings and whether the small ditches carry water are invented.
 

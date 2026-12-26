@@ -9,7 +9,7 @@
 import os,sys,json,math,time,urllib.request,numpy as np,cv2,mapbox_vector_tile as mvt
 from concurrent.futures import ThreadPoolExecutor
 from pyproj import Transformer as T
-E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-848,688; D=9600; GAME='../../../game/'
+E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-1424,688; D=9600; GAME='../../../game/'
 CX,CZ,HX,HZ=(X0+X1)/2,(Z0+Z1)/2,(X1-X0)/2,(Z1-Z0)/2
 GRIDS=[(32,1024,.25),(96,3072,.5),(256,D,1)] # cell, how far beyond the map edge, unit of the heights
 BAND,TREE=264,12                             # strip with single trees
@@ -73,7 +73,7 @@ for r in road: cv2.polylines(RM,[np.int32(((r-[X0-D,Z0-D])/W-.5)*16)],False,255,
 RT=np.zeros((nh,nw),np.uint8)
 for r in road: cv2.polylines(RT,[np.int32(((r-[X0-D,Z0-D])/W-.5)*16)],False,255,3,cv2.LINE_8,4)
 # --- colours like those of the painted ground inside the map
-IN=np.vstack([np.hstack([cv2.imread(f'{GAME}p{i}{j}.jpg') for i in range(4)]) for j in (0,1)]); IN=cv2.resize(IN,(int(2*HX/W),int(2*HZ/W)),interpolation=cv2.INTER_AREA).astype(np.float32); ih,iw=IN.shape[:2]; o=int(D/W); jj,ii=np.meshgrid(np.arange(nh),np.arange(nw),indexing='ij'); inn=(slice(int((nh-ih)/2),int((nh-ih)/2)+ih),slice(int((nw-iw)/2),int((nw-iw)/2)+iw))
+IN=np.vstack([np.hstack([cv2.imread(f'{GAME}{q}.jpg') for q in row]) for row in ([f'n{i}' for i in range(4)],[f'p{i}0' for i in range(4)],[f'p{i}1' for i in range(4)])]); I2=IN; IN=cv2.resize(IN,(int(2*HX/W),int(2*HZ/W)),interpolation=cv2.INTER_AREA).astype(np.float32); ih,iw=IN.shape[:2]; o=int(D/W); jj,ii=np.meshgrid(np.arange(nh),np.arange(nw),indexing='ij'); inn=(slice(int((nh-ih)/2),int((nh-ih)/2)+ih),slice(int((nw-iw)/2),int((nw-iw)/2)+iw))
 G=cv2.medianBlur(A.astype(np.uint8),3).astype(np.float32); lum=G.mean(2); clear=np.clip((cv2.GaussianBlur(lum,(0,0),1.5)-92)/22,0,1); wood=cv2.GaussianBlur(F,(0,0),.7).astype(np.float32)/255
 def fit(m): # colour here = matrix * colour of the photo; the variance that the fit loses is given back
     q=np.c_[G[inn][m],np.ones(m.sum())]; k=np.linalg.lstsq(q,IN[m],rcond=None)[0]; e=q@k; g=np.minimum(IN[m].std(0)/(e.std(0)+1e-3),1.5); c=e.mean(0); return lambda X:((np.c_[X.reshape(-1,3),np.ones(X.size//3)]@k-c)*g+c).reshape(X.shape)
@@ -117,7 +117,7 @@ def dop4(q): x,n=E0+X0-D2+q[0]*S*W2,N0-(Z0-D2)-q[1]*S*W2; return get(f'dop4_{q[0
 A2=np.zeros((-(-mh//S)*S,-(-mw//S)*S,3),np.uint8)
 for (i,j),p in zip(S2,ThreadPoolExecutor(2).map(dop4,S2)): A2[j*S:j*S+S,i*S:i*S+S]=cv2.imread(p)
 G2=cv2.medianBlur(cv2.pyrMeanShiftFiltering(A2[:mh,:mw],4,14,maxLevel=1),3).astype(np.float32); w2=cv2.GaussianBlur(F2,(0,0),.7).astype(np.float32)/255; o2=np.clip(fo(G2)*(1-w2)[...,None]+fw(G2)*w2[...,None],20,235)
-I2=np.vstack([np.hstack([cv2.imread(f'{GAME}p{i}{j}.jpg') for i in range(4)]) for j in (0,1)]); q=D2//W2; I2=cv2.resize(I2,((X1-X0)//W2,(Z1-Z0)//W2),interpolation=cv2.INTER_AREA).astype(np.float32); jj,ii=np.meshgrid(np.arange(mh),np.arange(mw),indexing='ij'); ci,cj=np.clip(ii,q,mw-q-1),np.clip(jj,q,mh-q-1); d=np.hypot(ii-ci,jj-cj)*W2
+q=D2//W2; I2=cv2.resize(I2,((X1-X0)//W2,(Z1-Z0)//W2),interpolation=cv2.INTER_AREA).astype(np.float32); jj,ii=np.meshgrid(np.arange(mh),np.arange(mw),indexing='ij'); ci,cj=np.clip(ii,q,mw-q-1),np.clip(jj,q,mh-q-1); d=np.hypot(ii-ci,jj-cj)*W2
 dif=(cv2.blur(I2,(3,3))-cv2.blur(o2[q:-q,q:-q].astype(np.float32),(3,3)))[cj-q,ci-q]; o2+=dif*np.clip(1-d/60,0,1)[...,None]**2; o2[q:-q,q:-q]=I2
 o2=(o2+.7*(o2-cv2.GaussianBlur(o2,(0,0),1.6))).astype(np.float32); u,v=(gx-X0+D2)/W2-.5,(gz-Z0+D2)/W2-.5; dd=np.hypot(np.maximum(np.abs(gx-CX)-HX,0),np.maximum(np.abs(gz-CZ)-HZ,0)); t=np.clip((950-dd)/300,0,1)[...,None]
 OUT=remap(o2,u,v)*t+OUT*(1-t); mid=np.clip((np.minimum(HX-np.abs(gx-CX),HZ-np.abs(gz-CZ))-30)/60,0,1)[...,None]; OUT=OUT*(1-mid)+cv2.GaussianBlur(OUT.astype(np.float32),(0,0),25)*mid # inside the map nobody sees it

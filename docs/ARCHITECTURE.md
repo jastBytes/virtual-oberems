@@ -26,7 +26,7 @@
 | `data.json`, `osm.json`, `fields.json` | World data, see [DATA.md](DATA.md) |
 | `far.bin`, `far.webp` | Heights, forest and colours of the land around the map, see [DATA.md](DATA.md) |
 | `cars.bin`, `cars.webp`, `bus.webp`, `people.bin`, `people0-8.webp` | Cars and people, made by `tools/models/` |
-| `map.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, eight tiles, detail of the village |
+| `map.jpg`, `n*.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, four tiles in the north, eight tiles, detail of the village |
 | `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds |
 | `three-r188.js` | Three.js as one global script |
 
