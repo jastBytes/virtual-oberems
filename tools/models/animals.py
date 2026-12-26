@@ -85,7 +85,7 @@ for th in TH:
     for g_ in (.25, .5, .75, 1): fp.append([.45 + np.cos(th) * R_ * g_, 0, -.12 + np.sin(th) * R_ * g_])
 fp = np.array(fp); fc = WC[cKDTree(WP[:, [0, 2]]).query(fp[:, [0, 2]], 3)[1]].mean(1); ff = [q for i in range(48) for j in range(3) for a, b in [(i * 4 + j, (i + 1) % 48 * 4 + j)] for q in ([a, a + 1, b + 1], [a, b + 1, b])] + [[i * 4, (i + 1) % 48 * 4, 0] for i in range(1, 47)]; ff = np.array(ff)
 if normals(fp, ff)[:, 1].sum() > 0: ff = ff[:, ::-1]
-# the same wing with few triangles, for weak devices
+# the same wing with few triangles, for phones
 lp, lf, RIM = [[.45, 0, -.12]], [], 32
 for i in range(RIM):
     th = i / RIM * 2 * np.pi; k = near(ang(WP), th) < .045; R_ = max(rad(WP)[k].max(initial=0), np.interp(th, np.append(TH, np.pi) % (2 * np.pi), np.append(rad(fp[3::4]), rad(fp[3:4])), period=2 * np.pi)); a, b = 1 + i * 2, 1 + (i + 1) % RIM * 2; lf += [[0, b, a], [a, b, a + 1], [b, b + 1, a + 1]]
@@ -223,7 +223,7 @@ for ci, a in enumerate(g.j["animations"]):
     for s_ in range(m_): t = dur * s_ / m_; fr.append([at_(k, "rotation", t, N_[k].get("rotation", [0, 0, 0, 1])) for k in jo]); mv.append([at_(k, "translation", t, N_[k].get("translation", [0, 0, 0])) for k in jo])
     feet = np.array([[g.pose(ci, dur * s_ / m_)[k][:3, 3] for k in jo] for s_ in range(m_)]); low = np.argsort(feet[..., 1].mean(0))[:4]; v_ = np.diff(feet[:, low], axis=0, append=feet[:1, low]) * m_ / dur; on = feet[:, low, 1] < feet[:, low, 1].min(0) + .25 * np.ptp(feet[:, low, 1], axis=0); print("ground speed", a["name"], np.median(-v_[..., 2][on]), "units/s"); mv = np.array(mv); moving = [i for i in range(B) if np.ptp(mv[:, i], axis=0).max() > 1e-3]; print("moving", moving); clips[a["name"]] = (dur, m_, np.array(fr), moving, mv[:, moving])
 
-# ---- the birds once more with few triangles, for the economy mode
+# ---- the birds once more with few triangles, for phones
 small = True
 for k, w in dict(crow=lambda: wings(black, .07, .3, .2, 1.05, 1.15, 0), sparrow=lambda: wings(brown, .07, .2, .17, .78, 1.2, 0), crane=lambda: wings(grey, .03, .27, .1, .75, .92, 0), buzzard=lambda: wings(bw, .075, .275, .23, 1.12, 1.12, 0, .1), kite=lambda: wings(kw, .075, .275, .23, 1.3, .92, 0, .1), pecker=lambda: []).items():
     P, C, F, T = A[k]; A[k + "_s"] = join(*[(thin(*used(P, C, F[T[F[:, 0]] == g_]), n_), g_) for g_, n_ in ((0, 440), (2, 110)) if (T == g_).any()], *w())

@@ -17,7 +17,7 @@
 | `stars.js` | Star catalogue, planet positions, star shader |
 | `bus.js` | Buses: model, departures, stops, public holidays |
 | `ambient.js` | Sounds of the surroundings: birds, crickets, leaves, water, sheep, church bell |
-| `birds.js` | Birds you can see: sparrows, crows, buzzards, red kites, cranes, a woodpecker. Shapes from `animals.bin`, one draw call per kind; the economy mode uses the simple ones (`_s`) |
+| `birds.js` | Birds you can see: sparrows, crows, buzzards, red kites, cranes, a woodpecker. Shapes from `animals.bin`, one draw call per kind; phones use the simple ones (`_s`) |
 | `wild.js` | Squirrels in the wood and a fox in the dark |
 | `weather.js` | Morning fog and thunderstorm: when they come, light, lightning, thunder |
 | `fire.js` | Fire engine, gate of the station, mission „Feueralarm“: burning house, hose, water, siren |
