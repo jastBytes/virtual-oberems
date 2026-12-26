@@ -1,4 +1,4 @@
-import shapely,json,math,pickle,numpy as np
+import shapely,json,math,numpy as np
 from shapely.geometry import LineString,Point
 U=shapely.from_wkb(open('stages/roadarea.wkb','rb').read()); D=json.load(open('../../../game/data.json'))
 for r in D['r']:

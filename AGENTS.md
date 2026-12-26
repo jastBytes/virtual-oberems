@@ -4,7 +4,7 @@ Guide for coding agents and new contributors. `README.md` is for players, `docs/
 
 ## Project in one paragraph
 
-Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no build step. `game/` is what gets deployed. World data is generated from open geodata by the scripts in `tools/pipeline/` and committed, so the game runs without them.
+Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no build step. `game/` is what gets deployed, once the tests on `main` are green. World data is generated from open geodata by the scripts in `tools/pipeline/` and committed, so the game runs without them.
 
 ## Commands
 

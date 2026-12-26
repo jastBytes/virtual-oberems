@@ -1,5 +1,5 @@
 # Garden vegetation and pools from the 20 cm orthophotos (RGB + infrared): crowns, shrubs, hedges on parcel lines, pools -> data.json
-import json,math,collections,numpy as np,cv2,os,sys
+import json,math,collections,numpy as np,cv2,os
 P='../../../game/data.json'; D=json.load(open(P)); i0,i1,j0,j1=3,6,0,4; X0,Z0=-1584+i0*320,-848+j0*320; W,H=(i1-i0+1)*1600,(j1-j0+1)*1600
 def mos(d): return np.vstack([np.hstack([cv2.imread(f'{d}/{i}_{j}.jpg') if os.path.exists(f'{d}/{i}_{j}.jpg') else np.zeros((1600,1600,3),np.uint8) for i in range(i0,i1+1)]) for j in range(j0,j1+1)])
 rgb,cir=mos('d20'),mos('c20'); have=rgb.any(2)

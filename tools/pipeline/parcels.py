@@ -1,8 +1,8 @@
 # Parcel boundaries and street areas from ALKIS (HVBG) -> fence lines and real street widths. No parcel ids are kept.
-import json,math,re,numpy as np,collections
+import json,re,numpy as np,collections
 from lxml import etree
-from shapely.geometry import Polygon,LineString,Point,box
-from shapely.ops import unary_union,linemerge
+from shapely.geometry import Polygon,LineString
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 E0,N0=457547.5,5565148.87; G='{http://www.opengis.net/gml/3.2}'
 def feats(f):

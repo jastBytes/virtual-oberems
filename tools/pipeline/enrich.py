@@ -1,7 +1,7 @@
 # Merges roof findings, addresses and cadastral building parts into data.json (run after lod2.py and roofs.py)
-import json,re,collections
+import json,collections
 from lxml import etree
-from shapely.geometry import Polygon,Point
+from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 E0,N0=457547.5,5565148.87; L=lambda e:etree.QName(e).localname; P='../../../game/data.json'; D=json.load(open(P)); R=json.load(open('roofs.json')); B=D['B']; assert len(R)==len(B)
 D['R']=[[[r[0],r[1],r[2],r[3],r[4][:3]] if r[3] else [r[0],r[1],r[2]] for r in q] for q in R]

@@ -1,19 +1,21 @@
-# Publishes game/ to GitHub Pages.
+# Publishes game/ to GitHub Pages, once the tests on main are green.
 name: Pages
 on:
-  push:
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
     branches: [main]
-    paths: ["game/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
-  deploy:
+  deploy: # only a push to main, not a fork whose branch is called main; an older commit never replaces a newer one
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha)
+    concurrency: # here and not above, so that a skipped run does not stop one that publishes
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,9 +1,8 @@
 # Convert open geodata (DOP, basemap.de vector tiles, terrarium DEM) into game data.
 import glob,json,math,collections,numpy as np,cv2,mapbox_vector_tile as mvt
 from pyproj import Transformer as T
-from shapely.geometry import shape,box,Polygon,LineString,Point,MultiPolygon
+from shapely.geometry import shape,box,LineString
 from shapely.ops import unary_union,linemerge,transform,split
-from shapely import affinity
 E0,N0=457547.5,5565148.87; X0,X1,Z0,Z1=-1584,1488,-848,688
 R=20037508.342789244; tr=T.from_crs(3857,25832,always_xy=True)
 def game(x,y,z=None): e,n=tr.transform(x,y); return np.asarray(e)-E0,N0-np.asarray(n)

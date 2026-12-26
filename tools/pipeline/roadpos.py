@@ -1,6 +1,6 @@
-import shapely,json,math,re,sys,collections,numpy as np,pickle
+import shapely,re,collections
 from lxml import etree
-from shapely.geometry import Polygon,LineString,Point,MultiPolygon
+from shapely.geometry import Polygon
 from shapely.ops import unary_union
 E0,N0=457547.5,5565148.87; L=lambda e:etree.QName(e).localname
 c=collections.Counter(); st=[]
