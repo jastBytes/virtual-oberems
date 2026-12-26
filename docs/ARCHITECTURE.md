@@ -6,7 +6,7 @@
 | `preview.js` | Title picture while loading: a worker that draws a simple model of the village from the same geodata. Not in economy mode |
 | `season.js` | Season by date or menu, leaf atlas per season |
 | `real.js` | The look: texture arrays, materials, leaf-card trees, sky light |
-| `models.js` | Cars, bus, tractor and people, read from `cars.bin` and `people.bin`. Sheep (`realSheep`: fleece made of shells with holes, one skeleton) and glider (`realGlider`) are made in code with `Skin` |
+| `models.js` | Cars, bus, tractor and people, read from `cars.bin` and `people.bin`. Fox (`realFox`: skeleton with three movements that blend with the speed) and squirrel (`realSquirrel`) from `animals.bin`, with shells of fur (`furGeo`). Sheep (`realSheep`: fleece made of shells with holes, one skeleton) and glider (`realGlider`) are made in code with `Skin` |
 | `world.js` | Terrain, roads, pavements, collision, lamps, house placement, `buildWorld` |
 | `far.js` | The land beyond the map edge: hills, forest, Feldberg with its towers (`LAND`, `landH`, `makeLand`) |
 | `houses.js` | Roofs, windows, doors, garages, solar panels on the surveyed house shapes. `SEEN` holds colours and materials of houses on the main road as they really look, by index in `D0.B`, `FACES` draws hand-made fronts of businesses (car workshop, Collegium); everything else is random per house |
@@ -17,7 +17,7 @@
 | `stars.js` | Star catalogue, planet positions, star shader |
 | `bus.js` | Buses: model, departures, stops, public holidays |
 | `ambient.js` | Sounds of the surroundings: birds, crickets, leaves, water, sheep, church bell |
-| `birds.js` | Birds you can see: sparrows, crows, buzzards, red kites, cranes, a woodpecker. One draw call |
+| `birds.js` | Birds you can see: sparrows, crows, buzzards, red kites, cranes, a woodpecker. Shapes from `animals.bin`, one draw call per kind; the economy mode uses the simple ones (`_s`) |
 | `wild.js` | Squirrels in the wood and a fox in the dark |
 | `xmas.js` | Christmas decoration: tree, chains of lights, stars on the street lamps |
 | `weather.js` | Morning fog and thunderstorm: when they come, light, lightning, thunder |
@@ -27,6 +27,7 @@
 | `data.json`, `osm.json`, `fields.json` | World data, see [DATA.md](DATA.md) |
 | `far.bin`, `far.webp` | Heights, forest and colours of the land around the map, see [DATA.md](DATA.md) |
 | `cars.bin`, `cars.webp`, `bus.webp`, `people.bin`, `people0-8.webp` | Cars and people, made by `tools/models/` |
+| `animals.bin` | Birds, fox and squirrel with vertex colours, made by `tools/models/animals.py` |
 | `map.jpg`, `n*.jpg`, `p*.jpg`, `v.jpg` | Painted ground: overview, four tiles in the north, eight tiles, detail of the village |
 | `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds |
 | `three-r188.js` | Three.js as one global script |
