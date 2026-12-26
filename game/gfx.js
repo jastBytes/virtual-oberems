@@ -27,7 +27,8 @@ vec3 lampL(vec3 p,vec3 n){vec3 s=vec3(0.);ivec2 c=ivec2(floor((p.xz-uLg.xy)/uLg.
     if(l.w<8.)k*=mix(.22,1.,smoothstep(-.35,.45,-dot(v.xz,vec2(sin(l.w),cos(l.w)))+.25*v.y))*smoothstep(-.12,.22,v.y);s+=vec3(1.,.56,.2)*k*(1.+1.6*max(n.y,0.))*max(dot(n,v)*.88+.12,0.)*(l.w>8.?9.:15.)/(1.+d*d*.09);}
   for(int i=0;i<${HN};i++){if(uHp[i].w<=0.)continue;vec3 v=p-uHp[i].xyz;float f=dot(v,uHd[i].xyz);if(f<.1||f>60.)continue;float d=length(v),x=abs(dot(v.xz,vec2(uHd[i].z,-uHd[i].x)))/(f+1.5),y=v.y/f-uHd[i].y;
     s+=vec3(1.,.88,.68)*uHp[i].w*smoothstep(.62,.1,x)*smoothstep(.05,-.035,y)*smoothstep(0.,3.,f)*smoothstep(60.,18.,f)*max(dot(n,-v/d)*.3+.2,0.)*26./(1.+f*f*.014);}
-  return s;}`;
+  return s;}
+vec3 lampS(vec3 p,vec3 r){vec3 s=vec3(0.);ivec2 c=ivec2(floor((p.xz-uLg.xy)/uLg.z)),z=textureSize(uLt,0);if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),a=max(dot(r,v/d),0.);s+=vec3(1.,.66,.32)*(pow(a,900.)*16.+pow(a,60.)*.5)*smoothstep(28.,8.,d);}return s*uLg.w;}`; // lampS: the same lamps mirrored in something shiny, r = mirrored view
 function air(s) { for (const k of ['uAir', 'uAb', 'uAs', 'uAg', ...VFOGU, ...LAMPU]) s.uniforms[k] = GU[k];
   s.vertexShader = s.vertexShader.replace('#include <fog_pars_vertex>', '#include <fog_pars_vertex>\n#ifdef USE_FOG\nvarying vec3 vAir;\n#endif').replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef USE_FOG\nvAir=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif');
   s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n#ifdef USE_FOG\nvarying vec3 vAir;uniform vec4 uAir;uniform vec3 uAb,uAs,uAg;' + VFOG + LAMPF + '\n#endif')
@@ -46,6 +47,8 @@ const ROOM = 'vec3 roomC(vec3 N,vec3 V,float day){float q=floor(vPn.z*255.+.5),W
   + 'float cu=smoothstep(.0,.02,abs(vPn.x-.5)-.36+h3*.05);if(h>.35)r=mix(r,vec3(.8,.77,.7)*(.8+.2*sin(vPn.x*W*70.))*(day>.5?.2:.02+.8*step(h2,.55)),cu);'
   + (XMAS ? 'if(W>.3&&Hh>.4&&W<2.6){float g=day>.5?.55:1.;if(h3<.15||h3>.84)r*=.3;if(h3<.15){float a=atan(p.x,p.y),q=length(p)/(min(W,Hh)*.34*(.45+.55*pow(abs(cos(a*4.)),5.)));r=mix(r,vec3(1.,.5,.14)*(1.35-.6*min(q,1.))*g,smoothstep(1.08,.92,q));r+=vec3(1.,.45,.12)*exp(-length(p)*7.)*.35*g;}else if(h3>.84){vec2 c=p+vec2(0.,Hh*.5-.02);float R=min(W*.38,.42),b=abs(length(c)-R);r=mix(r,vec3(.3,.17,.07)*g,step(b,.014)*step(0.,c.y));float i=clamp(floor(c.x/R*3.5+.5),-3.,3.),x=i*R/3.5,yt=sqrt(max(R*R-x*x,0.))+.05;float f=length((c-vec2(x,yt))*vec2(1.6,1.));r+=vec3(1.,.62,.24)*(smoothstep(.035,.012,f)*1.6+exp(-f*16.)*.45)*g;}}' : '') + 'return r;}';
 // Rain. uWet = how wet the ground is, uRain = how hard it rains, uLp = lamps, headlights and rear lights nearby and their strength, uLc = their colours, uSkG = grey of the clouds, uMir = write the strength of the mirror into the alpha channel for fx.js
+// What cars mirror: two cube pictures of the surroundings, uCw = how much of the second one, uCx = where they were taken and whether there are any. See mirror() in game.js
+Object.assign(GU, { uCa: { value: null }, uCb: { value: null }, uCw: { value: 0 }, uCx: { value: new THREE.Vector4() } });
 const LN = LITE ? 4 : LOWEND ? 6 : 12;
 Object.assign(GU, { uWet: { value: 0 }, uRain: { value: 0 }, uLp: vec4s(LN), uLc: { value: Array.from({ length: LN }, () => new THREE.Vector3()) }, uSkG: { value: new THREE.Vector3() }, uMir: { value: 0 }, uLd: { value: null }, uLp2: { value: new THREE.Vector3() } });
 const LATE = 'uniform sampler2D uLd;uniform vec3 uLp2;', LATED = 'if(uLp2.z>.5&&gl_FragCoord.z>texture2D(uLd,gl_FragCoord.xy*uLp2.xy).r)discard;'; // for what is drawn after the averaging in fx.js
