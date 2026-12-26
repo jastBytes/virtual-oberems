@@ -2,18 +2,16 @@
 // so it keeps moving while the page builds the world, and it needs no second WebGL context (phones have little room for one).
 'use strict';
 const BX0 = -1584, BZ0 = -1424, W = 385, HN = 313, FOV = 62 * Math.PI / 180; // the grid of world.js, the angle of the camera in game.js
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
-let c, g, G, start, yaw0, goal = 0, shown = 0, last = 0, items = [], sky, night, sun;
+let c, g, G, start, yaw0, goal = 0, shown = 0, last = 0, items = [], sky, sun;
 const at = (i, j) => G[clamp(j, 0, HN - 1) * W + clamp(i, 0, W - 1)];
 const H = (x, z) => { const u = clamp((x - BX0) / 8, 0, W - 1.001), v = clamp((z - BZ0) / 8, 0, HN - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
-// Height of the sun, good to a degree, for day or night colours
-const sunUp = d => { const n = (d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5, e = -.4091 * Math.cos((n + 10) * .017203), h = (d.getUTCHours() + d.getUTCMinutes() / 60 + 8.4 / 15 - 12) * Math.PI / 12, f = 50.24 * Math.PI / 180; return Math.sin(f) * Math.sin(e) + Math.cos(f) * Math.cos(e) * Math.cos(h); };
 
 function build(D) {
   const n = D.h.length; G = new Float32Array(n); let s = 0, r0 = 0; for (let q = 0; q < n; q++) { if (q % W) s += D.h[q]; else { r0 += D.h[q]; s = r0; } G[q] = s / 100; }
-  const now = new Date(), m = now.getMonth(), winter = m < 3 || m > 10; night = 1 - sstep(-.08, .12, sunUp(now)); sun = [-.45, .75, -.48];
-  const dark = [.42, .5, .68], tone = C => C.map((v, i) => v * (1 - night + night * dark[i])); sky = [tone([128, 178, 214]), tone([204, 221, 226])];
+  const m = new Date().getMonth(), winter = m < 3 || m > 10; sun = [-.45, .75, -.48];
+  const dark = [.6, .56, .68], tone = C => C.map((v, i) => v * dark[i]); sky = [[66, 66, 104], [186, 118, 96]]; // evening, like the title picture of the game
   // born: when it appears, 0..1 of the loading; from the square outwards
   const far = (x, z) => Math.hypot(x - start[0], z - start[1]), born = (x, z, a, b) => a + (b - a) * Math.min(1, Math.sqrt(far(x, z) / 1300)) + Math.random() * .04;
   const add = (x, z, b, k, o) => items.push({ x, z, b, k, d: 0, ...o }), lit = (C, nx, ny, nz) => { const l = .62 + .42 * Math.max(0, nx * sun[0] + ny * sun[1] + nz * sun[2]); return tone(C.map(v => Math.min(255, v * l))); };

@@ -58,7 +58,7 @@
     try {
       let hid = false; document.addEventListener('visibilitychange', () => { hid = true; }); const w = now(); while (now() - w < 1000 || !PHOTO.ok && now() - w < 15000) await frame(); // shaders and the ground picture come a little later
       const G = []; let a = await frame(); for (let i = 0; i < 30; i++) { const t = await frame(); G.push(t - a); a = t; } G.sort((x, y) => x - y); r.hz = Math.round(1000 / G[15]);
-      playing = true; paused = false; live = false; $('ui').classList.remove('off'); R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])) }; delete S.vd; // only in memory: no stamps are collected on the way, the page reloads afterwards
+      endTitle(); playing = true; paused = false; live = false; $('ui').classList.remove('off'); R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])) }; delete S.vd; // only in memory: no stamps are collected on the way, the page reloads afterwards
       const top = LITE ? 0 : 2, qs = LITE ? [[0, 0]] : touch ? [[2, 1], [1, 1], [1, 0], [0, 0]] : [[2, 1], [2, 0], [1, 0], [0, 0]], full = 4 * Object.keys(PLACE).length, p0 = PI0, v0 = VI0; let n = st.runs.length * full; // the first level is the most the automatic can reach: finest resolution, widest view
       for (const [q, most] of qs) { pi = most ? PR.length - 1 : p0; vi = most ? VD.length - 1 : v0; quality(q); const name = QN[q] + (most ? ' voll' : '') + (q === 2 && !fxOn ? ' (ohne Effekte)' : '');
         for (const p in PLACE) { r.now = name + ', ' + p; put(); $('beP').textContent = `${++n} von ${full + Object.keys(PLACE).length}: Modus ${LOOK[look]}, Grafik ${name}, ${p}`; let c; do { hid = false; c = await cell(p); } while (hid); r.cells.push([name, ...c]); } }
