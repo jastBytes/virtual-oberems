@@ -1,11 +1,11 @@
-// Cars, people, sheep and the glider. Cars and people come from files made by tools/models/, loaded in index.html (REALM)
+// Cars, people, sheep, fox, squirrel and the glider. Cars, people and animals (also those of birds.js) come from files made by tools/models/, loaded in index.html (REALM)
 'use strict';
 const RM = (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
   const tex = im => { const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LOWEND ? 2 : 8; t.needsUpdate = true; return t; };
   // whole numbers in the file -> plain floats
   const geo = (F, m) => { const g = new THREE.BufferGeometry(), f = (T, r, s, k, d) => { const a = F.get(T, r), o = new Float32Array(m.n * k); for (let i = 0; i < m.n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a[i * d + j] * s; return new THREE.BufferAttribute(o, k); }; g.setIndex(new THREE.BufferAttribute(F.get(Uint16Array, m.i), 1)); g.setAttribute('position', f(Int16Array, m.pos, m.q || 1e-4, 3, 3)); g.setAttribute('normal', f(Int8Array, m.nrm, 1 / 127, 3, 4)); g.setAttribute('uv', f(Uint16Array, m.uv, 1 / 65535, 2, 2)); return g; };
-  return { C: open(REALM.cars), P: open(REALM.people), carT: tex(REALM.carT), busT: tex(REALM.busT), manT: REALM.manT.map(tex), geo };
+  return { C: open(REALM.cars), P: open(REALM.people), A: open(REALM.animals), carT: tex(REALM.carT), busT: tex(REALM.busT), manT: REALM.manT.map(tex), geo };
 })();
 
 // ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
@@ -133,6 +133,30 @@ function realSheep(i) {
     const amp = Math.min(1, v * 4) * A; for (let k = 0; k < 4; k++) { const hind = k > 1, q = ph + lerp([1.57, 4.71, 0, 3.14][k], [0, 3.14, 3.14, 0][k], run), s = Math.sin(q), lift = Math.max(0, Math.cos(q)); B[3 + k].rotation.x = -s * amp - (hind ? -.25 : .2) * lift * amp * 2; B[7 + k].rotation.x = (hind ? 1 : 1.5) * lift * amp * 1.6; }
     B[0].position.y = Math.abs(Math.sin(ph)) * amp * .07; B[0].rotation.x = Math.sin(ph * 2) * amp * .05; B[1].rotation.x = eat * (1.72 + .05 * Math.sin(t * 1.3)) + run * .25 + Math.sin(ph * 2) * amp * .12; B[1].rotation.y = eat * .22 * Math.sin(t * .37 + i) + (1 - eat) * (1 - run) * .5 * Math.sin(t * .5 + i * 2); B[2].rotation.x = -eat * (.82 + .06 * Math.sin(t * 9)) - run * .2; };
   g.walk(0, .01); return g;
+}
+
+// ---- fox and squirrel: vertex colours and thin shells of fur (fourth value of the colour = its length in 0.2 mm). k = metres per unit of the file
+const FURM = () => FURM.m = FURM.m || patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), 'fur', { sp: .5, vh: 'attribute vec4 wo;varying vec4 vO;', vb: 'vO=wo;', fh: WOOLF,
+  fc: 'float nr=1.-smoothstep(4.,14.,length(vWp-uCam)),ha=n3(vO.xyz*vec3(700.,700.,260.)),lk=n3(vO.xyz*vec3(130.,130.,46.));if(vO.w>.01&&ha*.6+lk*.4<vO.w*.62+.12)discard;diffuseColor.rgb*=mix(1.,mix(.66,1.08,vO.w<-.5?.8:vO.w)*(.82+.36*mix(.5,ha,nr)),vO.w<-1.5?0.:1.)*(.88+.24*lk);' });
+function furGeo(m, k, tail) {
+  const N = LITE ? 0 : LOWEND ? 4 : 8, n = m.n, g = new THREE.BufferGeometry(), P = RM.A.get(Int16Array, m.pos), Q = RM.A.get(Int8Array, m.nrm), C = RM.A.get(Uint8Array, m.col), I = RM.A.get(Uint16Array, m.i), p = [], q = [], c = [], o = [], ix = [], j = [], w = [], L = new THREE.Color();
+  for (let s = 0; s <= N; s++) { for (let i = 0; i < n; i++) { const f = C[i * 4 + 3] * 2e-4 / k * s / (N || 1), v = [0, 1, 2].map(t => P[i * 3 + t] * m.q), u = [0, 1, 2].map(t => Q[i * 4 + t] / 127); p.push(v[0] + u[0] * f, v[1] + u[1] * f - f * .25, v[2] + u[2] * f - (tail ? 0 : f * .6)); q.push(...u); L.setRGB(C[i * 4] / 255, C[i * 4 + 1] / 255, C[i * 4 + 2] / 255, THREE.SRGBColorSpace); c.push(L.r, L.g, L.b); o.push(...v.map(e => e * k), C[i * 4 + 3] ? N ? s / N : -1 : -2); }
+    for (let i = 0; i < I.length; i += 3) if (!s || C[I[i] * 4 + 3]) ix.push(I[i] + s * n, I[i + 1] + s * n, I[i + 2] + s * n); if (m.joint) { j.push(...RM.A.get(Uint8Array, m.joint)); w.push(...RM.A.get(Uint8Array, m.weight)); } }
+  for (const [name, a, z] of [['position', p, 3], ['normal', q, 3], ['color', c, 3], ['wo', o, 4]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, z)); if (m.joint) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(j, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(w.map(v => v / 255), 4)); } g.setIndex(ix); return g;
+}
+// b = body with the tail t; it sits
+let SQG; function realSquirrel() {
+  SQG = SQG || [furGeo(RM.A.h.squirrel, 1), furGeo(RM.A.h.brush, 1, 1)]; const g = new THREE.Group(), b = new THREE.Group(), [m, t] = SQG.map(q => { const o = new THREE.Mesh(q, FURM()); o.castShadow = o.receiveShadow = true; b.add(o); return o; }); t.position.set(.004, .02, -.022); g.add(b); return { g, b, t };
+}
+// walk(speed, seconds) moves the legs: standing and looking around, walking, running
+function realFox() {
+  const K = .0072, h = RM.A.h.fox, R = h.bones, g = new THREE.Group(), m = new THREE.SkinnedMesh(furGeo(h, K), FURM()), B = R.parent.map((p, i) => { const b = new THREE.Bone(); b.position.set(...R.at[i]); return b; }); R.parent.forEach((p, i) => (p < 0 ? m : B[p]).add(B[i]));
+  const clip = q => ({ ...q, r: RM.A.get(Int16Array, q.rot) }), C = [R.clips.Survey, R.clips.Walk, R.clips.Run].map(clip), W = [1, 0, 0], ph = [0, 0, 0], a = new THREE.Quaternion(), e = new THREE.Quaternion(), hip = C[0].move[0];
+  const at = (c, f, i, o) => { const k = f * c.n, x = Math.floor(k) % c.n, y = (x + 1) % c.n, s = i * 4; e.fromArray(c.r, (y * B.length) * 4 + s).normalize(); return o.fromArray(c.r, (x * B.length) * 4 + s).normalize().slerp(e, k % 1); }, away = (c, f, o) => { const k = f * c.n, x = Math.floor(k) % c.n, y = (x + 1) % c.n; return o.map((v, i) => lerp(c.at[x * 3 + i], c.at[y * 3 + i], k % 1)); };
+  m.bind(new THREE.Skeleton(B, R.ibm.map(q => new THREE.Matrix4().fromArray(q))), new THREE.Matrix4()); m.scale.setScalar(K); m.castShadow = m.receiveShadow = true; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, -10), 110); m.boundingBox = new THREE.Box3(new THREE.Vector3(-25, -5, -100), new THREE.Vector3(25, 90, 80)); g.add(m);
+  const walk = (v, dt) => { const run = clamp((v - 2.2) / 2, 0, 1), go = clamp(v / .5, 0, 1); ph[0] = (ph[0] + dt / C[0].dur * .6) % 1; ph[1] = (ph[1] + v * dt / .47) % 1; ph[2] = (ph[2] + v * dt / 2.3) % 1; W[1] = lerp(W[1], go, 1 - Math.exp(-dt * 9)); W[2] = lerp(W[2], run, 1 - Math.exp(-dt * 6));
+    for (let i = 0; i < B.length; i++) { const q = B[i].quaternion; at(C[0], ph[0], i, q); if (W[1] > .01) q.slerp(at(C[1], ph[1], i, a), W[1]); if (W[2] > .01) q.slerp(at(C[2], ph[2], i, a), W[2]); }
+    const o = [0, 0, 0], [s, w, r] = C.map((c, i) => away(c, ph[i], o)); B[hip].position.set(...s.map((x, i) => lerp(lerp(x, w[i], W[1]), r[i], W[2]))); }; walk(0, 0); return { g, walk };
 }
 
 // Single-seat glider, 15 m, not after a certain type. The mark OE on the fin is invented

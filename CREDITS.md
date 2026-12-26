@@ -48,6 +48,12 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
 | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren und ihre Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
 | [Open Robotics](https://app.gazebosim.org/OpenRobotics/fuel/models) (Gazebo Fuel) | Autos (`Hatchback`, `Prius Hybrid`), angepasst, Markenzeichen entfernt. Bus, Kastenwagen, Traktor, Schafe und Segelflugzeug sind selbst gebaut | CC0 1.0 |
+| [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [Eastern Chipmunk](https://sketchfab.com/3d-models/eastern-chipmunk-1320a3d484234c19a7d825bda3071c2c) von RISD Nature Lab | Eichhörnchen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) von zixisun02 | Krähe, Buntspecht, Beine des Spatzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [White-throated Sparrow](https://sketchfab.com/3d-models/white-throated-sparrow-b410847e9cc84531b3ac8df338486c10) von MooreLab | Spatz: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [stork](https://sketchfab.com/3d-models/stork-224ec84e92424611a1ba9178b663be0b) von chernyi.r | Kranich und alle Flügel: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [Free Eagle](https://sketchfab.com/3d-models/free-eagle-9f25e7c83840435396225970ba47b75e) von Filip | Bussard und Rotmilan: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |

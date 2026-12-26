@@ -68,7 +68,7 @@ check("birds sit on the ground", E("birds.F.length === 3 && birds.F.every(f => f
 E("{ const b = CF.B[0], s = BS({ x: b.x + 4, y: b.y, z: b.z }); for (let i = 0; i < 60; i++) birds.update(1 / 30, s); }"); check("crows fly up", E("CF.at !== CA && CF.B.every(b => b.s && b.y > surf(b.x, b.z) + 2)"))
 E("for (let i = 0; i < 2400; i++) birds.update(1 / 30, BS({ x: CF.at[0] + 60, z: CF.at[1] }))"); check("crows land on another field", E("CF.B.every(b => !b.s && Math.hypot(b.x - CF.at[0], b.z - CF.at[1]) < 25)"), E("CF.B.map(b => [b.s, Math.round(Math.hypot(b.x - CF.at[0], b.z - CF.at[1])), Math.round(b.y - surf(b.x, b.z))])"))
 E("GLB = TH[1]; for (let i = 0; i < 900; i++) birds.update(1 / 30, BS({ x: GLB[0], y: H(...GLB) + 200, z: GLB[1], fast: true, air: true }))"); check("buzzards circle in the thermal of the glider", E("(b => Math.hypot(b.x - GLB[0], b.z - GLB[1]) < 60 && Math.abs(b.y - H(...GLB) - 214) < 25)(birds.soar[1])"))
-E("birds.update(.03, BS({ sun: -.5 }))"); check("no birds at night", E("Array.from(birds.mesh.geometry.attributes.iC.array).every((v, i) => i % 4 < 3 || v === 0) && Array.from(birds.mesh.geometry.attributes.iP.array).every(Number.isFinite)"))
+E("birds.update(.03, BS({ sun: -.5 }))"); check("no birds at night", E("Array.from(birds.at.iC).every((v, i) => i % 4 < 3 || v === 0) && Array.from(birds.at.iP).every(Number.isFinite)"))
 
 # Animals: cranes cross in a wedge, the woodpecker sits on a trunk, squirrels flee up a tree, the fox comes in the dark only
 E("Object.assign(birds.crane, { on: 0, wait: 0, n: 99 }); window.CC = []; for (let i = 0; i < 4500; i++) { birds.update(1 / 30, BS({ x: 0, y: H(0, 0), z: 0 })); if (birds.crane.on) CC.push(birds.crane.B.filter(b => !b.off).every(b => Number.isFinite(b.y) && b.y > H(b.x, b.z) + 20)); }")
@@ -212,38 +212,31 @@ ph.evaluate("draw()"); a = ph.evaluate(far); ph.evaluate("sim(1)"); b = ph.evalu
 check("dissolved things are gone", b < a and ph.evaluate("FADE.on.size === 0 && world.near.every(q => !q.f)"), (a, b))
 ph.evaluate("delete S.vd;[P.x,P.z]=BACK;P.y=surf(P.x,P.z);sim(.1)")
 
-READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof XMAS !== 'undefined'"
+READY = "window.R0 === undefined && !document.getElementById('go').disabled && typeof SEA !== 'undefined'"
 def reload(act):
     ph.evaluate("window.R0 = 1"); act(); ph.wait_for_function(READY, timeout=180000); ph.wait_for_function("PHOTO.ok")
 
-# On the way: Christmas decoration on, off, and on again in the economy mode at the end
-XM = "xmas && xmas.chains > 50 && xmas.stars > 20 && xmas.n > 1000 && world.fountain && Math.hypot(xmas.tree[0] - world.fountain[0], xmas.tree[1] - world.fountain[1]) < 15 && roadAt(...xmas.tree).d > 2.5"
-check("Christmas from Advent to Epiphany", ph.evaluate("[[2026,10,28],[2026,10,29],[2026,11,31],[2027,0,6],[2027,0,7],[2028,11,2],[2028,11,3]].map(q => +xmasTime(new Date(...q))).join('') === '0111001'"))
 
 # Phone: the level that held is the start of the next visit, lost graphics forget it
 ph.evaluate(f"(()=>{{{fast};{slow}}})()")
 check("phone: level is kept", ph.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('emsbachtal')).lv)") == '{"r":[0.7,60]}', ph.evaluate("S.lv"))
 reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evaluate("!LITE && R.getPixelRatio() === .7 && viewDist() === 60"), ph.evaluate("[R.getPixelRatio(), viewDist()]"))
-ph.evaluate("S.sea = 0; S.xmas = 1; S.q = 2; save()")
+ph.evaluate("S.sea = 0; S.q = 2; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
 check("phone: lost graphics forget the level", ph.evaluate("!LITE && !S.lv && S.q === 1 && viewDist() === 90"))
-check("Christmas decoration, normal", ph.evaluate(XM), ph.evaluate("xmas"))
 ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
-check("phone: triangle budget with decoration", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
-ph.evaluate("S.xmas = 0; save()")
+check("phone: triangle budget in winter", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 
 # Phone: switch to the economy mode in the menu, and by itself after a failed start
 ph.tap("#go"); ph.tap("#bM"); ph.tap("[data-t=mSet]"); reload(lambda: ph.select_option("#selQ", "lite"))
 ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 check("phone: economy mode", ph.evaluate("touch && LITE"))
-check("Christmas decoration can be switched off", ph.evaluate("!XMAS && !xmas"))
 check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
-ph.evaluate("S.lite = 0; S.xmas = 1; save()"); reload(lambda: ph.reload())
+ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
-check("Christmas decoration, economy mode", ph.evaluate(XM), ph.evaluate("xmas"))
 
 # Saves of the painted look that is gone: on phones it was the way out for weak devices, so they get the economy mode; a save that said "realistic" stays normal
 for old in (1, 0):

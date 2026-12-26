@@ -83,6 +83,13 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Open Robotics", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC0-1.0 AND MIT"
 
+# Animals: simplified, reshaped and coloured anew by tools/models/animals.py
+[[annotations]]
+path = "game/animals.bin"
+precedence = "override"
+SPDX-FileCopyrightText = ["PixelMannen, tomkranis, AsoboStudio and scurest (Fox)", "RISD Nature Lab (Eastern Chipmunk)", "zixisun02 (Crow)", "MooreLab (White-throated Sparrow)", "chernyi.r (stork)", "Filip (Free Eagle)", "2026 Jan Steffen and contributors"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
 [[annotations]]
 path = "game/stars.js"
 precedence = "override"
