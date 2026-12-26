@@ -2,7 +2,7 @@
 
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 
-*A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking. The game text is German; code and developer docs are English.*
+*A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game text is German; code and developer docs are English.*
 
 ![Startbild: die Hauptstraße an einem nassen Abend](docs/images/title.jpg)
 
@@ -33,7 +33,8 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Wunsch
-- Morgennebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Beides ist erfunden, keine Vorhersage. Wer im System weniger Bewegung einstellt, sieht keine Blitze
+- Das echte Wetter von Oberems nach Daten des Deutschen Wetterdienstes, alle 15 Minuten neu. Ohne Verbindung erfindet das Spiel eines, von Hand wählen geht auch
+- Nebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
 - Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
@@ -111,6 +112,6 @@ python3 tests/run.py start sky  # nur einzelne
 | Texturen und Modelle | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
 
-Alle Quellen mit den nötigen Vermerken stehen in [CREDITS.md](CREDITS.md) und im Spiel unter „Quellen und Lizenzen“. Die Zuordnung je Datei ist in [REUSE.toml](REUSE.toml) festgehalten. Wer das Spiel weitergibt, muss diese Vermerke sichtbar lassen.
+Alle Quellen mit den nötigen Vermerken stehen in [CREDITS.md](CREDITS.md) und im Spiel unter „Quellen und Datenschutz“. Die Zuordnung je Datei ist in [REUSE.toml](REUSE.toml) festgehalten. Wer das Spiel weitergibt, muss diese Vermerke sichtbar lassen.
 
 Das Projekt ist kein Angebot der Gemeinde Glashütten oder der genannten Stellen und nicht mit ihnen verbunden.

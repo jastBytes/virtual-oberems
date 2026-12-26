@@ -59,3 +59,19 @@ check("towers stand on the Feldberg", E("(b => b.max.y - PEAK[1] > 100 && b.max.
 board = E("""(() => { const x = 936, z = -678, y = H(x, z) + 1.8, X = 3748, Z = 566, Y = landH(X, Z) + 25, L = Math.hypot(X - x, Z - z); let m = 1e9; for (let s = 10; s < L - 60; s += 10) { const t = s / L; m = Math.min(m, y + (Y - y) * t - landH(x + (X - x) * t, z + (Z - z) * t)); }
   const cut = world.TL.filter(q => { const s = ((q[0] - x) * (X - x) + (q[1] - z) * (Z - z)) / L; return s > 0 && Math.abs((q[0] - x) * (Z - z) - (q[1] - z) * (X - x)) / L < q[2] * 3 && q[4] + q[2] * 9 > y + (Y - y) * s / L; }).length; return [+m.toFixed(1), cut]; })()""")
 check("Feldberg: towers seen from the view point on the Hühnerberg", board[0] > 0 and board[1] == 0, board)  # metres above the ground, trees in the way
+
+# Real weather: a made-up answer of the service. The valley and the Feldberg, which is in the clouds, must not be mixed up
+E("""window.WR = (o = {}, h = {}) => { const now = Date.now(), iso = t => new Date(t).toISOString(); return WX.read({ weather: { timestamp: iso(now - 6e5), temperature: 6, precipitation_10: 0, precipitation_30: 0, cloud_cover: 100, condition: 'fog', ...o }, sources: [] },
+  { sources: [{ id: 1, height: 380 }, { id: 2, height: 822 }], weather: Array.from({ length: 52 }, (_, i) => ({ timestamp: iso(now + (i - 48) * 36e5), source_id: i < 48 ? 2 : 1, temperature: 6, precipitation: 0, visibility: i < 48 ? 200 : 9000, cloud_cover: 20, wind_speed: 15, ...h })) }, now); }""")
+check("fog on the Feldberg is no fog in the valley", E("(r => r && !r.fog && !r.rain && !r.snow && r.cloud === .2)(WR())"), E("WR()"))
+check("real weather: fog, rain, thunderstorm, snow", E("WR({}, { visibility: 300 }).fog && WR({ precipitation_10: .3 }).rain && WR({ condition: 'thunderstorm' }).storm && (r => r.flakes && r.snow && !r.rain)(WR({ precipitation_10: .3, temperature: -1 }))"))
+check("snow stays in the frost and melts", E("(r => r.snow && !r.flakes)(WR({ temperature: -2 }, { temperature: -2, precipitation: .2 })) && !WR({}, { temperature: 5, precipitation: .2 }).snow"))
+check("no use for old or broken answers", E("[WX.read({}, {}, Date.now()), WX.read(null, null, 0), WR({ timestamp: '2020-01-01T00:00:00Z' }), WR({ temperature: null })].every(r => r === null)"))
+E("WX.pick(false, false); setWx(''); WX.set(null); sim(.1)"); check("without an answer the weather is invented", E("WX.auto && !rain && !snow && WX.text() === 'erfunden'"), E("WX.text()"))
+pg = page(640, 380); E = pg.evaluate; pg.click("#go")
+E("window.RW = o => ({ t: Date.now(), T: 3.2, storm: false, rain: false, flakes: false, snow: false, fog: false, cloud: 0, wind: 10, ...o }); live = false; tod = .5; setWx(''); WX.set(RW({ rain: true, cloud: 1 })); sim(.2)")
+check("real rain is there at once", E("rain && drops.visible && GU.uRain.value > .9 && WX.dull === 1 && $('selW').value === '' && $('wNow').textContent.startsWith('Regen, 3 °C')"), E("$('wNow').textContent"))
+E("WX.set(RW({ cloud: 1 })); sim(8)"); check("grey and dry after the rain", E("!rain && GU.uRain.value === 0 && WX.dull === 1"))
+E("WX.set(RW({ snow: true })); sim(22)"); check("snow lies under a clear sky", E("snow && !flakes.visible && world.uSnow.value === 1 && WX.dull === 0"))
+E("setWx('klar'); sim(.2)"); check("the choice in the menu wins", E("!snow && world.uSnow.value === 0 && $('wNow').textContent === ''")); E("setWx(''); sim(.2)"); check("and the real weather comes back", E("snow && world.uSnow.value === 1"))
+E("WX.set(RW({ snow: true, t: Date.now() - 4 * 36e5 })); sim(.2)"); check("four hours later it counts no more", E("!snow && WX.text() === 'erfunden'"))

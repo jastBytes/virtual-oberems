@@ -1,6 +1,6 @@
 # Quellen und Credits
 
-Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`, `#credits`) müssen denselben Stand haben. Bezug aller Geodaten: 2026.
+Diese Liste und die Seite „Quellen, Lizenzen und Datenschutz“ im Spiel (`game/index.html`, `#credits`) müssen denselben Stand haben. Bezug aller Geodaten: 2026.
 
 ## Geodaten
 
@@ -16,6 +16,7 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Wegweiser, Hochsitze, Bänke und Wegkreuz an Wald- und Feldwegen; markierte Wanderwege und ihre Zeichen, Belag der Wege, Hydranten, Funkmast, Quelle, Wasserbehälter; Hochspannungsmasten und Portale des Umspannwerks; Verlauf des Emsbachs und wo er im Rohr fließt; Gebäude und Türme auf dem Großen und Kleinen Feldberg; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, AWS) | Höhen am Kartenrand und der Landschaft bis 9,6 km um die Karte | [siehe Liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | **Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey.** |
 | naturgucker.de: NABU\|naturgucker, über GBIF.org (abgerufen am 26.12.2026), [doi.org/10.15468/uc1apo](https://doi.org/10.15468/uc1apo) | Welche Tiere rund um Oberems in welchem Monat gesehen wurden: Auswahl der Vogelstimmen, Zug der Kraniche, Rotmilan, Buntspecht, Eichhörnchen, Fuchs. Nur Anzahlen, ohne Namen, Tage und Orte; wo die Tiere im Spiel leben und was sie tun, ist erfunden | CC BY 4.0 | naturgucker.de, NABU\|naturgucker, CC BY 4.0, Daten zusammengefasst |
+| [Deutscher Wetterdienst (DWD)](https://www.dwd.de), abgerufen beim Spielen über [Bright Sky](https://brightsky.dev) | Echtes Wetter: Regen und Temperatur aus Waldems-Reinborn, Sicht, Wolken und Wind aus der Vorhersage. Liegender Schnee ist daraus geschätzt. Im Repo liegen keine Wetterdaten | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de) | **Deutscher Wetterdienst, CC BY 4.0, Daten vereinfacht** |
 
 ## Vorlagen für einzelne Orte
 
