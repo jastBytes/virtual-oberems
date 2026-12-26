@@ -91,3 +91,7 @@ trees = pg.evaluate("""(() => { const T = world.TL, h = T.map(q => q[2] * (q[5] 
   const top = D0.t.filter(t => Math.hypot(t[0] + 95.5, t[1] + 55.5) < 3)[0]; return { n: T.length, mid: h[h.length >> 1], max: h[h.length - 1], bad: bad.slice(0, 5), nbad: bad.length, top }; })()""")
 check("trees off roads, fields and airfield", trees["nbad"] == 0, trees)
 check("trees as high as measured", 22000 < trees["n"] < 27000 and 17 < trees["mid"] < 25 and trees["max"] <= 41 and trees["top"][3] > 15, trees)
+
+# The streets beyond the edge (far.bin) stay outside the map. Read from the wrong place they once ran through the middle of the village
+L = pg.evaluate("(() => { const p = LAND.lines.flatMap(l => l.p); return { n: LAND.lines.length, inside: p.filter(q => landEdge(...q) === 0 && q[0] > BX0 + 1 && q[0] < BX1 - 1 && q[1] > BZ0 + 1 && q[1] < BZ1 - 1).length, wide: LAND.lines.filter(l => l.w < 2.5 || l.w > 8).length }; })()")
+check("streets of the land around stay outside", L["n"] > 200 and L["inside"] == 0 and L["wide"] == 0, L)

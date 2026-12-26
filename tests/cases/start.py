@@ -157,6 +157,7 @@ check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200
 
 ph = page(390, 780, phone=True, full=True)
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
+check("phone: neither loading model nor evening before the start", ph.evaluate("!TI && !document.getElementById('pre') || !TI && PRE.n === 0"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_real.png"))

@@ -11,7 +11,7 @@ const LAND = (() => {
   // the finest grid that reaches this far, blended into the next one over its last cells
   const mix = (x, z, f) => { let r = null; for (let n = G.length - 1; n >= 0; n--) { const g = G[n], k = Math.min(x - g.x, g.x + (g.w - 1) * g.s - x, z - g.z, g.z + (g.h - 1) * g.s - z) / g.s / 4; if (k > 0 || !r) { const v = f(g, x, z); r = r === null ? v : r + (v - r) * Math.min(k, 1); } } return r; };
   const raw = (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.y[k]));
-  const nt = 5236; // bytes of the strip of trees, see far.py
+  const w = BX1 - BX0, h = BZ1 - BZ0, nt = Math.ceil(((w + 528) * (h + 528) - w * h) / 144 / 4); // bytes of the strip of trees, see far.py: 264 m around the map, four cells of 12 m in a byte
   const trees = new Uint8Array(buf, o, nt), lines = []; for (o += nt; o < buf.byteLength;) { const w = V.getUint8(o) / 10, n = V.getUint8(o + 1), p = []; for (let i = 0; i < n; i++) p.push([V.getInt16(o + 2 + i * 4, true) / 2, V.getInt16(o + 4 + i * 4, true) / 2]); o += 2 + n * 4; lines.push({ w, p }); }
   return { trees, lines, raw, wood: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] >> 4)) / 15, firs: (x, z) => mix(x, z, (g, x, z) => at(g, x, z, k => g.t[k] & 15)) / 15 };
 })();
