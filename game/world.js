@@ -116,6 +116,7 @@ function packGeo(v, n, c, h, m) {
 class Geo {
   constructor() { this.v = []; this.c = []; this.h = []; this.m = []; this.t(0, 0, 0, 0); }
   t(x, y, z, r) { this.x = x; this.y = y; this.z = z; this.co = Math.cos(r); this.si = Math.sin(r); return this; }
+  vert(p, k, id, f) { this.m.push(id); this.v.push(this.x + p[0] * this.co + p[2] * this.si, this.y + p[1], this.z - p[0] * this.si + p[2] * this.co); this.c.push(k.r * f, k.g * f, k.b * f); this.h.push(p[1]); } // one corner, f = brightness; three make a triangle
   tri(a, b, c, col) { const k = col.isColor ? col : new THREE.Color(col), id = MATOF[col] || 0; this.m.push(id, id, id); for (const p of [a, b, c]) { this.v.push(this.x + p[0] * this.co + p[2] * this.si, this.y + p[1], this.z - p[0] * this.si + p[2] * this.co); this.c.push(k.r, k.g, k.b); this.h.push(p[1]); } }
   quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
   box(x, y, z, w, h, d, col) {
