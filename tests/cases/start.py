@@ -262,7 +262,8 @@ said = float(re.search(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read
 home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
 pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r))
 lost = []  # the first request for these files fails, as with a short gap in the mobile network
-for f in ("data.json", "osm.json", "wild.js"): pg.route("**/" + f, lambda r, f=f: r.continue_() if f in lost else (lost.append(f), r.abort()))
+def gap(f): pg.route("**/" + f, lambda r: r.continue_() if f in lost else (lost.append(f), r.abort()))
+for f in ("data.json", "osm.json", "wild.js"): gap(f)
 pg.goto(home)
 pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
 pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); check("loading goes on after a short gap in the network", len(lost) == 3, lost); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
