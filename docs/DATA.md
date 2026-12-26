@@ -72,6 +72,8 @@ python3 ../build.py                # and so on
 
 **Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture.
 
+**Surface of tracks.** It comes from OpenStreetMap. Where that has none, `LOCAL` in `routes.py` adds local knowledge: the track from the car park on Heuweg along the meadow to Hauptstraße is asphalt.
+
 **Size of the map.** x -1584 to 1488, z -1424 to 1648. The first map was z -848 to 688. The strips north and south of it have simple houses only (outlines from basemap.de, heights from the surface model), no parcels, fences or house numbers. Colours and windows of these houses and the crops are invented.
 
 **Limes.** The wall beside the track to Glashütten, the mounds of the watch posts 3/43 and 3/43a, the ditch there and the banks of the medieval glass furnace are in the 1 m terrain model. `RELIC` in `stream.py` names the lines, their cells are in the first group of `hs`, so phones have them too. Boards, boundary stones and the glass bench stand where OpenStreetMap has them. Sizes of tower, pillar building and furnace are from Wikipedia. What the boards show, the pavilion, the four small furnaces and the front of the supermarket are invented. The tower, the pillar building and the palisade of the mission "Wache am Limes" (`LIMES` in `places.js`) stand on the measured ground plans, their height, roofs and colours are invented. They are built when the mission starts and leave the scene after it. Trees on the finds themselves are left out.

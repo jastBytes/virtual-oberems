@@ -42,6 +42,8 @@ for t,g in R:
     else: print('left out',t); continue
     p=[[on(c) for c in q.segmentize(12).coords] for q in g]; p=[[a for i,a in enumerate(q) if not i or a!=q[i-1]] for q in p]; p=[[[round(x,1),round(z,1)] for x,z in LineString(q).simplify(.6).coords] for q in p if len(q)>1]
     if sum(LineString(q).length for q in p)>150: out.append({'n':n,'s':s,'p':p}); print(n,s,len(p),round(sum(LineString(q).length for q in p)))
+# local knowledge where OpenStreetMap has no surface: a point on the track and its kind. Asphalt from the car park on Heuweg along the meadow and up to Hauptstraße
+LOCAL=[((-80.2,-89.1),'a'),((-76.1,-195.7),'a'),((-18,-202.5),'a')]
 S={'asphalt':'a','paved':'a','concrete':'a','paving_stones':'a','sett':'a','compacted':'c','fine_gravel':'c','gravel':'c','unpaved':'c','dirt':'e','ground':'e','grass':'g'}; Y=[(LineString(p),S[t['surface']]) for p,t in W if t.get('highway') and t.get('surface') in S and len(p)>1]; TY=STRtree([l for l,_ in Y]); trk=''
 for q,l in zip(D['r'],roads):
     c=collections.Counter()
@@ -49,4 +51,5 @@ for q,l in zip(D['r'],roads):
         p=l.interpolate(i/8,normalized=True); b=min(((Y[j][0].distance(p),j) for j in TY.query(p.buffer(9))),default=(99,0))
         if b[0]<8: c[Y[b[1]][1]]+=1
     m=c.most_common(1); trk+=m[0][0] if q['k']=='p' and m and m[0][1]>3 else 'e' if q['n']=='Pfad' else '.'
+for p,k in LOCAL: i=min((i for i,q in enumerate(D['r']) if q['k']=='p'),key=lambda i:roads[i].distance(Point(p))); trk=trk[:i]+k+trk[i+1:]
 O['routes'],O['trk']=out,trk; json.dump(O,open(P,'w'),separators=(',',':'),ensure_ascii=False); print(collections.Counter(c for c,q in zip(trk,D['r']) if q['k']=='p'),len(json.dumps(out)),'bytes')
