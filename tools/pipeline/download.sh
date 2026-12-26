@@ -42,6 +42,8 @@ done
 get alkis/NutzungAll.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5564460,459036,5565997,urn:ogc:def:crs:EPSG::25832"
 get alkis/north.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5565990,459036,5566573,urn:ogc:def:crs:EPSG::25832"
 get alkis/south.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5564070,459036,5564470,urn:ogc:def:crs:EPSG::25832"
+# parcels of the whole map for the field names (names.py)
+get alkis/parcels.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Flurstueck&BBOX=455963,5564076,459036,5566573,urn:ogc:def:crs:EPSG::25832"
 # OpenStreetMap extract of the village (ODbL). Contains user names of the mappers: never commit it
 get m.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.396,50.2315,8.413,50.243"
 # the same for the 110 kV line and the substation west of the village

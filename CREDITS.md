@@ -10,11 +10,12 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | HVBG: DOM1 (Oberfläche mit Bäumen und Dächern) | Standort, Höhe und Kronenbreite der Bäume, 1 m genau (DOM1 minus DGM1). Im Wald steht ein Baum für zwei bis drei wirkliche. Baumart und Form sind vereinfacht, die Bäume jenseits des Kartenrands haben erfundene Höhen | Zero 2.0 | wie oben |
 | HVBG: DOM1 (Oberflächenmodell) | Lage und Höhe von Hecken, Prüfung der Sträucher, Umriss und Höhe von Schuppen, Garagen und Carports, die im Gebäudemodell fehlen, Höhe der einfachen Häuser; Stützmauern aus Stufen im DGM1. Türen, Wände und Mauerwerk daran sind erfunden | Zero 2.0 | wie oben |
 | HVBG: 3D-Gebäudemodell LoD2 | Form und Höhe der Häuser | Zero 2.0 | wie oben |
-| HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile; Umrisse der Äcker (Nutzung), Lage der Bäche und Gräben. Welche Frucht auf welchem Feld steht, wann sie blüht und geerntet wird, sowie die Lage der Strohballen sind erfunden | Zero 2.0 | wie oben |
+| HVBG: ALKIS (vereinfachtes Schema) | Grundstücksgrenzen, Straßenflächen, Hausnummern, kleine Gebäudeteile; Umrisse der Äcker (Nutzung), Flurnamen, Lage der Bäche und Gräben. Welche Frucht auf welchem Feld steht, wann sie blüht und geerntet wird, sowie die Lage der Strohballen sind erfunden | Zero 2.0 | wie oben |
 | HVBG: Orthofotos DOP20 (Farbe und Infrarot) | Vorlage für die gemalten Bodenkarten; Nadel- oder Laubbaum, Hecken, Pools, Solaranlagen, Dachfenster, Schornsteine, Dachfarben; Farben der Landschaft um die Karte | Zero 2.0 | wie oben |
 | [basemap.de](https://basemap.de) Web Vektor | Straßen- und Wegenetz, Wald, Gewässer, Gebäude außerhalb der Gemeinde; Wald, Straßen und Wege um die Karte | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | **© GeoBasis-DE / [BKG](https://www.bkg.bund.de) (2026) CC BY 4.0, Daten verändert** |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Wegweiser, Hochsitze, Bänke und Wegkreuz an Wald- und Feldwegen; Hochspannungsmasten und Portale des Umspannwerks; Verlauf des Emsbachs und wo er im Rohr fließt; Gebäude und Türme auf dem Großen und Kleinen Feldberg; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Gehwege, Haltestellen, Schilder, Tempolimits, Bänke, Parkbuchten; Wegweiser, Hochsitze, Bänke und Wegkreuz an Wald- und Feldwegen; markierte Wanderwege und ihre Zeichen, Belag der Wege, Hydranten, Funkmast, Quelle, Wasserbehälter; Hochspannungsmasten und Portale des Umspannwerks; Verlauf des Emsbachs und wo er im Rohr fließt; Gebäude und Türme auf dem Großen und Kleinen Feldberg; Lage der Straßenachsen | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | **© OpenStreetMap-Mitwirkende** |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, AWS) | Höhen am Kartenrand und der Landschaft bis 9,6 km um die Karte | [siehe Liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | **Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey.** |
+| naturgucker.de: NABU\|naturgucker, über GBIF.org (abgerufen am 26.12.2026), [doi.org/10.15468/uc1apo](https://doi.org/10.15468/uc1apo) | Welche Tiere rund um Oberems in welchem Monat gesehen wurden: Auswahl der Vogelstimmen, Zug der Kraniche, Rotmilan, Buntspecht, Eichhörnchen, Fuchs. Nur Anzahlen, ohne Namen, Tage und Orte; wo die Tiere im Spiel leben und was sie tun, ist erfunden | CC BY 4.0 | naturgucker.de, NABU\|naturgucker, CC BY 4.0, Daten zusammengefasst |
 
 ## Vorlagen für einzelne Orte
 
@@ -32,6 +33,8 @@ Diese Liste und die Seite „Quellen und Lizenzen“ im Spiel (`game/index.html`
 | Beilstein, Großer und Kleiner Zacken und weitere Felsen | Lage und Namen aus OpenStreetMap und basemap.de, Form nach dem Geländemodell DGM1 (ohne Überhänge). Schichten, Risse und Farben sind erfunden |
 | Stollen „Bärenhöhle“, Sportplatz im Süden | Standort aus OpenStreetMap. Aussehen des Stolleneingangs, Tore und Linien des Platzes sind erfunden |
 | Wegweiser, Hochsitze, Bänke, Rastplatz und Wegkreuz an Wald- und Feldwegen | Standorte, Ziele und Entfernungen aus OpenStreetMap, neben den Weg gerückt. Formen erfunden. Wegweiser ohne eingetragene Ziele zeigen nur Pfeile |
+| Zeichen der Wanderwege | Verlauf und Art der Zeichen aus OpenStreetMap, vereinfacht nachgezeichnet. An welchem Baum oder Pfosten sie hängen, ist erfunden |
+| Funkmast, Hydranten, Quelle, Waldkindergarten | Standorte (und die Höhe des Mastes) aus OpenStreetMap, Aussehen erfunden |
 | Umspannwerk und 110-kV-Leitung | Standorte der Masten und Portale aus OpenStreetMap, Lage der Geräte und des Zauns aus dem Orthofoto DOP20, Masthöhen aus den Schatten darin geschätzt. Ein Foto wurde nicht gefunden: Mastform, Einzelheiten der Geräte und die übrigen Höhen sind nach typischen Anlagen erfunden |
 | Türme auf dem Großen Feldberg, Häuser auf beiden Feldbergen | Standorte und Grundmaße aus OpenStreetMap, Höhen der drei Türme aus OpenStreetMap und den Wikipedia-Artikeln [Fernmeldeturm Großer Feldberg](https://de.wikipedia.org/wiki/Fernmeldeturm_Gro%C3%9Fer_Feldberg) und [Sendeanlagen auf dem Großen Feldberg](https://de.wikipedia.org/wiki/Sendeanlagen_auf_dem_Gro%C3%9Fen_Feldberg) (nur Zahlen). Farben, Haushöhen, Dicke der Masten, die Antenne auf dem Aussichtsturm und die roten Lichter in der Nacht sind erfunden |
 
@@ -50,6 +53,6 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
 | [Baloo 2](https://github.com/EkType/Baloo2) | Schrift, liegt im Repo | SIL OFL 1.1 |
 
-## Bus 223
+## Busse
 
-Fahrweg und Haltestellen entsprechen der echten Linie. Die Abfahrten sind ein vereinfachter Takt und kein amtlicher Fahrplan.
+Fahrweg und Haltestellen entsprechen den echten Linien. Die Abfahrten der Linien 60, 81, 83, 223 und 233 stammen aus dem Datensatz „ÖPNV Deutschland“ von [gtfs.de](https://gtfs.de), Datengrundlage DELFI e. V., Stand 26.12.2026, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), gekürzt auf Oberems. Ohne Gewähr, aktuelle Zeiten stehen auf rmv.de.

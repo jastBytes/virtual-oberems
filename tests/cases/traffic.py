@@ -16,3 +16,10 @@ n, hit, side, opp, _ = pg.evaluate("""(()=>{let hit=0,n=0,m=9,opp=9,W=[];P.x=60;
 check("clear of parked cars", hit == 0, f"{side} m")
 check("every vehicle has a valid height", pg.evaluate("NPC.every(n => n.idle || !n.g.visible || Number.isFinite(n.g.position.y))"))
 check("some vehicle is drawn", pg.evaluate("NPC.some(n => n.g.visible)"))
+
+# Buses drive the trips of the timetable: through the village in both directions, or with a turn at the north end; the sign at the stop names the next ones
+trip = """(k, way) => { for (const b of BUSES) b.idle = 1; BUSES[1].clock = () => {}; live = false; const q = BUST[k].find(q => q[4] === way), i = [], S = BUS.stops.map(() => 0); playing = false; const T0 = tod; tod = q[0] / 1440; GONE.length = 0; BUS.clock(q[0], k, false); if (BUS.trip !== q) return 'not started'; const a = [BUS.x, BUS.i]; let dirs = new Set(), waits = 0, w = 0; for (let t = 0; t < 30 * 1100 && !BUS.idle; t++) { step(1 / 30); tod = q[0] / 1440; dirs.add(BUS.d); if (BUS.wait > 0 && !w) waits++; w = BUS.wait > 0; } tod = T0; playing = true; return [BUS.idle, [...dirs].join(), waits, Math.round(BUS.i / main.length * 10)]; }"""
+for k, way, want in ((0, 1, "1"), (0, -1, "-1"), (0, 2, "1,-1")):
+    r = pg.evaluate(f"({trip})({k}, {way})"); check(f"bus trip, way {way}", isinstance(r, list) and r[0] == 1 and r[1] == want and r[2] == (6 if way == 2 else 3) and r[3] == (10 if way == 1 else 0), r)
+check("timetable at the stop", pg.evaluate("/^Ab Am Pol: 07:00 Linie 60 nach Königstein|^Ab Am Pol: 07:01 Linie 60/.test(busInfo(Date.UTC(2027, 0, 19, 6), 420))"), pg.evaluate("busInfo(Date.UTC(2027, 0, 19, 6), 420)"))
+check("timetable after the last bus", pg.evaluate("busInfo(Date.UTC(2027, 0, 19, 22), 1439)").startswith("Ab Am Pol: heute kein Bus mehr"))
