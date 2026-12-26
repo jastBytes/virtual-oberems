@@ -115,11 +115,12 @@ function packGeo(v, n, c, h, m) {
   const at = (A, o) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(A, 4), 3, o, true); g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, E * 3), 3)); g.setAttribute('normal', at(Q.slice(0, E * 4), 0)); g.setAttribute('color', at(C.slice(0, E * 4), 0)); if (m) g.setAttribute('aM', new THREE.InterleavedBufferAttribute(g.attributes.color.data, 1, 3, true));
   if (h) g.setAttribute('aH', new THREE.BufferAttribute(H2.slice(0, E), 1)); g.setIndex(new THREE.BufferAttribute(E < 65536 ? Uint16Array.from(I) : I, 1)); g.computeBoundingSphere(); return g;
 }
+const TRIC = new Map(); // colours that tri() has already read, the same few come for every triangle
 class Geo {
   constructor() { this.v = []; this.c = []; this.h = []; this.m = []; this.t(0, 0, 0, 0); }
   t(x, y, z, r) { this.x = x; this.y = y; this.z = z; this.co = Math.cos(r); this.si = Math.sin(r); return this; }
   vert(p, k, id, f) { this.m.push(id); this.v.push(this.x + p[0] * this.co + p[2] * this.si, this.y + p[1], this.z - p[0] * this.si + p[2] * this.co); this.c.push(k.r * f, k.g * f, k.b * f); this.h.push(p[1]); } // one corner, f = brightness; three make a triangle
-  tri(a, b, c, col) { const k = col.isColor ? col : new THREE.Color(col), id = MATOF[col] || 0; this.m.push(id, id, id); for (const p of [a, b, c]) { this.v.push(this.x + p[0] * this.co + p[2] * this.si, this.y + p[1], this.z - p[0] * this.si + p[2] * this.co); this.c.push(k.r, k.g, k.b); this.h.push(p[1]); } }
+  tri(a, b, c, col) { let k = col.isColor ? col : TRIC.get(col); if (!k) TRIC.set(col, k = new THREE.Color(col)); const id = MATOF[col] || 0; this.m.push(id, id, id); for (const p of [a, b, c]) { this.v.push(this.x + p[0] * this.co + p[2] * this.si, this.y + p[1], this.z - p[0] * this.si + p[2] * this.co); this.c.push(k.r, k.g, k.b); this.h.push(p[1]); } }
   quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
   box(x, y, z, w, h, d, col) {
     const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2;

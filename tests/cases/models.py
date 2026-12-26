@@ -5,6 +5,8 @@ check("only the pictures of the player and of people nearby are loaded", pg.eval
 walker = pg.evaluate("(() => { const q = FOLK.find(q => !RM.manT[q.n].image); [P.x, P.z] = q.p[Math.floor(q.i)]; sim(.1); return [q.n, q.g.visible]; })()")
 pg.wait_for_function("n => RM.manT[n].image", arg=walker[0], timeout=30000); pg.evaluate("sim(.1)")
 check("a person is hidden until the picture is there, then visible", not walker[1] and pg.evaluate("n => FOLK.find(q => q.n === n).g.visible", walker[0]), walker)
+pg.evaluate("n => { const q = FOLK.find(q => q.n === n); P.x = q.x + 400; sim(.1); }", walker[0]); check("far away the picture is thrown away, but never the player's", pg.evaluate("n => !RM.manT[n].image && !FOLK.find(q => q.n === n).g.visible && (RM.drop(PLAYER), !!RM.manT[PLAYER].image)", walker[0]))
+pg.evaluate("n => { const q = FOLK.find(q => q.n === n); P.x = q.x; P.z = q.z; sim(.1); }", walker[0]); pg.wait_for_function("n => RM.manT[n].image", arg=walker[0], timeout=30000); pg.evaluate("sim(.1); draw()"); check("back again it is loaded again", pg.evaluate("n => FOLK.find(q => q.n === n).g.visible", walker[0]))
 check("player and pilot use the randomly picked person", pg.evaluate("P.g.children[0].material.map === RM.manT[PLAYER] && GL.g.pilot.children[0].material.map === RM.manT[PLAYER]"))
 selection = pg.evaluate("""(() => { const random = Math.random, A = []; try { for (const r of [0, 1 / 9, .999999]) { Math.random = () => r; A.push(randomPerson()); } } finally { Math.random = random; } return A; })()""")
 check("random player selection includes women and reaches the last person", selection == [0, 1, 8], selection)

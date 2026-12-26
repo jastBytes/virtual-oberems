@@ -6,8 +6,9 @@ const RM = (() => {
   // whole numbers in the file -> plain floats
   const geo = (F, m) => { const g = new THREE.BufferGeometry(), f = (T, r, s, k, d) => { const a = F.get(T, r), o = new Float32Array(m.n * k); for (let i = 0; i < m.n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a[i * d + j] * s; return new THREE.BufferAttribute(o, k); }; g.setIndex(new THREE.BufferAttribute(F.get(Uint16Array, m.i), 1)); g.setAttribute('position', f(Int16Array, m.pos, m.q || 1e-4, 3, 3)); g.setAttribute('normal', f(Int8Array, m.nrm, 1 / 127, 3, 4)); g.setAttribute('uv', f(Uint16Array, m.uv, 1 / 65535, 2, 2)); return g; };
   // Pictures of the people come when somebody gets near (FOLK in step), the one of the player before the start. Until then the texture has no image and the person must stay hidden. After a failure the next try is 10 s later
-  const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; });
-  return { C: open(REALM.cars), P, A: open(REALM.animals), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, geo };
+  const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
+    drop = n => { const t = manT[n]; if (n === PLAYER || !t.image) return; t.dispose(); t.image.close(); t.image = null; on[n] = 0; }; // far away again: gives the memory back
+  return { C: open(REALM.cars), P, A: open(REALM.animals), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
 })();
 
 // ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
