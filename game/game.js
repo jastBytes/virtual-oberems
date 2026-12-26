@@ -274,7 +274,6 @@ function shine() {
   GU.uLp.value.forEach((v, i) => { const q = L[i]; if (!q) return v.set(0, 0, 0, 0); v.set(q[1], q[2], q[3], wet * q[5] * sstep(R0, R0 * .75, q[0])); GU.uLc.value[i].fromArray(q[4]); });
 }
 const birds = makeBirds(late, TH); birds.onCall = (...q) => AMB && AMB.call(...q); const WILD = makeWild(scene);
-const xmas = XMAS ? makeXmas(scene, late) : null;
 WX.setup([mat, world.cloudMat, goalR.material, thP[0].material, ...SIGNS], late);
 const lampGlow = makeLampGlow(late, world.lamps, CARL.length * 4), grassN = makeGrass(scene); let grassR = null; const grass = (x, z, on) => { const r = touch && fxOn; if (r && !grassR) grassR = makeGrass(scene, 1); grassN(x, z, on && !r); if (grassR) grassR(x, z, on && r); };
 const SH = { stale: true, tod: -1 };
@@ -358,7 +357,7 @@ function step(dt) {
   clouds.forEach((c, i) => { if (i >= TH.length) { c.position.x += dt * 2.5; if (c.position.x > BX1 + 200) c.position.x = BX0 - 200; } });
   if (AC && engG) { const on = ride && !air && !paused, now = AC.currentTime; engG.gain.setTargetAtTime(on ? .035 + Math.abs(iy) * .02 : 0, now, .1); if (on) eng.frequency.setTargetAtTime((ride.t === 'tractor' ? 34 : ride === LF10 ? 38 : 48) + (Math.abs(ride.v) % 13) * 5 + Math.abs(ride.v) * 1.4, now, .06); const v = ride ? Math.abs(ride.v) : 0, fl = air && ride.air; wind.gain.setTargetAtTime(fl ? clamp(v / 500, .02, .1) : .006 + v * v * .00004 + GU.uGust.value * .02, now, .3); windF.frequency.setTargetAtTime(420 + v * 14, now, .3); const s = on && v > .5 ? roadAt(ride.x, ride.z) : 0, rough = s && (s.d > .3 || s.r.k === 'p'); TYRE.g.gain.setTargetAtTime(s ? Math.min(v, 30) * (rough ? .0035 : .0014) * (1 + GU.uWet.value) : 0, now, .08); TYRE.f.frequency.setTargetAtTime(rough ? 260 + v * 12 : (650 + v * 26) * (1 + GU.uWet.value), now, .1); traffic(me, now); ambient(me, now, dt); if (RAINS) { const r = GU.uRain.value * (1 + .7 * GU.uGust.value); RAINS[0].g.gain.setTargetAtTime(r * .022, now, .4); RAINS[1].g.gain.setTargetAtTime(r * .03, now, .4); } }
   if (msgT > 0 && (msgT -= dt) <= 0) $('msg').style.opacity = 0;
-  weather(dt); if (xmas) xmas.update(); light(); R.toneMappingExposure *= fx ? EYE.step(dt, NIGHT_) : 1; // see fx.js
+  weather(dt); light(); R.toneMappingExposure *= fx ? EYE.step(dt, NIGHT_) : 1; // see fx.js
 }
 
 // ---- HUD ------------------------------------------------------------------------
@@ -444,5 +443,4 @@ $('phT').onclick = async () => { try { await navigator.share({ files: [card.file
 $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); paused = true; hush(); if (S.lv || touch && S.q > 1) { delete S.lv; if (touch && S.q > 1) S.q = 1; save(); } /* the level may have been too much */ const now = Date.now(); let again = 0; try { again = now - (+sessionStorage.getItem('emsbachtal-lost') || 0) < 12e4; sessionStorage.setItem('emsbachtal-lost', now); const q = ride || P; if (playing) sessionStorage.setItem('emsbachtal-at', JSON.stringify([q.x, q.z, q.a])); } catch (e) { again = 1; } if (again && (!touch || LITE)) return say('Die Grafik ist abgestürzt. Bitte die Seite neu laden.', 1e6); if (again) { S.lite = 1; save(); } say('Die Grafik ist abgestürzt. Das Spiel lädt neu …', 99); const go = () => { if (!document.hidden) setTimeout(() => location.reload(), 1200); }; document.hidden ? document.addEventListener('visibilitychange', go) : go(); });
 try { const q = JSON.parse(sessionStorage.getItem('emsbachtal-at')); sessionStorage.removeItem('emsbachtal-at'); if (q && q.every(Number.isFinite)) { [P.x, P.z] = spot([q[0], q[1]], .6, .3); P.a = q[2]; P.y = surf(P.x, P.z); } } catch (e) {}
 
-$('selX').value = S.xmas === 0 || S.xmas === 1 ? String(S.xmas) : ''; $('selX').onchange = e => { if (e.target.value === '') delete S.xmas; else S.xmas = +e.target.value; save(); location.reload(); };
 $('selSea').value = S.sea >= 0 && S.sea !== null ? String(S.sea) : ''; $('selSea').onchange = e => { if (e.target.value === '') delete S.sea; else S.sea = +e.target.value; save(); location.reload(); };
