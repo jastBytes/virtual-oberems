@@ -114,6 +114,20 @@ E("nextWx()"); check("fog follows snow", E("WX.fog && !snow && !rain && !flakes.
 E("nextWx(); for (let i = 0; i < 25; i++) weather(1)"); check("thunderstorm follows fog", E("WX.storm && !WX.fog && GU.uRain.value === 1 && GU.uGust.value === 1 && GU.uFogA.value === 0 && $('selW').value === 'gewitter'"))
 E("nextWx(); for (let i = 0; i < 9; i++) weather(1)"); check("clear follows the storm", E("!snow && !rain && !WX.fog && !WX.storm && GU.uGust.value === 0 && $('selW').value === 'klar'"))
 
+# Cars mirror their surroundings: a cube picture is taken around the player, not at the saver level, and drawn without errors
+got = E("""(() => { const q0 = S.q, gl = R.getContext(); draw(); const off = GU.uCx.value.w; quality(1); while (gl.getError()); sim(.1); for (let i = 0; i < 9; i++) paint(); const on = GU.uCx.value.w, d = Math.hypot(GU.uCx.value.x - P.x, GU.uCx.value.z - P.z), e = gl.getError(); quality(0); draw(); const again = GU.uCx.value.w; quality(q0 || 0); return [off, on, d, e, again]; })()""")
+check("cars mirror their surroundings", got[0] == 0 and got[1] == 1 and got[2] < 5 and got[3] == 0 and got[4] == 0, got)
+
+# Lights at night: lamps and headlights light the road, a wet street mirrors them, houses hide them, by day all is off
+E("""window.nightAt = tod; live = false; tod = .5; sim(.1); draw(); window.dayOff = GU.uLg.value.w === 0; tod = .94; sim(.1);
+  window.lum = (x, z) => { cam.position.set(x + 6, surf(x, z) + 5, z + 6); cam.lookAt(x, surf(x, z), z); GU.uCam.value.copy(cam.position); draw(); const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(4 * 400); gl.readPixels((w >> 1) - 10, (h >> 1) - 10, 20, 20, gl.RGBA, gl.UNSIGNED_BYTE, a); return a.reduce((s, v, i) => i % 4 < 3 ? s + v : s, 0) / 1200; };
+  window.lampOff = f => { const t = GU.uLt.value, d = t.image.data, o = d.slice(); d.fill(-99); t.needsUpdate = true; const v = f(); d.set(o); t.needsUpdate = true; return v; }; 0""")
+got = E("(() => { const l = world.lamps.find(l => !l.old), x = l.x + Math.sin(l.r) * 2, z = l.z + Math.cos(l.r) * 2; return [lum(x, z), lampOff(() => lum(x, z))]; })()"); check("street lamps light the ground at night only", E("dayOff") and got[0] > got[1] * 1.25 + 3, got)
+got = E("(() => { const v = VEH[0], r = ride; ride = v; const x = v.x + Math.sin(v.a) * 9, z = v.z + Math.cos(v.a) * 9, a = lum(x, z), on = GU.uHp.value[0].w; ride = null; return [a, lum(x, z), on, (ride = r, 0)]; })()"); check("the car in use lights the ground ahead", got[2] == 1 and got[0] > got[1] + 5, got)
+check("a wet street mirrors lamps", E("(() => { GU.uWet.value = 1; const l = world.lamps[0]; lum(l.x, l.z); const n = GU.uLp.value.filter(v => v.w > 0).length; GU.uWet.value = 0; return n > 0 && GU.uLp.value.every(v => v.toArray().every(Number.isFinite)); })()"))
+check("houses hide lights", E("(() => { const b = D0.b.find(b => b[2] > 6 && b[3] > 6 && hidden(b[0] - 30, b[1], b[0] + 30, b[1])); return !!b && !hidden(START[0], START[1], START[0] + .5, START[1]); })()"))
+E("tod = nightAt; sim(.1)")
+
 # Too slow at the lowest resolution: a desktop ends at the saver level in full resolution, the picked level stays in the save, the list shows the level in use
 AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('selQ').value, $('qT').textContent]"
 E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
@@ -155,7 +169,7 @@ LITERAL = r"float mx(float x,float y){return x<y?y:x;}vec4 mx(vec4 x,float y){re
 shots = []
 ph.evaluate("window.FX0 = makeFx; P.x = 3; P.z = -356; P.y = H(3, -356); yaw = 0; pitch = .6; dragT = 9; tod = .556; $('ui').style.display = $('msg').style.display = 'none'; sim(1)")
 for lit in (0, 1):
-    ph.evaluate(f"""fxs[1] = null; makeFx = eval('(' + FX0.toString().replace("const Z = '", "const Z = '" + ({lit} ? '{LITERAL}' : '')) + ')'); quality(2)""")
+    ph.evaluate(f"""fxs[1] = null; makeFx = eval('(' + FX0.toString().replace("const Z = '", "const Z = '" + ({lit} ? '{LITERAL}' : '')) + ')'); quality(2); for (let i = 0; i < 40; i++) draw()""")  # the cars have to finish the picture they mirror
     for w, h in ((360, 680), (388, 728)):  # both even: a pixel of the occlusion lies exactly between four of the depth
         ph.set_viewport_size({"width": w, "height": h}); shots.append(ph.evaluate("(() => { size(); for (let i = 0; i < 8; i++) draw(); const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); return Array.from({ length: h }, (_, y) => { let s = 0; for (let i = y * w * 4; i < (y + 1) * w * 4; i++) s += a[i]; return s / w / 4; }); })()"))
         ph.screenshot(path=str(OUT / f"stripes_{lit}_{h}.png"))
