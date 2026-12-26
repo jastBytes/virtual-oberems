@@ -95,3 +95,5 @@ check("trees as high as measured", 22000 < trees["n"] < 27000 and 17 < trees["mi
 # The streets beyond the edge (far.bin) stay outside the map. Read from the wrong place they once ran through the middle of the village
 L = pg.evaluate("(() => { const p = LAND.lines.flatMap(l => l.p); return { n: LAND.lines.length, inside: p.filter(q => landEdge(...q) === 0 && q[0] > BX0 + 1 && q[0] < BX1 - 1 && q[1] > BZ0 + 1 && q[1] < BZ1 - 1).length, wide: LAND.lines.filter(l => l.w < 2.5 || l.w > 8).length }; })()")
 check("streets of the land around stay outside", L["n"] > 200 and L["inside"] == 0 and L["wide"] == 0, L)
+wide = pg.evaluate("world.TL.filter(t => t[5] && t[6] > t[2] * .56 && roadAt(t[0], t[1]).d < t[6] * 2).length")
+check("firs beside a road are slim, their branches do not block it", wide == 0, wide)
