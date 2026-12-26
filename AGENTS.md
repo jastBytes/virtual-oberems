@@ -28,7 +28,7 @@ reuse lint                                   # licence of every file is declared
 ## Coordinates
 
 - Metres. `x` = east, `z` = south, `y` = height above sea level.
-- `x = E - 457547.5`, `z = 5565148.87 - N` (EPSG:25832). The village spans about x -640..640, z -720..640.
+- `x = E - 457547.5`, `z = 5565148.87 - N` (EPSG:25832). The village spans about x -640..640, z -720..640, the whole map x -1584..1488, z -1424..1648 (`BX0`, `BX1`, `BZ0`, `BZ1`).
 - Heading `a`: forward is `(sin a, cos a)`.
 
 ## Things that broke before
@@ -39,15 +39,15 @@ reuse lint                                   # licence of every file is declared
 - New vehicles need a valid `y` before the first `pose()`.
 - `packGeo` returns indexed geometry. Code that reads vertices must respect `geometry.index`.
 - Shadows are cached: layer 1 = moving casters, layer 2 = static casters. Set `SH.stale = true` when something static changes.
-- `LOWEND` = touch device, `LITE` = economy mode for weak devices (`LOWEND` with tiny pictures and quality 0, the safety net after a crash). Check desktop, phone and `page(..., lite=True)`.
+- `LOWEND` = touch device, `LITE` = economy mode for weak devices (`LOWEND` with tiny pictures and quality 0: picked in the menu, the default on the Xbox, the safety net after a crash). Check desktop, phone and `page(..., lite=True)`.
 - `alphaToCoverage` materials glitter white when anti-aliasing is off. Phones have none, so it is off there. On a desktop it is a test artefact, not a bug.
 - In vertex shaders use `textureLod`, not `texture2D` with a bias.
-- `game/data.json` is generated. Fix the pipeline script and rerun it, do not edit the file by hand.
+- `game/data.json`, `osm.json`, `fields.json` and the `.bin` files are generated. Fix the script in `tools/` and rerun it, do not edit them by hand.
 
 ## Data and licences
 
 - Every new source goes into three places: `CREDITS.md`, the credits page in `game/index.html` (`#credits`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
-- `data.json` and `osm.json` are ODbL, ground maps CC BY 4.0, code MIT. Do not mix in sources that forbid this.
+- `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
 - Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
 - No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
 - Say what is invented. Do not present guesses as facts (bus times, facades).
