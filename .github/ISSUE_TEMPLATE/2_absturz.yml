@@ -45,7 +45,7 @@ body:
     attributes:
       label: Bericht aus dem Spiel
       description: |
-        - **Es stürzt ab oder lädt nicht:** Öffne <https://jastbytes.github.io/virtual-oberems/?diagnose>, lass den Bildschirm an und warte. Die Seite lädt mehrmals neu, auch nach einem Absturz. Schließt sich der Browser ganz, öffne die Adresse noch einmal. Am Ende den Bericht kopieren.
+        - **Es stürzt ab oder lädt nicht:** Öffne <https://jastbytes.github.io/virtual-oberems/?diagnose>, lass den Bildschirm an und warte. Die Seite lädt mehrmals neu, auch nach einem Absturz. Am Ende den Bericht kopieren. Schließt sich der Browser ganz, gibt es keinen: Dann schreib auf, welcher Schritt zuletzt dastand („Schritt 3 von 6: …“).
         - **Es ruckelt:** Menü → Einstellungen → „Leistung messen“, dauert drei bis vier Minuten. Danach „Kopieren“.
 
         Den ganzen Text hier einfügen. Er enthält Angaben zu Gerät, Browser und Grafik und ist hier **öffentlich**. Klappt der Bericht nicht, schreib kurz, wie weit er kam.
