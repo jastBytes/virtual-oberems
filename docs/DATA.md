@@ -13,6 +13,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `Y` | Sheds, garages, carports, annexes missing in `B`: x, z, width, depth, turn, height of eaves and ridge, roof colour, 1 = open roof on posts |
 | `hg` | Hedges: both ends and height |
 | `W` | Retaining walls: both ends and height of the step, high side to the right |
+| `fn` | Field names: name, place of the label, outlines |
 | `A`, `X` | House numbers and cadastral building parts |
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
@@ -21,7 +22,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `S`, `P` | Shrubs, pools |
 | `w` | Open water, pieces from upstream to downstream: x, z, height of the water, half width |
 | `wp` | Ends of pipes: x, z, height of the water, heading along the open stream |
-| `hs` | Ground with a node every metre, in groups (streams, village, tracks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
+| `hs` | Ground with a node every metre, in groups (streams, village, tracks, rocks): the 4 m cells as gaps between their numbers, and one character per node for the difference to the coarse ground (see `stream.py`) |
 | `wood`, `sied`, `air`, `rocks` | Forest, settlement, airfield, rocks |
 
 `game/osm.json` holds everything taken directly from OpenStreetMap: street sections with pavements and parking (`s`), `signs`, `stops`, `props`, `bays`, the 110 kV line and the gantries of the substation (`power`), signposts, benches, hunting stands, a table, a lounger and a cross along the paths outside the village (`trails`: kind, x, z, then for benches the heading, for signposts the number and arms as heading and text).
@@ -59,15 +60,21 @@ python3 ../build.py                # and so on
 | 7b | `power.py` | Pylons and gantries -> `power` in `osm.json` (needs `power.osm`) |
 | 7c | `trails.py` | Things along forest and field paths -> `trails` in `osm.json` (needs `paths.osm`) |
 | 7d | `panorama.py` | Skyline and hills in view for the board on the Hühnerberg -> line `PANO` in `places.js` (loads terrain tiles itself) |
+| 7c2 | `names.py` | Field names of the ALKIS parcels, merged by name -> `fn` in `data.json` (needs `alkis/parcels.xml`). Parcel numbers are not kept |
+| 7c3 | `routes.py` | Marked hiking routes and the surface of the tracks -> `routes`, `trk` in `osm.json` (needs `paths.osm`; repeat after changes to the roads, `trk` has one letter for each of them) |
+| 7c4 | `animals.py` | Sightings of animals per kind and month (GBIF) -> prints `SIGHT` for `ambient.js`. Needs no other step |
+| 7c5 | `bus_times.py` | Departures of the buses (free GTFS feed of gtfs.de, 263 MB) -> prints `BUST` for `bus.js`. Needs no other step, repeat after a change of the timetable |
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
-| 7g | `north.py land`, `north.py paint` | The strip z -1424 to -848, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg` and the top of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`) is at the top of the script |
+| 7g | `strip.py north land`, `strip.py north paint`, the same with `south` | The strips z -1424 to -848 and z 688 to 1072, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg` and `s0`-`s3.jpg`, top and bottom of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`, in the south with 688) is at the top of the script |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 | 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after `objects.py` and after changes to houses, roads or fields |
 
 **Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture.
 
-**Size of the map.** x -1584 to 1488, z -1424 to 688. The first map ended at z -848. The strip north of it has simple houses only (outlines from basemap.de, heights from the surface model), no parcels, fences or house numbers. Colours and windows of these houses and the crops are invented.
+**Size of the map.** x -1584 to 1488, z -1424 to 1072. The first map was z -848 to 688. The strips north and south of it have simple houses only (outlines from basemap.de, heights from the surface model), no parcels, fences or house numbers. Colours and windows of these houses and the crops are invented.
+
+**Rocks.** Beilstein, Kleiner and Großer Zacken and a few without a name have the shape of the 1 m terrain model: the last group of `hs` holds the cells around ground that is steeper than about 49 degrees and lies within 45 m of a rock in OpenStreetMap or basemap.de (`ROCK` in `stream.py`). A 1 m raster shows no overhangs. The game puts a skin of slate over the steep part (`buildCliffs` in `world.js`), its layers, cracks and colours are invented. The Hohenstein hardly shows in the terrain model and stays a pile of boulders. The mine "Bärenhöhle" is a point in OpenStreetMap, what its mouth looks like is invented.
 
 **Loungers.** Two wooden loungers of the same kind, built after photos taken by a resident, which are not in the repo. The one in the north ("Weitblick") is in OpenStreetMap, its heading comes from the pylons in the photo. The one at the glider field ("Himmelsliege") is not: its place comes from the photo (village, pylons, junction of the tracks) and the orthophoto, so it may be a few metres off (`HIMMEL` in `places.js`). The words are really cut into the frame. The size of the slats, the piles of logs and the shrubs follow the photos roughly.
 

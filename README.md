@@ -16,10 +16,12 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 ## Was drin ist
 
-- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 2,1 km Umgebung
-- Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, sieben Missionen und 16 Stempelstellen
+- Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 2,5 km Umgebung
+- Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, acht Missionen und 19 Stempelstellen
+- Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
-- Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde, die beim Segelfliegen den Aufwind zeigen
+- Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
+- Tiere, die rund um Oberems wirklich gesehen wurden: Kraniche auf dem Zug, Buntspecht, Eichhörnchen und in der Dämmerung ein Fuchs
 - Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Wunsch
@@ -28,7 +30,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
 - Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
 - Weihnachtsschmuck vom ersten Advent bis Dreikönig: Baum am Brunnen, Lichterketten, Sterne an Laternen und in Fenstern
-- Verkehr, der sich an die Tempolimits hält, und der Bus 223 (vereinfachter Takt)
+- Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Stürzt das Spiel auf einem Handy beim Laden ab, startet es von selbst darin
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
@@ -59,7 +61,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Foto |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen), Missionen, Einstellungen (Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
+Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen, Wanderwege oder Flurnamen einblenden), Missionen, Einstellungen (Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.
 
@@ -90,7 +92,7 @@ python3 tests/run.py start sky  # nur einzelne
 - Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
 - Der Weihnachtsschmuck ist erfunden und zeigt nicht, wie das Dorf wirklich geschmückt ist.
-- Die Abfahrten des Busses sind nicht der echte Fahrplan.
+- Der Busfahrplan hat den Stand vom Dezember 2026 und gilt für Schultage, in den Ferien weicht er ab. Es fahren höchstens zwei Busse gleichzeitig.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
 ## Lizenz

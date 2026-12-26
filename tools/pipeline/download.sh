@@ -9,8 +9,9 @@ get() { curl -fsS --compressed -m 120 -o "$1" "$2" && echo "$1"; }
 
 # aerial photo, 0.5 m per pixel, whole map
 for i in 0 1 2 3; do for j in 0 1; do get "dop/${i}_$j.jpg" "$WMS&LAYERS=he_dop20_rgb&WIDTH=1536&HEIGHT=1536&BBOX=$(box $i $j 768)"; done; done
-# the strip north of it (north.py), same scale
+# the strips north and south of it (strip.py), same scale
 for i in 0 1 2 3; do x=$((455963 + 768 * i)); get "north/$i.jpg" "$WMS&LAYERS=he_dop20_rgb&WIDTH=1536&HEIGHT=1152&BBOX=$x.5,5565996.87,$((x + 768)).5,5566572.87"; done
+for i in 0 1 2 3; do x=$((455963 + 768 * i)); get "south/$i.jpg" "$WMS&LAYERS=he_dop20_rgb&WIDTH=1536&HEIGHT=768&BBOX=$x.5,5564076.87,$((x + 768)).5,5564460.87"; done
 # village at 0.2 m per pixel, colour and infrared
 for i in 0 2 3 4 5 6; do for j in 0 1 2 3 4; do
   get "d20/${i}_$j.jpg" "$WMS&LAYERS=he_dop20_rgb&WIDTH=1600&HEIGHT=1600&BBOX=$(box $i $j 320)"
@@ -25,7 +26,7 @@ def tile(e, n, z):
     lo, la = t.transform(e, n); r = math.radians(la); k = 2 ** z
     return int((lo + 180) / 360 * k), int((1 - math.asinh(math.tan(r)) / math.pi) / 2 * k)
 for z, d in ((14, 'dem'), (15, 'vt')):
-    c = [tile(e, n, z) for e in (455900, 459100) for n in (5564390, 5566640)]
+    c = [tile(e, n, z) for e in (455900, 459100) for n in (5564060, 5566640)]
     for x in range(min(a for a, _ in c), max(a for a, _ in c) + 1):
         for y in range(min(b for _, b in c), max(b for _, b in c) + 1): print(d, z, x, y)
 P
@@ -40,9 +41,12 @@ done
 # land use of the whole map, for the fields
 get alkis/NutzungAll.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5564460,459036,5565997,urn:ogc:def:crs:EPSG::25832"
 get alkis/north.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5565990,459036,5566573,urn:ogc:def:crs:EPSG::25832"
+get alkis/south.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung&BBOX=455963,5564070,459036,5564470,urn:ogc:def:crs:EPSG::25832"
+# parcels of the whole map for the field names (names.py)
+get alkis/parcels.xml "https://www.gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Flurstueck&BBOX=455963,5564076,459036,5566573,urn:ogc:def:crs:EPSG::25832"
 # OpenStreetMap extract of the village (ODbL). Contains user names of the mappers: never commit it
 get m.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.396,50.2315,8.413,50.243"
 # the same for the 110 kV line and the substation west of the village
 get power.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.378,50.234,8.398,50.239"
 # the same for the whole map: things along the forest and field paths
-get paths.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.3823,50.2306,8.4257,50.2500"
+get paths.osm "https://api.openstreetmap.org/api/0.6/map?bbox=8.3823,50.2270,8.4257,50.2500"

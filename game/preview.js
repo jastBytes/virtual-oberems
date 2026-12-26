@@ -1,7 +1,7 @@
 // Title picture while the game loads: a simple model of the village grows out of the same geodata. It runs as a worker with a 2D canvas,
 // so it keeps moving while the page builds the world, and it needs no second WebGL context (phones have little room for one).
 'use strict';
-const BX0 = -1584, BZ0 = -1424, W = 385, HN = 265, FOV = 62 * Math.PI / 180; // the grid of world.js, the angle of the camera in game.js
+const BX0 = -1584, BZ0 = -1424, W = 385, HN = 313, FOV = 62 * Math.PI / 180; // the grid of world.js, the angle of the camera in game.js
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
 let c, g, G, start, yaw0, goal = 0, shown = 0, last = 0, items = [], sky, night, sun;

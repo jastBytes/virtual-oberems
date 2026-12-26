@@ -3,7 +3,7 @@
 'use strict';
 const K = 1.97938, OX = 800, OY = 430;
 const W = p => [(p[0] - OX) * K, (p[1] - OY) * K];
-const BX0 = -1584, BX1 = 1488, BZ0 = -1424, BZ1 = 688, CELL = 4;
+const BX0 = -1584, BX1 = 1488, BZ0 = -1424, BZ1 = 1072, CELL = 4;
 const NX = (BX1 - BX0) / CELL, NZ = (BZ1 - BZ0) / CELL;
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -76,12 +76,15 @@ function gradeRoads() {
   node.forEach((q, i) => { HG[q] += x[i]; const u = q % R, v = q / R | 0; for (const a of [u - 1, u]) for (const b of [v - 1, v]) FINE.add(clamp(Math.floor(b / 48), 0, NZ / 48 - 1) * 16 + clamp(Math.floor(a / 48), 0, NX / 48 - 1)); });
 }
 gradeRoads();
-// Finer ground: some 4 m cells (along the streams, banks and terraces in the village, cuttings of tracks) have nodes every metre (touch devices: along the streams only). `hs` holds the difference to the coarse ground, which is zero at
+// Finer ground: some 4 m cells (along the streams, banks and terraces in the village, cuttings of tracks) have nodes every metre (touch devices: along the streams and on the rocks only). `hs` holds the difference to the coarse ground, which is zero at
 // the rim, at house walls and under streets, so everything there stays as it is and there are no cracks. The bed is then cut to the height of the water, whatever gradeRoads did: the ground passes the water level just outside its edge, under the strip of earth that draws the shore
-{ const DV = [], cell = []; for (const [gaps, T] of LOWEND ? D0.hs.slice(0, 1) : D0.hs) { let c = 0, k = 0; for (const g of gaps) { c += g; cell.push(c); FC[c] = cell.length; const v = new Float32Array(16); for (let i = 0; i < 16; i++) { const a = (T.charCodeAt(k++) - 79) / 1.9; v[i] = a * Math.abs(a) / 100; } DV.push(v); } }
+{ const DV = [], cell = []; for (const [gaps, T] of LOWEND ? [D0.hs[0], D0.hs[3]] : D0.hs) { let c = 0, k = 0; for (const g of gaps) { c += g; cell.push(c); FC[c] = cell.length; const v = new Float32Array(16); for (let i = 0; i < 16; i++) { const a = (T.charCodeAt(k++) - 79) / (gaps === D0.hs[3][0] ? 1.5 : 1.9); v[i] = a * Math.abs(a) / 100; } DV.push(v); } }
   FH = new Float32Array((cell.length + 1) * 25); cell.forEach((c, n) => { const ci = c % NX, cj = c / NX | 0, q = cj * (NX + 1) + ci, A = HG[q], B = HG[q + 1], C = HG[q + NX + 1], D = HG[q + NX + 2];
     for (let v = 0; v < 5; v++) for (let u = 0; u < 5; u++) { const f = u / 4, g = v / 4, x = BX0 + (ci + f) * CELL, z = BZ0 + (cj + g) * CELL; let h = f + g < 1 ? A + f * (B - A) + g * (C - A) : D + (1 - f) * (C - D) + (1 - g) * (B - D), i = u, j = v, m = c; if (u === 4) { i = 0; m++; } if (v === 4) { j = 0; m += NX; }
       const rim = !FC[m] || !i && !FC[m - 1] || !j && !FC[m - NX] || !i && !j && !FC[m - NX - 1]; if (!rim) { h += DV[FC[m] - 1][j * 4 + i]; const b = brook(x, z); if (b && b.on) { const o = b.d - b.w - .35; if (o < 0) h = b.y + Math.max(o * .8, -.25); else if (o < 1.3) h = clamp(h, b.y + o * .35, b.y + o); } } FH[(n + 1) * 25 + v * 5 + u] = h; } }); }
+// Rocks: the last group of cells holds measured cliffs. cliff() = how steep it is there, 0 elsewhere
+const ROCKS = new Set(); { let c = 0; for (const g of D0.hs[3][0]) ROCKS.add(c += g); }
+const cliff = (x, z) => ROCKS.has(Math.floor((z - BZ0) / CELL) * NX + Math.floor((x - BX0) / CELL)) ? Math.hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5)) : 0;
 // Free spot near a point: away from buildings and roads
 // Marked parking lanes on the main street: side (1 = east), from z0 north to z1. at() gives the side when a point lies on such a stretch
 // (OpenStreetMap: parallel parking on the left side of the first stretch; the three short ones further north are marked in the aerial photo)
@@ -156,7 +159,7 @@ function hidden(ax, az, bx, bz) {
 
 // ---- landmarks and collectibles ---------------------------------------------
 const RUNWAY = [[-645, -795], [-150, -300]]; // start on the rise in the north-west, view and winch towards the village
-const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650]].map(([n, x, z]) => ({ n, x, z }));
+const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650],['Großer Zacken',1318,834],['Kleiner Zacken',1150,755],['Beilstein',1212,392]].map(([n, x, z]) => ({ n, x, z }));
 
 // Height of the drawn road surface: the road triangles, indexed by 6 m cells. surf() is what wheels and feet stand on.
 const ROADT = new Map();
@@ -164,23 +167,47 @@ function roadTri(a, b, c) { const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[
 const surf = (x, z) => Math.max(H(x, z), roadY(x, z, -1e9));
 function roadY(x, z, y = 1e9) { const none = y; y = -1e9; for (const [a, b, c, D] of ROADT.get(Math.floor(x / 6) * 1000 + Math.floor(z / 6)) || []) { const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D; if (u >= -.001 && v >= -.001 && u + v <= 1.001) y = Math.max(y, a[1] * u + b[1] * v + c[1] * (1 - u - v)); } return y > -1e8 ? y : none; } // road surface only, `none` beside the roads
 
+// One geometry as several meshes of 384 m that share its corners, so that only those in view are drawn
+function tiled(scene, g, mat, set) {
+  const p = g.attributes.position, ix = g.index, by = new Map(); for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), k = Math.floor(p.getX(a) / 384) * 1000 + Math.floor(p.getZ(a) / 384); (by.get(k) || by.set(k, []).get(k)).push(a, ix.getX(i + 1), ix.getX(i + 2)); }
+  for (const I of by.values()) { const q = new THREE.BufferGeometry(), b = new THREE.Box3(), v = new THREE.Vector3(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(I); for (const i of I) b.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); q.boundingBox = b; const m = new THREE.Mesh(q, mat); set && set(m); scene.add(m); }
+}
+// Rock over the steep ground of the measured cliffs. The ground is one height per metre, so its triangles are cut until no edge is long (each edge alone decides, so there are no gaps) and pushed
+// outwards where it is steep. Beside the cliff the skin dives into the ground. Size and shape are measured, the layers of slate and the cracks are invented
+function buildCliffs() {
+  let S; const out = new Map();
+  const g = LOWEND ? 1 : .5, E = LOWEND ? 1.7 : .85, N = CELL / g, memo = new Map(), hash = (a, b, c) => { const q = Math.sin(a * 12.99 + b * 78.23 + c * 37.72) * 43758.55; return q - Math.floor(q); };
+  const node = (x, z) => { const k = Math.round(x / g) * 1e5 + Math.round(z / g); let p = memo.get(k); if (!p) { const a = (H(x + .6, z) - H(x - .6, z)) / 1.2, b = (H(x, z + .6) - H(x, z - .6)) / 1.2, s = Math.hypot(a, b), L = Math.hypot(a, 1, b); memo.set(k, p = [x, H(x, z), z, -a / L, 1 / L, -b / L, sstep(.75, 1.2, s + .3 * Math.sin(x * 1.9 + z * .7) * Math.sin(z * 1.6 - x * .5))]); } return p; };
+  const push = p => { const [x, y, z, a, b, c, k] = p; if (k <= 0) return [x - a * .5, y - b * .5, z - c * .5]; // steep beds of slate that strike along the ridge: ledges and corners
+    const t = x * .62 + z * .95 + y * .42, u = x * .85 - z * .5 + y * .3, i = Math.floor(t / 1.5), j = Math.floor(u / 3.1 + i * .37), f = t / 1.5 - i, h = .75 * hash(i, j, 1) + .25 * hash(Math.floor(t * 1.9), Math.floor(u * .8), 3) - .5 * sstep(.3, .5, Math.abs(f - .5)), d = lerp(-.5, .1 + .95 * h, k); return [x + a * d, y + b * d * .6, z + c * d, h]; };
+  const len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), mid = (p, q) => p.map((v, i) => (v + q[i]) / 2), tri = (a, b, c, n) => {
+    if (!a[6] && !b[6] && !c[6]) return; const L = [len(a, b), len(b, c), len(c, a)], m = Math.max(...L);
+    if (n && m > E) { if (m === L[0]) { const q = mid(a, b); tri(a, q, c, n - 1); tri(q, b, c, n - 1); } else if (m === L[1]) { const q = mid(b, c); tri(a, b, q, n - 1); tri(a, q, c, n - 1); } else { const q = mid(c, a); tri(a, b, q, n - 1); tri(q, b, c, n - 1); } return; }
+    const P = [a, b, c].map(push), u = P[1].map((v, i) => v - P[0][i]), v = P[2].map((w, i) => w - P[0][i]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...k) || 1, o = hash(Math.floor((a[0] * .62 + a[2] * .95 + a[1] * .42) / 1.5), 5, 1);
+    for (const p of P) { const w = (.2 + .1 * o) * (.55 + .8 * clamp(p[3] === undefined ? .4 : p[3], 0, 1)); S.v.push(p[0], p[1], p[2]); S.n.push(k[0] / l, k[1] / l, k[2] / l); S.c.push(w * (1 + .1 * o), w * 1.02, w * (1.02 - .08 * o)); } }; // dark in the cracks
+  for (const c of ROCKS) { const x0 = BX0 + c % NX * CELL, z0 = BZ0 + (c / NX | 0) * CELL, b = Math.floor(x0 / 128) * 1000 + Math.floor(z0 / 128); S = out.get(b) || out.set(b, new Soft()).get(b); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const p = node(x0 + i * g, z0 + j * g), q = node(x0 + (i + 1) * g, z0 + j * g), r = node(x0 + i * g, z0 + (j + 1) * g), s = node(x0 + (i + 1) * g, z0 + (j + 1) * g); tri(p, r, q, 9); tri(q, r, s, 9); } }
+  return [...out.values()].filter(s => s.v.length);
+}
+
 function buildWorld(scene) {
   const out = { lamps: [], houses: [], uSnow: GU.uSnow };
-  // terrain: 4 x 2 photo tiles of 768 m (p) and north of them 4 of 768 x 576 m (n), cut into smaller meshes for culling
-  const NORTH = 144; // cells of the northern strip
+  // terrain: 4 x 2 photo tiles of 768 m (p) north of them 4 of 768 x 576 m (n) and south 4 of 768 x 384 m (s), cut into smaller meshes for culling
+  const NORTH = 144, SOUTH = NZ - 96; // cells of the northern strip, first row of the southern one
   const ld = new THREE.TextureLoader();
-  const ground = (m, i0, j0, n, st) => { // n x n quads, st nodes apart
-    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, pj = j0 < NORTH ? 0 : NORTH + Math.floor((j0 - NORTH) / P) * P, Q = j0 < NORTH ? NORTH : P;
+  // do the 4 m nodes of an 8 m square lie off its two flat triangles? Neighbours share the nodes on the edge, so both are cut there and no gap opens
+  const bent = (i, j) => { const R = NX + 1, q = j * R + i, h = (a, b, c) => Math.abs(HG[q + a] - (HG[q + b] + HG[q + c]) / 2) > .001; return h(1, 0, 2) || h(R, 0, 2 * R) || h(R + 1, 2, 2 * R) || h(R + 2, 2, 2 * R + 2) || h(2 * R + 1, 2 * R, 2 * R + 2); };
+  const ground = (m, i0, j0, n, st) => { // n x n quads, st nodes apart, finer where the ground needs it
+    const pos = [], uv = [], nor = [], ix = [], fine = new Map(), P = 192, pi = Math.floor(i0 / P) * P, pj = j0 < NORTH ? 0 : NORTH + Math.floor((j0 - NORTH) / P) * P, Q = j0 < NORTH ? NORTH : j0 < SOUTH ? P : NZ - SOUTH;
     const put = (gi, gj, y, g) => { const x = BX0 + gi * CELL, z = BZ0 + gj * CELL, dx = (H(x - g, z) - H(x + g, z)) / g / 2, dz = (H(x, z - g) - H(x, z + g)) / g / 2, L = Math.hypot(dx, 1, dz); pos.push(x, y, z); uv.push((gi - pi) / P, 1 - (gj - pj) / Q); nor.push(dx / L, 1 / L, dz / L); return pos.length / 3 - 1; }, quad = (a, b, c, d) => ix.push(a, c, b, b, c, d);
     const sub = (gi, gj) => { const c = FC[gj * NX + gi], at = (u, v) => { const k = (gj * 4 + v) * (NX * 4 + 1) + gi * 4 + u; let q = fine.get(k); if (q === undefined) fine.set(k, q = put(gi + u / 4, gj + v / 4, c ? FH[c * 25 + v * 5 + u] : HG[(gj + v / 4) * (NX + 1) + gi + u / 4], c && (u & 3 || v & 3) ? 1.5 : 6)); return q; }, s = c ? 1 : 4; for (let v = 0; v < 4; v += s) for (let u = 0; u < 4; u += s) quad(at(u, v), at(u + s, v), at(u, v + s), at(u + s, v + s)); };
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) put(i0 + i * st, j0 + j * st, HG[(j0 + j * st) * (NX + 1) + i0 + i * st], 6);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i, gi = i0 + i * st, gj = j0 + j * st; let f = 0; for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) f |= FC[(gj + v) * NX + gi + u]; if (!f) quad(q, q + 1, q + n + 1, q + n + 2); else for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) sub(gi + u, gj + v); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i, gi = i0 + i * st, gj = j0 + j * st; let f = 0; for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) f |= FC[(gj + v) * NX + gi + u]; if (!f && !bent(gi, gj)) quad(q, q + 1, q + n + 1, q + n + 2); else for (let v = 0; v < st; v++) for (let u = 0; u < st; u++) sub(gi + u, gj + v); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix); const M = new THREE.Mesh(g, m); M.receiveShadow = true; M.renderOrder = 2; scene.add(M); // after everything that hides it
   };
-  for (let a = 0; a < 4; a++) for (let b = -1; b < 2; b++) {
-    const t = ld.load((b < 0 ? 'n' + a : 'p' + a + b) + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(GROUND_R) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
-    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j + (b < 0 ? 4 : 3)]).filter(q => b >= 0 || q[1] < 3), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => f(q) ? ground(m, q[0] * 48, q[1] * 48, 48, 1) : ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
+  for (let a = 0; a < 4; a++) for (let b = -1; b < 3; b++) {
+    const t = ld.load((b < 0 ? 'n' + a : b > 1 ? 's' + a : 'p' + a + b) + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (TRK ? 'uniform sampler2D uTk;' : '') + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(trackGround(GROUND_R)) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
+    for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, b * 4 + v * 2 + j + (b < 0 ? 4 : 3)]).filter(q => (b >= 0 || q[1] < 3) && q[1] < NZ / 48), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
 
   // ribbons for roads and water
@@ -252,7 +279,7 @@ function buildWorld(scene) {
     if (!B) { banks.push(B = { p: [], b: [], i: [] }); row(...p); return; } // beside houses and streets the banks are steep, there the strip gets a row every third of a metre, or the ground would stick out of it
     const o = S[i - 1], n3 = inVill(p[0], p[1]) ? 3 : 1; for (let k = 1; k <= n3; k++) { const q = row(...p.map((v, c) => lerp(o[c], v, k / n3))); for (let c = 0; c < N * 2 - 1; c++) if (c !== N - 1) B.i.push(q + c, q + c - N * 2, q + c + 1, q + c + 1, q + c - N * 2, q + c - N * 2 + 1); } if (B.b.length > 1000) { banks.push(B = { p: [], b: [], i: [] }); row(...p); } }); });
   const lam = o => LMat(Object.assign({ vertexColors: true, side: THREE.DoubleSide }, o));
-  const rm = new THREE.Mesh(roadG.make(), MATS.road()); rm.receiveShadow = true; rm.renderOrder = 1; scene.add(rm); scene.add(new THREE.Mesh(lineG.make(), lam())); scene.add(new THREE.Mesh(postG.make(), lam())); { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wg.p, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(wg.s, 3)); g.setIndex(wg.i); g.computeVertexNormals(); const m = new THREE.Mesh(g, MATS.water()); m.receiveShadow = true; scene.add(m); }
+  tiled(scene, roadG.make(), MATS.road(), m => { m.receiveShadow = true; m.renderOrder = 1; }); tiled(scene, lineG.make(), lam()); scene.add(new THREE.Mesh(postG.make(), lam())); { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wg.p, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(wg.s, 3)); g.setIndex(wg.i); g.computeVertexNormals(); tiled(scene, g, MATS.water(), m => m.receiveShadow = true); }
   { const M = MATS.bank(); banks.forEach(B => { if (!B.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(B.b, 1)); g.setIndex(B.i); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); const m = new THREE.Mesh(g, M); m.receiveShadow = true; m.renderOrder = 3; scene.add(m); }); }
 
   // buildings: real footprint, height class and roof colour from the aerial photo
@@ -292,10 +319,10 @@ function buildWorld(scene) {
   };
   out.fountain = buildPlaces(scene, cell);
   const real = new Map(D0.bx.map(i => i < 0 ? [-i - 1, 0] : [i, 1])); // rectangles replaced by surveyed buildings; they still serve as obstacles
-  D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) { const q = seed; house(b, i); if (b[1] < -848) seed = q; /* the houses added later in the north do not change the others */ } else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
+  D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) { const q = seed; house(b, i); if (b[1] < -848 || b[1] > 688) seed = q; /* the houses added later in the north and south do not change the others */ } else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
   buildReal(cell, out, walls, roofCol, scene); buildSheds(cell); buildSteps(cell);
   // tree trunks first, so that sheds, cars and fences keep clear of them
-  const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7) continue;
+  const TL = []; for (let [x, z, f, h, cr] of D0.t) { if (inAir(x, z) || cliff(x, z) > 1.1 || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7 || Math.hypot(x - 1106.8, z + 328.9) < 6 /* the radio mast, no tree */) continue;
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
     const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
     // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
@@ -307,9 +334,9 @@ function buildWorld(scene) {
   const put = (p, r, f) => { const [x, z] = spot(p, r), C = cell(x, z); C.w.t(x, H(x, z), z, 0); f(C.w, x, z); addCol({ x, z, r: r * .8 }); return [x, z]; };
   for (const p of [[8, -330], [-6, -150]]) { const q = snap(p); put([q[0] + 6, q[1]], 1.5, w => { w.box(-.8, 0, 0, .1, 2.3, 3.4, '#9fc0c8'); w.box(0, 0, -1.7, 1.6, 2.3, .1, '#9fc0c8'); w.box(0, 0, 1.7, 1.6, 2.3, .1, '#9fc0c8'); w.box(0, 2.3, 0, 2, .15, 3.8, '#3f5a4a'); w.box(-.5, .45, 0, .4, .1, 2.6, '#8a6a45'); }); }
   put([878, -615], 1, w => { w.box(0, 0, 0, .35, 5.5, .35, '#6b4a33'); w.box(0, 3.8, 0, 2.6, .35, .35, '#6b4a33'); w.box(0, -.3, 0, 2, 1, 2, '#8d8a84'); });
-  { const S = new Soft(); for (const [rx, rz, ar] of D0.rocks) { const R0 = clamp(Math.sqrt(ar) / 2.6, 3, 11); for (let i = 0; i < 8 + R0; i++) { const a = rnd() * 6.3, q = i < 2 ? rr(0, 1.5) : rr(0, R0), X = rx + Math.cos(a) * q, Z = rz + Math.sin(a) * q, r = rr(1.5, 3.4) * (i < 2 ? 1.25 : 1), hh = rr(1.4, 3.8) * (1 - q / R0 * .75); if (roadAt(X, Z).d < r || collide({ x: X, z: Z }, .1)) continue; crag(S, X, H(X, Z) + hh * .15, Z, r, hh, i * 1.7 + rx); addCol({ x: X, z: Z, r: r * .85 }); } }
+  { const S = new Soft(), rock = MATS.rock(); for (const s of buildCliffs()) { s.n = null; const m = new THREE.Mesh(s.make(), rock); m.castShadow = m.receiveShadow = true; scene.add(m); near(m, LOWEND ? 130 : 330); /* seen from further away than other small things */ } for (const [rx, rz, ar] of D0.rocks) { if ([-16, 0, 16].some(u => [-16, 0, 16].some(v => cliff(rx + u, rz + v)))) continue; /* the real ones are there */ const R0 = clamp(Math.sqrt(ar) / 2.6, 3, 11); for (let i = 0; i < 8 + R0; i++) { const a = rnd() * 6.3, q = i < 2 ? rr(0, 1.5) : rr(0, R0), X = rx + Math.cos(a) * q, Z = rz + Math.sin(a) * q, r = rr(1.5, 3.4) * (i < 2 ? 1.25 : 1), hh = rr(1.4, 3.8) * (1 - q / R0 * .75); if (roadAt(X, Z).d < r || collide({ x: X, z: Z }, .1)) continue; crag(S, X, H(X, Z) + hh * .15, Z, r, hh, i * 1.7 + rx); addCol({ x: X, z: Z, r: r * .85 }); } }
     for (let i = 0; i < (LOWEND ? 160 : 380); i++) { const X = rr(BX0 + 40, BX1 - 40), Z = rr(BZ0 + 40, BZ1 - 40); if (!inForest(X, Z) || roadAt(X, Z).d < 2.5) continue; const r = rr(.35, 1.1); crag(S, X, H(X, Z) + r * .1, Z, r, r * .75, i, 1); if (r > .6) addCol({ x: X, z: Z, r: r * .8 }); }
-    S.n = null; const m = new THREE.Mesh(S.make(), MATS.rock()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
+    S.n = null; const m = new THREE.Mesh(S.make(), rock); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   // where a street runs right beside the bed, a low wall holds it (seen in the aerial photo at the Heuweg, height from the terrain)
   D0.w.forEach(L => { let o = null; const cap = (q, C) => { C.w.t(0, 0, 0, 0); C.w.quad(q[0], q[1], q[2], [q[2][0], q[0][1], q[2][2]], '#8f8a84'); }; L.forEach((p, i) => { const [x, z, y, w] = p, a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = q => roadAt(x + q * (b[1] - a[1]) / m, z - q * (b[0] - a[0]) / m, r => r.k !== 'p').d, d = e(0), was = o, C = cell(x, z), stop = () => { o = null; if (was) cap(was, C); }; if (d > 3.2 || landEdge(x, z)) return stop();
     const s = e(.5) < e(-.5) ? 1 : -1, nx = s * (b[1] - a[1]) / m, nz = -s * (b[0] - a[0]) / m, g = d + .05, f = Math.max(Math.min(d - .1, w + .3), g - .35), at = (k, h) => [x + nx * k, h, z + nz * k], t = surf(x + nx * (d + .2), z + nz * (d + .2)) + .06; if (t < y + .3) return stop(); const k = Math.max(f + .3, g); o = [at(f, y - .4), at(f, t), at(k, t), at(k, t - .5), s]; if (was && was[4] === s) { C.w.t(0, 0, 0, 0); for (let k = 0; k < 3; k++) C.w.quad(was[k], o[k], o[k + 1], was[k + 1], k === 1 ? '#a19a90' : '#8f8a84'); } else cap(o, C); if (i === L.length - 1) cap(o, C); }); });
@@ -321,7 +348,7 @@ function buildWorld(scene) {
   for (const [x, z, y, a] of D0.wp) { const s = Math.sin(a), c = Math.cos(a), X = x - s * .1, Z = z - c * .1; let v = inVill(x, z) ? 1.5 : 1.1; const r = v * .26; while (v > .6 && [-v, v].some(o => roadAt(X + c * o, Z - s * o, q => q.k !== 'p').d < .2)) v -= .1; const C = cell(X, Z), top = clamp(Math.max(H(x - s * 1.4, z - c * 1.4) - y + .12, 0), r * 2 + .15, 1.7); C.w.t(X, y, Z, a); C.w.box(0, -.4, -.15, v * 2, top + .4, .3, '#8f8a84'); C.w.box(0, top, -.15, v * 2 + .1, .09, .4, '#a19a90');
     if (v > 1.1 && roadAt(x, z, q => q.k !== 'p').d < 4) { for (const o of [-v, 0, v]) C.w.box(o, top + .09, -.15, .05, .85, .05, '#5f6a68'); for (const h of [.5, .9]) C.w.box(0, top + h, -.15, v * 2, .05, .05, '#5f6a68'); } // railing beside a street
     for (let i = 0; i < 12; i++) { const p = k => [Math.sin(k / 12 * 6.2832) * r, r * .75 + Math.cos(k / 12 * 6.2832) * r, .012]; C.w.tri([0, r * .75, .012], p(i + 1), p(i), '#14161a'); } }
-  buildPower(scene, cell); buildTrails(scene, cell, near);
+  buildPower(scene, cell); buildTrails(scene, cell, near); buildRoutes(scene, cell, near, TL); buildSmall(cell);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
   for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();

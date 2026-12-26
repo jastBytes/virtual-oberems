@@ -2,7 +2,7 @@
 # Use: from survey import at, DGM, DOM   at(DGM, x, z) = height at game coordinates, scalars or arrays (bilinear)
 import os,urllib.request,numpy as np
 from PIL import Image
-E0,N0=457547.5,5565148.87; E1,N1,W,HT=455900,5564400,3150,2200      # south-west corner, size in metres
+E0,N0=457547.5,5565148.87; E1,N1,W,HT=455900,5564000,3150,2600      # south-west corner, size in metres
 HERE=os.environ.get('SURVEY','survey')
 def grid(kind,cov):
     os.makedirs(HERE,exist_ok=True); parts=[]
