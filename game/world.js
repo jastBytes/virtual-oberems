@@ -327,7 +327,7 @@ function buildWorld(scene) {
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
     const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
     // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
-    const s = (h + .3) / (f ? 8.9 : 7.65); let w = clamp(cr / (f ? 2.35 : 2.9), s * .5, s); if (vil) while (w > s * .4 && collide({ x, z }, w * (f ? 1.5 : 1.73), 1)) w *= .85; TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f, w]); addCol({ x, z, r: .22 * w }); }
+    const s = (h + .3) / (f ? 8.9 : 7.65); let w = clamp(cr / (f ? 2.35 : 2.9), s * .5, s); if (vil) while (w > s * .4 && collide({ x, z }, w * (f ? 1.5 : 1.73), 1)) w *= .85; if (f) while (w > s * .55 && roadAt(x, z).d < w * 2.1) w *= .85; /* no fir branches across the road */ TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f, w]); addCol({ x, z, r: .22 * w }); }
   seed = 1664625804; // gardens do not depend on the number of trees
   out.parked = buildGardens(scene, out.houses, cell, near, out.lane);
 
@@ -351,7 +351,7 @@ function buildWorld(scene) {
     for (let i = 0; i < 12; i++) { const p = k => [Math.sin(k / 12 * 6.2832) * r, r * .75 + Math.cos(k / 12 * 6.2832) * r, .012]; C.w.tri([0, r * .75, .012], p(i + 1), p(i), '#14161a'); } }
   buildPower(scene, cell); buildTrails(scene, cell, near); buildRoutes(scene, cell, near, TL); buildSmall(cell);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
-  for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
+  for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); if (roadAt(x, z).d < 1) continue; /* not in the middle of a field path */ C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();
   for (const C of cells.values()) for (const [G, M, sd] of [[C.w, out.wallMat, 1], [C.r, out.roofMat, 1], [C.g, out.winMat, 0], [C.d, out.wallMat, 0]]) if (G.v.length) { const m = new THREE.Mesh(G.make(), M); m.castShadow = !!sd; m.receiveShadow = G !== C.g; scene.add(m); if (G === C.d) near(m); G.v = G.c = G.h = G.m = []; }
 
