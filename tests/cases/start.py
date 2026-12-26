@@ -242,6 +242,7 @@ check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.trian
 ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
 ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
+check("phone: a car stands in the title picture, at the real time", ph.evaluate("step(1 / 30); !TI && live && !!TC && TC.g.visible && Math.hypot(TC.g.position.x - TITLE.car[0], TC.g.position.z - TITLE.car[1]) < .1"))
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
 
@@ -250,11 +251,16 @@ for old in (1, 0):
     ph.evaluate(f"S.painted = {old}; delete S.lite; save()"); reload(lambda: ph.reload())
     check(f"phone: old save with painted = {old}", ph.evaluate("LITE && S.painted === undefined ? 1 : S.painted === undefined ? 0 : -1") == old, ph.evaluate("[LITE, S.lite, S.painted]"))
 
+# Progress while loading: the size it counts with fits the files, otherwise the bar stands still or jumps
+import re
+real = sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d", "mat_n", "leaf", "sky", "cars", "bus", *(f"people{i}" for i in range(9))]), "cars.bin", "people.bin", "animals.bin"])
+said = float(re.search(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())[1]); check("progress knows the size of the files", abs(said / real - 1) < .03, [said, real])
+
 # Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
 home, ctx = E("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
 pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r)); pg.goto(home)
 pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
 pg.wait_for_function("!document.getElementById('go').disabled", timeout=60000); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
-pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: wet evening, a car with its lights on, camera beside the road", pg.evaluate("GU.uWet.value > .9 && !live && Math.hypot(TI.v.x - TITLE.car[0], TI.v.z - TITLE.car[1]) < .1 && roadAt(TITLE.x, TITLE.z).d > .3"))
+pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: wet evening, a car with its lights on, camera beside the road", pg.evaluate("GU.uWet.value > .9 && !live && Math.hypot(TC.x - TITLE.car[0], TC.z - TITLE.car[1]) < .1 && roadAt(TITLE.x, TITLE.z).d > .3"))
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
