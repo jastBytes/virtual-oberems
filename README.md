@@ -64,7 +64,7 @@ Dann <http://localhost:8000> öffnen.
 | W A S D | Bewegen, Lenken |
 | Umschalt / Leertaste | Rennen / Springen, Bremsen |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
-| C / H | Kamera / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
+| C / H | Kamera (nah, weit, aus den Augen) / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
 | Leertaste oder Maustaste halten | am Schlauch: löschen |
 | T / N | Uhrzeit / Wetter (klar, Regen, Schnee, Nebel, Gewitter) |
 | F | Foto |
