@@ -88,4 +88,4 @@ How `objects.py` decides: a hedge is green, 0.7 to 3.4 m high, at least 6 m long
 
 Helpers for checking: `look.py` and `over.py` (crops of the aerial photo), `roadstat.py` (offset of the road axes), `audit.py` (counts).
 
-Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. `npm run bundle` in `tools/three/` rebuilds Three.js.
+Textures: `tools/textures/dl.py` downloads the originals into `raw/`, `pack.py` builds the four `.webp` files. `sky_fix.py` then repairs two flaws of the sky photo. `npm run bundle` in `tools/three/` rebuilds Three.js.
