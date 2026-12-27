@@ -20,18 +20,18 @@ E("document.exitPointerLock()"); pg.wait_for_timeout(200)
 check("freed mouse pauses", E("paused"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
-check("shortcuts of the browser do not play", E("""(() => { const k = (t, o) => dispatchEvent(new KeyboardEvent(t, o)); k('keydown', { code: 'KeyA', metaKey: true }); k('keydown', { code: 'KeyF', ctrlKey: true }); const a = !key.KeyA && !key.KeyF && !card && !paused;
+check("shortcuts of the browser do not play", E("""(() => { const k = (t, o) => dispatchEvent(new KeyboardEvent(t, o)); k('keydown', { code: 'KeyA', metaKey: true }); k('keydown', { code: 'KeyF', ctrlKey: true }); const a = !key.KeyA && !key.KeyF && !free && !paused;
   k('keydown', { code: 'KeyW' }); const b = key.KeyW === 1; k('keyup', { code: 'MetaLeft', key: 'Meta' }); return a && b && !key.KeyW; })()"""))
 
 # Black discs once lay at the stamp boxes: distances below -4 m wrapped round in the bytes of the field map
 check("field map fits into its bytes", E("FDI.every(d => d >= -4 && d <= 12)"))
 
 # Photo: a postcard that can be saved, the game waits meanwhile
-E("document.exitPointerLock()"); E("paused && menu()"); E("navigator.canShare = () => true; navigator.share = async d => { window.SHARED = d.files[0].name; }; photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000)
+E("document.exitPointerLock()"); E("paused && menu()"); E("navigator.canShare = () => true; navigator.share = async d => { window.SHARED = d.files[0].name; }; freeze(); photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000)
 check("photo pauses the game", E("paused && $('menu').classList.contains('off')")); pg.wait_for_function("$('phI').naturalWidth > 0", timeout=30000); check("postcard has a picture", E("$('phI').naturalWidth === card.w && card.w >= 1080 && card.file.size > 40000 && /^oberems-[a-z0-9-]+\\.jpg$/.test(card.file.name)"), E("[card.w, card.h, card.file.size, card.file.name]"))
 pg.click("#phT"); check("photo can be shared", E("SHARED === card.file.name"))
 with pg.expect_download() as dl: pg.click("#phS")
-check("photo can be saved", dl.value.suggested_filename.endswith(".jpg")); pg.keyboard.press("KeyM"); check("game goes on after the photo", E("!paused && !card && $('photo').classList.contains('off') && $('menu').classList.contains('off')"))
+check("photo can be saved", dl.value.suggested_filename.endswith(".jpg")); pg.keyboard.press("KeyM"); check("back to the photo mode", E("!card && !!free")); pg.keyboard.press("KeyM"); check("game goes on after the photo", E("!paused && !card && $('photo').classList.contains('off') && $('menu').classList.contains('off')"))
 pg.wait_for_timeout(2000); check("no menu after the photo", E("!paused")); check("resolution is as before", E("Math.abs($('gl').width - innerWidth * PR[pi]) < 2"), E("[$('gl').width, innerWidth, PR[pi]]"))
 
 # Sound: quiet while paused; vehicles close by are heard

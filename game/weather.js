@@ -36,7 +36,9 @@ const WX = (() => {
     const r = TI ? null : W.now(), first = r && !used; W.dull = first ? sstep(.55, .95, r.cloud) : clamp(W.dull + clamp((r ? sstep(.55, .95, r.cloud) : 0) - W.dull, -dt / 10, dt / 10), 0, 1);
     if (r !== used && !TI) { if (W.auto) { rain = !!r && r.rain; snow = !!r && r.snow; flakes.visible = !!r && r.flakes; wxLabel(); } used = r; if (first) { U.uRain.value = rain ? 1 : 0; U.uWet.value = rain && !snow ? 1 : 0; U.uFogA.value = r.fog ? 1 : 0; } }
     if (r) world.uSnow.value = first ? +snow : clamp(world.uSnow.value + (snow ? dt : -dt) / 20, 0, 1); else if (W.auto && !snow) world.uSnow.value = 0; }
-  W.pick = (fog, storm) => { W.auto = false; used = null; W.fog = hold = fog; W.storm = storm; };
+  W.pick = (fog, storm) => { W.auto = false; used = null; up = again = W.flash = 0; W.fog = hold = fog; W.storm = storm; };
+  // the state of the weather, as a function that puts it back (photo mode)
+  W.keep = () => { const a = [W.auto, W.fog, W.storm, W.dull, W.flash, U.uFogA.value, U.uGust.value], b = [hold, used, up, again, next]; return () => { [W.auto, W.fog, W.storm, W.dull, W.flash, U.uFogA.value, U.uGust.value] = a; [hold, used, up, again, next] = b; }; };
   W.fogNow = () => { if (W.fog) { const m = W.morning(); if (m > .98) hold = false; if (!hold && !m) { W.fog = false; wxLabel(); } return hold ? 1 : m; } const r = W.now(); if (r) return +r.fog; return W.auto && !rain && !snow && !W.stormNow() && W.foggy() ? W.morning() * (.75 + .25 * hash(today(), 4)) : 0; };
   W.stormNow = () => { if (W.storm) return true; const r = W.now(); if (r) return r.storm; if (!W.auto || rain || snow) return false; const a = W.stormy(); return !!a && tod > a && tod < a + 1 / 24; };
 
@@ -61,8 +63,9 @@ const WX = (() => {
       const k = clamp(1 - d / 3200, 0, 1), len = 3.5 + 3 * (1 - k), now = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), p = AC.createStereoPanner(), c = new Float32Array(80); let v = 0; for (let i = 1; i < 79; i++) { const t = i / 79; if (i % 4 === 1) v = .35 + Math.random() * .65; c[i] = v * Math.min(1, t * (3 + 30 * k)) * (1 - t) ** 1.8 * (.16 + .5 * k * k); }
       n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140 + 1500 * k * k, now); f.frequency.exponentialRampToValueAtTime(75, now + len * .6); p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); g.gain.value = 0; g.gain.setValueCurveAtTime(c, now, len); n.connect(f).connect(g).connect(p).connect(MIX); n.start(now, Math.random()); n.stop(now + len); } catch (e) {} }
 
-  W.step = dt => { follow(dt); const wind = used ? clamp(used.wind - 10, 0, 50) * .05 : 0;
-    const f = U.uFogA, s = U.uGust, st = W.stormNow(), want = W.fogNow(); f.value += clamp(want - f.value, -dt / 5, dt / 5); s.value = clamp(s.value + (st ? dt / 6 : -dt / 6), 0, 1); W.blow = (W.blow || 0) + dt * (1.2 + wind + 4.2 * s.value); U.uBlow.value = W.blow;
+  // q = time for the weather to change, other than dt only in the photo mode, where picked fog stays at any time of day
+  W.step = (dt, q = dt) => { if (q) follow(q); const wind = used ? clamp(used.wind - 10, 0, 50) * .05 : 0;
+    const f = U.uFogA, s = U.uGust, st = W.stormNow(), want = free && W.fog ? 1 : W.fogNow(); f.value += clamp(want - f.value, -q / 5, q / 5); s.value = clamp(s.value + (st ? q / 6 : -q / 6), 0, 1); W.blow = (W.blow || 0) + dt * (1.2 + wind + 4.2 * s.value); U.uBlow.value = W.blow;
     // seen from above it is a thick white sea; whoever is in it can see far enough to drive: the first metres are clear
     const y = cam.position.y, k = W.inside = 1 - sstep(TOP - 4, TOP + 24, y); U.uFog.value.set(f.value * lerp(.05, .026, k), TOP + 6 * (1 - f.value), SOFT, 12 * k); U.uFogE.value.set(cam.position.x, y, cam.position.z, T * .03);
     if (s.value > .7) { if ((next -= dt) <= 0) { next = 6 + Math.random() * 12; W.strike(); } if (again && (again -= dt) <= 0) { again = 0; flash(.6); } } else { next = 3; again = 0; }

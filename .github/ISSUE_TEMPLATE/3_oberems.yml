@@ -22,7 +22,7 @@ body:
     id: game
     attributes:
       label: Wie ist es im Spiel?
-      description: Ein Bild aus dem Spiel hilft (Taste F oder „Foto“).
+      description: Ein Bild aus dem Spiel hilft (Taste F oder „Foto“, dann „Auslösen“).
     validations:
       required: true
   - type: textarea

@@ -43,6 +43,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
+- Fotomodus: Die Welt steht still, die Kamera fliegt frei, Uhrzeit, Wetter und Zoom sind wählbar. Danach geht das Spiel im selben Moment weiter
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 
 ## Starten
@@ -68,12 +69,12 @@ Dann <http://localhost:8000> öffnen.
 | C / H | Kamera (nah, weit, aus den Augen) / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
 | Leertaste oder Maustaste halten | am Schlauch: löschen |
 | T / N | Uhrzeit / Wetter (klar, Regen, Schnee, Nebel, Gewitter) |
-| F | Foto |
+| F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
 Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen, Wanderwege oder Flurnamen einblenden), Missionen, Einstellungen (Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause.
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
 
 ## Aufbau
 
@@ -108,7 +109,7 @@ python3 tests/run.py start sky  # nur einzelne
 
 Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? [Hier melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen durch die nötigen Angaben. Am meisten helfen:
 
-1. **Ein Bild:** Taste F oder „Foto“, dann stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
+1. **Ein Bild:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
 2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
 4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“.

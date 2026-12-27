@@ -65,7 +65,7 @@ body:
       description: |
         Einfach hier hineinziehen oder einfügen, am Handy auf das Feld tippen und die Datei anhängen.
 
-        - **Etwas in der Welt sieht falsch aus:** Taste F oder „Foto“. Auf der Postkarte stehen Ort, Datum und Uhrzeit des Spiels schon drauf.
+        - **Etwas in der Welt sieht falsch aus:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort, Datum und Uhrzeit des Spiels schon drauf.
         - **Anzeige, Knöpfe oder Menü:** ein normaler Screenshot, sie fehlen auf der Postkarte.
         - **Etwas bewegt sich falsch, flackert oder springt:** ein paar Sekunden Video.
 
