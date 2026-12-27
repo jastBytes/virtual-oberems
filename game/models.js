@@ -1,4 +1,4 @@
-// Cars, people, sheep, fox, squirrel and the glider. Cars, people and animals (also those of birds.js) come from files made by tools/models/, loaded in index.html (REALM)
+// Cars, people, sheep, fox, squirrel and the glider. Cars, people, animals (also those of birds.js) and street lamps come from files made by tools/models/, loaded in index.html (REALM)
 'use strict';
 const RM = (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
@@ -8,8 +8,11 @@ const RM = (() => {
   // Pictures of the people come when somebody gets near (FOLK in step), the one of the player before the start. Until then the texture has no image and the person must stay hidden. After a failure the next try is 10 s later
   const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
     drop = n => { const t = manT[n]; if (n === PLAYER || !t.image) return; t.dispose(); t.image.close(); t.image = null; on[n] = 0; }; // far away again: gives the memory back
-  return { C: open(REALM.cars), P, A: open(REALM.animals), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
+  return { C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
 })();
+
+// Lamps and crossing lights (street.bin, vertex colours). Phones take the simple shapes (_s) where there are some
+const streetGeo = k => { const m = LOWEND && RM.S.h[k + '_s'] || RM.S.h[k], g = new THREE.BufferGeometry(), P = RM.S.get(Int16Array, m.pos), N = RM.S.get(Int8Array, m.nrm), C = RM.S.get(Uint8Array, m.col), p = [], q = [], c = [], L = new THREE.Color(); for (let i = 0; i < m.n; i++) { p.push(P[i * 3] * m.q, P[i * 3 + 1] * m.q, P[i * 3 + 2] * m.q); q.push(N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127); L.setRGB(C[i * 4] / 255, C[i * 4 + 1] / 255, C[i * 4 + 2] / 255, THREE.SRGBColorSpace); c.push(L.r, L.g, L.b); } for (const [n, a] of [['position', p], ['normal', q], ['color', c]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(new THREE.BufferAttribute(RM.S.get(Uint16Array, m.i), 1)); return g; };
 
 // ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
 const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || shiny(patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {

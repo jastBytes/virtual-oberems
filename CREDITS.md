@@ -56,6 +56,10 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [White-throated Sparrow](https://sketchfab.com/3d-models/white-throated-sparrow-b410847e9cc84531b3ac8df338486c10) von MooreLab | Spatz: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [stork](https://sketchfab.com/3d-models/stork-224ec84e92424611a1ba9178b663be0b) von chernyi.r | Kranich und alle Flügel: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Free Eagle](https://sketchfab.com/3d-models/free-eagle-9f25e7c83840435396225970ba47b75e) von Filip | Bussard und Rotmilan: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [Street Lamp 01](https://polyhaven.com/a/street_lamp_01) (Poly Haven) | Laternen im alten Dorf, vereinfacht, ohne Leiterarm, neu gefärbt | CC0 1.0 |
+| [LED Parking light 2](https://sketchfab.com/3d-models/led-parking-light-2-dcc7238701624cfc8b2190b7fa09dbf7) von Streetlights & ETC (daffyxxcoolxx) | Straßenlampen, vereinfacht, verkleinert, Mast schlanker, neu gefärbt | CC BY 4.0 |
+| [TrafficLight](https://sketchfab.com/3d-models/trafficlight-9fc58f987ce7439eafcecc22fe44f4bd) von businessyuen | Fußgängerampel, vereinfacht, auf deutsche Maße gebracht, neu gefärbt, Männchen selbst gezeichnet, ohne Lautsprecher | CC BY 4.0 |
+| [Crosswalk button for pedestrian (Prague Czechia)](https://sketchfab.com/3d-models/crosswalk-button-for-pedestrian-prague-czechia-ef73d66a962d4eed804d6e9b0f052ddd) von Goromor (gorllu) | Taster der Fußgängerampel, vereinfacht | CC BY 4.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
