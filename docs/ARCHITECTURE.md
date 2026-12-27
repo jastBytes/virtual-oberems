@@ -29,6 +29,7 @@
 | `cars.bin`, `cars.webp`, `bus.webp`, `people.bin`, `people0-8.webp` | Cars and people, made by `tools/models/` |
 | `animals.bin` | Birds, fox and squirrel with vertex colours, made by `tools/models/animals.py` |
 | `street.bin` | Lantern, lamp on a pole and crossing light with vertex colours (`streetGeo` in `models.js`), made by `tools/models/street.py`; phones use the simple ones (`_s`) |
+| `props.bin` | Benches, picnic table, eight rocks and things for the gardens with vertex colours (`prop` and `rockIn` in `models.js`), made by `tools/models/props.py`; phones use the simple ones (`_s`) |
 | `map.jpg`, `n*.jpg`, `p*.jpg`, `s*.jpg`, `l*.jpg`, `v.jpg` | Painted ground: overview, four tiles in the north, eight in the middle, four in the south, four at the Limes, detail of the village |
 | `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds. `mat_d_s.webp`, `mat_n_s.webp`: the materials in half size for phones and economy mode |
 | `three-r188.js` | Three.js as one global script |

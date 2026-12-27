@@ -60,6 +60,17 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [LED Parking light 2](https://sketchfab.com/3d-models/led-parking-light-2-dcc7238701624cfc8b2190b7fa09dbf7) von Streetlights & ETC (daffyxxcoolxx) | Straßenlampen, vereinfacht, verkleinert, Mast schlanker, neu gefärbt | CC BY 4.0 |
 | [TrafficLight](https://sketchfab.com/3d-models/trafficlight-9fc58f987ce7439eafcecc22fe44f4bd) von businessyuen | Fußgängerampel, vereinfacht, auf deutsche Maße gebracht, neu gefärbt, Männchen selbst gezeichnet, ohne Lautsprecher | CC BY 4.0 |
 | [Crosswalk button for pedestrian (Prague Czechia)](https://sketchfab.com/3d-models/crosswalk-button-for-pedestrian-prague-czechia-ef73d66a962d4eed804d6e9b0f052ddd) von Goromor (gorllu) | Taster der Fußgängerampel, vereinfacht | CC BY 4.0 |
+| [Modular Street Seating](https://polyhaven.com/a/modular_street_seating) (Poly Haven) | Bänke, aus Teilen zusammengesetzt, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table) (Poly Haven) | Rasttische, vereinfacht, gekürzt, neu gefärbt | CC0 1.0 |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) (Poly Haven) | Form der Felsen und Steine, stark vereinfacht | CC0 1.0 |
+| [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) (Poly Haven) | Form der Felsen und Steine, stark vereinfacht | CC0 1.0 |
+| [Outdoor Table Chair Set 01](https://polyhaven.com/a/outdoor_table_chair_set_01) (Poly Haven) | Gartentische und Klappstühle, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Plastic Monobloc Chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) (Poly Haven) | Gartenstühle, vereinfacht | CC0 1.0 |
+| [Barrel 02](https://polyhaven.com/a/Barrel_02) (Poly Haven) | Regentonnen, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Planter Box 03](https://polyhaven.com/a/planter_box_03) (Poly Haven) | Hochbeete, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) (Poly Haven) | Blumentöpfe, vereinfacht | CC0 1.0 |
+| [Garden Gnome](https://polyhaven.com/a/garden_gnome) (Poly Haven) | Gartenzwerge, vereinfacht | CC0 1.0 |
+| [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) (Poly Haven) | Gießkannen, vereinfacht | CC0 1.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
