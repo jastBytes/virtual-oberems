@@ -19,6 +19,7 @@ pg.click("#beGo")
 pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Luft')", timeout=300000)
 pg.screenshot(path=str(OUT / "bench_run.png"), timeout=180000)  # a frame takes seconds here without a graphics card
 text = report(pg); print(text)
+check("report names the version", ", Version lokal, " in text.split("\n")[0], text.split("\n")[0])
 rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 12 and not l.startswith("Grafik")]
 check("report has every level, place and mode", len(rows) == 20 and "Modus normal" in text and "Modus Sparmodus" in text and "ABGEBROCHEN" not in text, len(rows))
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + r[8:10]))
