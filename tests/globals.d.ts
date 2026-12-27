@@ -2,7 +2,7 @@
 declare const THREE: any; // three-r188.js
 // set in game/index.html
 declare const LITE: boolean, TEXI: any, REALM: any;
-declare const BUILD: string;
+declare const BUILD: string, VER: Record<string, string>;
 declare function ver(file: string): string;
 declare const DIAG: any; // diag.js, only with ?diagnose
 declare const webkitAudioContext: typeof AudioContext; // old Safari
