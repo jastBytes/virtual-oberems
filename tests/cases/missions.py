@@ -74,3 +74,11 @@ check("houses that burn are in the village, on a street", pg.evaluate("FIRE.home
 # A sign without its light ground is a plain disc: a symbol that forgets beginPath() fills all of it
 plain = pg.evaluate("""Object.keys(ICON).filter(k => { const D = signTex(k, '#ffd23f').image.getContext('2d').getImageData(0, 0, 256, 256).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 250 && D[i + 1] > 240 && D[i + 2] > 220) n++; return n < 12000 || n > 27000; })""")
 check("every mission sign shows its symbol on a light ground", not plain and pg.evaluate("MIS.every(m => ICON[m.id] || m.id === 'rfl')"), plain)
+# The guide: a way on the roads to every house that can burn, a word before each turn, a new way after leaving the old one, and nothing left when the mission ends
+r = pg.evaluate("""(() => { const tick = () => { hudT = 0; hud(1); }, bad = [], len = (L, k) => { let s = 0; for (let i = 1; i <= k; i++) s += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); return s; }; cur = null; ride = null; VEH.forEach(resetV); go(MIS[6]); begin(MIS[6]); ride = LF10; P.g.visible = false;
+  for (const h of FIRE.homes) { FIRE.stop(); FIRE.begin(h); tick(); const L = NAV.way, d = Math.hypot(h.dx - LF10.x, h.dz - LF10.z); if (d > 25 && (!L || L.slice(0, -1).some(p => roadAt(p[0], p[1]).d > 5) || len(L, L.length - 1) > 5 * d + 300)) bad.push(h.n); }
+  const h = FIRE.homes.find(h => h.n === 'Zur Herrnwiese'); FIRE.stop(); FIRE.begin(h); tick(); const L = NAV.way, words = []; for (let k = 0; k < L.length - 8; k++) { LF10.x = L[k][0]; LF10.z = L[k][1]; LF10.a = Math.atan2(L[k + 1][0] - L[k][0], L[k + 1][1] - L[k][1]); tick(); const t = $('gN').textContent; if (/^Jetzt/.test(t) && !words.includes(t)) words.push(t); }
+  const kept = NAV.way === L; LF10.x = L[10][0] + 60; LF10.z = L[10][1] + 60; for (let i = 0; i < 20; i++) tick(); const again = NAV.way !== L && !!NAV.way; finish(false); tick(); ride = null; resetV(LF10); return { bad, words, kept, again, gone: !NAV.way && !NAV.mesh.visible }; })()""")
+check("guide leads to every burning house", not r["bad"], r["bad"])
+check("guide names the turns", r["words"] == ["Jetzt links · Hauptstraße", "Jetzt rechts · Eckgasse", "Jetzt rechts · Röderter Weg", "Jetzt rechts · Zur Herrnwiese"], r["words"])
+check("guide keeps its way, finds a new one, and goes", r["kept"] and r["again"] and r["gone"], r)
