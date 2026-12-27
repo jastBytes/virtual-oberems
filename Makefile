@@ -3,7 +3,7 @@ PORT ?= 8000
 CASES ?=
 VENV := .venv
 PY := $(VENV)/bin/python
-# A browser that is already there is used, otherwise setup downloads one
+# A browser that is already there is used, otherwise setup downloads one (on GitHub, where CI is set, with its system libraries)
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
@@ -20,7 +20,7 @@ setup: $(VENV)/ready ## Install what the browser tests need into .venv (the test
 $(VENV)/ready: tests/requirements.txt
 	python3 -m venv $(VENV)
 	$(PY) -m pip install -q --disable-pip-version-check -r tests/requirements.txt
-	$(if $(CHROME),,$(PY) -m playwright install chromium)
+	$(if $(CHROME),,$(PY) -m playwright install $(if $(CI),--with-deps) chromium)
 	@touch $@
 
 check: syntax names lint ## All quick checks: syntax, names, licences
