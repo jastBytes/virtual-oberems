@@ -26,7 +26,7 @@ title.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", t
 pg.click("#go"); pg.evaluate("tod = .5")
 look(pg, "main_street", -203, -1, 1.75, -196, -7, 2.4, 60)
 look(pg, "winter", -60, 40, 45, -20, -150, 0)
-look(pg, "house", *pg.evaluate("(() => { const s = STAMPS.find(s => /Deutsches Haus/.test(s.n)), x = -292 - s.x, z = 8 - s.z, l = Math.hypot(x, z); return [s.x - x / l * 11, s.z - z / l * 11]; })()"), 2.4, -296, 8, 3, 60, "tod = .56")
+look(pg, "house", -313.8, -13.8, 2.4, -296, 8, 3, 60, "tod = .56")
 # the player stands aside, sheep run away from people
 pg.evaluate("SHEEP.slice(0, 4).forEach((s, i) => Object.assign(s, { x: PEN[0] - 60 + [0, 1.9, 3.4, -1.7][i], z: PEN[1] + 40 + [0, -1.5, .8, -2.6][i], a: [1.2, -.9, 2.4, .4][i], v: 0 }))")
 look(pg, "sheep", *pg.evaluate("[PEN[0] - 58.6, PEN[1] + 44.2]"), 1.15, *pg.evaluate("[PEN[0] - 59, PEN[1] + 39]"), .6, 50, "P.x += 14; P.z += 14")
