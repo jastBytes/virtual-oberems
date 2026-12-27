@@ -13,6 +13,19 @@ check("random player selection includes women and reaches the last person", sele
 who = pg.evaluate("sessionStorage.setItem('emsbachtal-who', (PLAYER + 4) % 9); (PLAYER + 4) % 9")
 pg.reload(); pg.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); pg.evaluate(HELPERS); pg.evaluate("live = false; WX.auto = false; quality(0)")
 check("the same person after loading again", pg.evaluate("PLAYER") == who, who)
+# Picked in the menu: walker, pilot and turnout gear change at once, the choice outlives the tab, "zufällig" draws somebody else
+pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mSet]")
+check("the menu offers everybody but the uniforms", pg.evaluate("[...$('selWho').options].map(o => o.value).filter(v => v).sort().join() === RM.P.h.who.filter(w => !w.suit).map(w => w.id).sort().join()"))
+IS = "n => PLAYER === n && [P.g, GL.g.pilot].every(g => g.children[0].material.map === RM.manT[n]) && !!RM.manT[n].image && P.g.parent === scene && P.g.visible && !GL.g.pilot.visible && scene.children.filter(o => o === P.g).length === 1"
+new = pg.evaluate("RM.P.h.who.findIndex((w, i) => !w.suit && w.sex !== RM.P.h.who[PLAYER].sex)"); mask = pg.evaluate("[P.g, GL.g.pilot].map(g => g.children[0].layers.mask)")
+pg.select_option("#selWho", pg.evaluate("n => RM.P.h.who[n].id", new)); pg.wait_for_function("n => PLAYER === n", arg=new, timeout=30000)
+check("another figure from the menu", pg.evaluate(IS, new) and pg.evaluate("[P.g, GL.g.pilot].map(g => g.children[0].layers.mask)") == mask, new); pg.screenshot(path=str(OUT / "menu_figure.png"))
+worn = pg.evaluate("""async () => { menu(); const w = RM.P.h.who, on = () => w[RM.manT.indexOf(P.g.children[0].material.map)], wait = async f => { for (let i = 0; i < 200 && !f(); i++) { await new Promise(q => setTimeout(q, 50)); sim(.1); } return f(); }, o = []; go(MIS[6]); begin(MIS[6]); o.push(await wait(() => on().suit && on().sex === w[PLAYER].sex));
+  const n = w.findIndex(q => !q.suit && q.sex !== w[PLAYER].sex); o.push(await playAs(n), on().suit === 1, await wait(() => on().suit && on().sex === w[n].sex), RM.manT.filter((t, i) => w[i].suit && t.image).length === 1); finish(false); sim(.1); o.push(on() === w[n]); resetV(LF10); await Promise.all([playAs(0), playAs(1), playAs(2)]); o.push(PLAYER === 2 && on() === w[2]); return o; }""")
+check("turnout gear follows the figure, the last of several choices counts", all(worn), worn)
+pg.evaluate("sessionStorage.removeItem('emsbachtal-who')"); pg.reload(); pg.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); pg.evaluate(HELPERS); pg.evaluate("live = false; WX.auto = false; quality(0)")
+check("the picked figure is kept in the save", pg.evaluate("n => PLAYER === n && $('selWho').value === RM.P.h.who[n].id", new), new)
+pg.evaluate("$('selWho').value = ''; $('selWho').onchange({ target: $('selWho') })"); pg.wait_for_function("n => PLAYER !== n", arg=new, timeout=30000); check("by lot again: somebody else, no longer in the save", pg.evaluate("!('who' in S) && !RM.P.h.who[PLAYER].suit && +sessionStorage.getItem('emsbachtal-who') === PLAYER"))
 low = pg.evaluate("""['hatch', 'estate', 'hybrid', 'van', 'bus'].map(k => new THREE.Box3().setFromObject(realCar(k, '#5d6b78')).min.y)""")
 check("cars touch the ground with their tyres", all(abs(y) < .03 for y in low), low)
 feet = pg.evaluate("""RM.P.h.who.map((w, i) => { const g = realPerson(i), m = g.children[0], v = new THREE.Vector3(), o = []; for (const s of [0, 1.3, 5]) { let lo = 9, hi = -9; for (let t = 0; t < 60; t++) { g.walk(s, 1 / 30); if (t < 40 || t % 3) continue; g.updateMatrixWorld(true); const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) { v.fromBufferAttribute(P, k); m.applyBoneTransform(k, v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } o.push([+lo.toFixed(2), +hi.toFixed(2)]); } return o; })""")

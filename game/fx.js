@@ -33,7 +33,7 @@ function makeFx(R, scene, cam, full, movers, late) {
   // where the world and the nearest moving things were in the last picture
   const ways = () => {
     vpM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); T.mA.value[0].multiplyMatrices(vpO, cam.matrixWorld); const L = [];
-    for (const g of movers) { if (!g.visible || !g.parent) continue; const e = g.matrixWorld.elements, D = Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z); if (D > 90) continue; let q = seen.get(g); if (!q) seen.set(g, q = { m: new THREE.Matrix4(), o: new THREE.Matrix4(), f: -9 }); q.o.copy(q.m); q.m.copy(g.matrixWorld); if (q.f === fr - 1 && !q.o.equals(q.m)) L.push([D, g, q]); q.f = fr; }
+    for (const { g } of movers) { if (!g.visible || !g.parent) continue; const e = g.matrixWorld.elements, D = Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z); if (D > 90) continue; let q = seen.get(g); if (!q) seen.set(g, q = { m: new THREE.Matrix4(), o: new THREE.Matrix4(), f: -9 }); q.o.copy(q.m); q.m.copy(g.matrixWorld); if (q.f === fr - 1 && !q.o.equals(q.m)) L.push([D, g, q]); q.f = fr; }
     L.sort((a, b) => a[0] - b[0]); T.n.value = Math.min(N, L.length); L.slice(0, N).forEach(([, g, q], i) => { const b = boxOf(g); T.mL.value[i].copy(q.m).invert().multiply(cam.matrixWorld); T.mA.value[i + 1].multiplyMatrices(vpO, q.o).multiply(T.mL.value[i]); T.lo.value[i].copy(b.min); T.hi.value[i].copy(b.max); }); vpO.copy(vpM);
   };
   // This buffer has half the size, so u lies on the edge between two pixels of the depth. c = the middle of one of them: without it, rounding made neighbours the same pixel, their distance 0 and the normal invalid, dark stripes on some phones
