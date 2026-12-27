@@ -113,7 +113,7 @@ const lump = s => d => 1 + .13 * Math.sin(d[0] * 5 + s) * Math.sin(d[1] * 6 + s 
 const TREES = { leaf: (hi, kd) => leafTree(kd), fir: () => firTree(), bush: () => leafBush() };
 
 // ---- grass around the camera, tinted by the aerial photo ----------------------
-const PHOTO = { ok: false, at() { return null; } };
+const PHOTO = { ok: false, at(x, z) { return null; } };
 { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 2048, 2048); const D = g.getImageData(0, 0, 2048, 2048).data; PHOTO.at = (x, z) => { const i = (clamp((z - BZ0) / 1.5, 0, 2047) | 0) * 2048 + (clamp((x - BX0) / 1.5, 0, 2047) | 0); return [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; }; PHOTO.ok = true; }; im.src = ver('map.jpg'); }
 function makeGrass(scene, rich) { // rich: the meadow of strong phones, see quality()
   const BARE = HOME.bare.map(P => P.map(p => HOME.at(...p)));
@@ -228,7 +228,7 @@ function makeForest(scene, R, list) {
   const place = (q, rot) => { D.position.set(q[0], q[4], q[1]); D.rotation.set(0, rot ? q[3] : 0, 0); D.scale.set(q[6] || q[2], q[2], q[6] || q[2]); D.updateMatrix(); return D.matrix; };
   const out = { pools: {}, tiles: [], n: list.length }, grid = new Map(); list.forEach(q => { const k = Math.floor(q[0] / 32) * 1000 + Math.floor(q[1] / 32); (grid.get(k) || grid.set(k, []).get(k)).push(q); });
   for (const k of kinds) {
-    const hiMat = HM[k], geo = k !== 'f' ? TREES.leaf(1, k) : TREES.fir(1), box = new THREE.Box3().setFromBufferAttribute(geo.attributes.position), hh = box.max.y, hw = Math.max(box.max.x, box.max.z, -box.min.x, -box.min.z) * 1.04;
+    const hiMat = HM[k], geo = k !== 'f' ? TREES.leaf(1, k) : TREES.fir(), box = new THREE.Box3().setFromBufferAttribute(geo.attributes.position), hh = box.max.y, hw = Math.max(box.max.x, box.max.z, -box.min.x, -box.min.z) * 1.04;
     // take the picture
     const rt = new THREE.WebGLRenderTarget(LOWEND ? 128 : 512, LOWEND ? 256 : 768, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType }), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-hw, hw, hh, 0, .1, 60), L = new THREE.DirectionalLight(0xffffff, .75 * Math.PI); L.position.set(-6, 14, 9); S.add(new THREE.HemisphereLight(0xffffff, 0x93a58a, .62 * Math.PI), L, new THREE.Mesh(geo, hiMat)); C.position.set(0, 1.2, 26); C.lookAt(0, 1.2 - .0, 0); C.top = hh - 1.2; C.bottom = -1.2; C.updateProjectionMatrix(); GU.uCam.value.copy(C.position);
     const tm = R.toneMapping, cc = R.getClearColor(new THREE.Color()).clone(), ca = R.getClearAlpha(), sh = R.shadowMap.enabled; R.shadowMap.enabled = false; R.toneMapping = THREE.NoToneMapping; R.setClearColor(k !== 'f' ? 0x1d2a12 : 0x121c10, 0); R.setRenderTarget(rt); R.clear(); R.render(S, C); R.setRenderTarget(null); R.toneMapping = tm; R.setClearColor(cc, ca); R.shadowMap.enabled = sh;

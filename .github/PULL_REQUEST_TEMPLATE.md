@@ -14,7 +14,7 @@
 
 ## Checklist
 
-- [ ] `node --check` passes for the changed files in `game/`
+- [ ] `node --check` passes for the changed files in `game/`, and `python3 tests/names.py` too
 - [ ] The matching test cases pass (world, roads or vehicles: `roads traffic missions`)
 - [ ] I looked at a rendered picture of the change
 - [ ] Old saves still work, and the page asks no new host
