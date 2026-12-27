@@ -360,7 +360,7 @@ function buildWorld(scene) {
   out.fountain = buildPlaces(scene, cell);
   const real = new Map(D0.bx.map(i => i < 0 ? [-i - 1, 0] : [i, 1])); // rectangles replaced by surveyed buildings; they still serve as obstacles
   D0.b.forEach((b, i) => { if (PLACE_SKIP.has(i)) return; if (!real.has(i)) { const q = seed; house(b, i); if (b[1] < -848 || b[1] > 688) seed = q; /* the houses added later in the north and south do not change the others */ } else if (real.get(i)) addCol({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, c: Math.cos(b[4]), s: Math.sin(b[4]) }); });
-  buildReal(cell, out, walls, roofCol, scene); buildSheds(cell); buildSteps(cell);
+  buildReal(cell, out, walls, roofCol, scene, near); buildSheds(cell); buildSteps(cell);
   // tree trunks first, so that sheds, cars and fences keep clear of them
   const TL = []; for (let [x, z, f, h, cr] of D0.t) { const red = x === HOME.plum[0] && z === HOME.plum[1]; if (inAir(x, z) || cliff(x, z) > 1.1 || z > 1440 && [[LIMES.T, 12], [LIMES.P, 14], [[1346, 1480], 9], [LIMES.G, 8]].some(([p, r]) => Math.hypot(x - p[0], z - p[1]) < r) /* the finds at the Limes stay visible */ || Math.hypot(x - CHESTNUT[0], z - CHESTNUT[1]) < 7 || Math.hypot(x - 1106.8, z + 328.9) < 6 /* the radio mast, no tree */) continue;
     // a crown seen above the road belongs to a trunk beside it; crowns next to walls stay smaller than the gap
