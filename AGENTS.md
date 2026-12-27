@@ -8,13 +8,14 @@ Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no bui
 
 ## Commands
 
+Recurring tasks are in the `Makefile`, `make` lists them. Use it instead of typing the commands out. When a task comes up repeatedly and has no target, add one, with a script in `tools/` or `tests/` if it is more than a line or two.
+
 ```bash
-python3 -m http.server 8000 -d game          # play at http://localhost:8000
-for f in game/*.js; do node --check "$f"; done
-python3 tests/names.py                       # unknown names, wrong number of arguments (TypeScript as a checker only)
-python3 tests/run.py [case ...]              # start bench bench_phone sky traffic roads missions models views readme diag photo
-CHROME=/path/to/chrome python3 tests/run.py  # use an installed Chrome
-reuse lint                                   # licence of every file is declared
+make play                          # play at http://localhost:8000
+make check                         # before every commit: syntax, names (TypeScript as a checker only), licences
+make test                          # all browser tests, installs what they need into .venv
+make test CASES="start sky"        # start bench bench_phone sky traffic roads missions models views readme diag photo
+make test CHROME=/path/to/chrome   # use an installed Chrome
 ```
 
 ## Conventions
@@ -49,7 +50,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 
 ## Things that broke before
 
-- **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`tests/run.py views`, or the `VIEW` helper in `tests/cases/views.py`).
+- **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`make views`, or the `VIEW` helper in `tests/cases/views.py`).
 - `H(x, z)` is the terrain, `surf(x, z)` the drawn road or pavement. Vehicles and people need `surf`.
 - Houses from the survey (`D0.B`) and hand-built places (`places.js`) are placed separately. Check both against the roads (`roads` test).
 - New vehicles need a valid `y` before the first `pose()`.
@@ -70,7 +71,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 
 ## Definition of done
 
-1. `node --check` passes for the changed files, and `tests/names.py` too. A new global set in `game/index.html` is declared in `tests/globals.d.ts`.
-2. The matching test cases pass. For changes to the world, roads or vehicles: `roads traffic missions`.
+1. `make check` passes. A new global set in `game/index.html` is declared in `tests/globals.d.ts`.
+2. The matching test cases pass. For changes to the world, roads or vehicles: `make test-world`.
 3. You looked at a rendered picture of the change, on desktop and phone if both are affected.
-4. Docs and credits are up to date, also the names of menu items and reports quoted in `.github/ISSUE_TEMPLATE/`. When the look of the game changes, so do the pictures in `README.md`: `tests/run.py readme`, look at them, copy them to `docs/images/`.
+4. Docs and credits are up to date, also the names of menu items and reports quoted in `.github/ISSUE_TEMPLATE/`. When the look of the game changes, so do the pictures in `README.md`: `make readme`, look at them, `make readme-copy`.

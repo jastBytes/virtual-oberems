@@ -93,10 +93,12 @@ Mehr dazu in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/DATA.md](doc
 ## Testen
 
 ```bash
-pip install -r tests/requirements.txt && playwright install chromium
-python3 tests/run.py            # alles, ohne Grafikkarte über 20 Minuten
-python3 tests/run.py start sky  # nur einzelne
+make check                    # schnelle Prüfungen: Syntax, Namen, Lizenzen
+make test                     # alles, ohne Grafikkarte über 20 Minuten
+make test CASES="start sky"   # nur einzelne
 ```
+
+`make` allein listet alle Aufgaben auf. Was die Tests brauchen, landet in `.venv`.
 
 ## Bekannte Grenzen
 
