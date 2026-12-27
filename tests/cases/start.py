@@ -146,8 +146,10 @@ AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('selQ').value, $('qT').te
 E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
 E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('selQ').value === '1' && $('qT').textContent === 'automatisch gesenkt'"), E(AUTO))
 E("for (let i = 0; i < 4000 && PR[pi] > .7; i++) adapt(40); for (let i = 0; i < 149; i++) adapt(20)"); check("lowest resolution is enough: no saver level", E("ql === 1 && pi === 0 && !S.eco"), E(AUTO))
-E("for (let i = 0; i < 4000; i++) adapt(40); draw()"); check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
-E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
+E("window.SHD = () => new Set(R.info.programs); for (let i = 0; i < 4000; i++) adapt(40)"); check("the change waits for its shaders", E("busy && ql === 1")); pg.wait_for_function("!busy", timeout=60000)
+E("window.P0 = SHD(); draw()"); got = E("R.info.programs.filter(p => !P0.has(p)).length"); check("the first picture after it needs hardly any new shader", got <= 2, got)
+check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
+E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); pg.wait_for_function("!busy", timeout=60000); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
 
 E("quality(0)")
 

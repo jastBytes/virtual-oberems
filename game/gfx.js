@@ -85,7 +85,8 @@ function dissolve(m, key, f, v = '', u = { value: 0 }) {
 }
 // Things at the edge of the view distance come and go within half a second instead of popping. Only while they do so they wear a dissolving copy of their material
 const FADE = { on: new Set(), pool: new Map() };
-function fadeTo(q, v) { q.v = v; const m = q.m; if (!q.f && FADE.on.size > 60 && FADE.pool.has(m.material)) { m.visible = v; if (m.castShadow) SH.stale = true; return; } if (!q.f) { q.m0 = m.material; if (!FADE.pool.has(q.m0)) FADE.pool.set(q.m0, []); const L = FADE.pool.get(q.m0); q.f = L.pop() || (u => ({ u, m: dissolve(q.m0, 'fade', '<uGo', '', u) }))({ value: 0 }); q.f.u.value = v ? 1 : 0; m.material = q.f.m; FADE.on.add(q); } m.visible = true; }
+const fadeMat = m => (u => ({ u, m: dissolve(m, 'fade', '<uGo', '', u) }))({ value: 0 });
+function fadeTo(q, v) { q.v = v; const m = q.m; if (!q.f && FADE.on.size > 60 && FADE.pool.has(m.material)) { m.visible = v; if (m.castShadow) SH.stale = true; return; } if (!q.f) { q.m0 = m.material; if (!FADE.pool.has(q.m0)) FADE.pool.set(q.m0, []); const L = FADE.pool.get(q.m0); q.f = L.pop() || fadeMat(q.m0); q.f.u.value = v ? 1 : 0; m.material = q.f.m; FADE.on.add(q); } m.visible = true; }
 function fades(dt) { for (const q of FADE.on) { const u = q.f.u; u.value += (q.v ? -dt : dt) * 2; if (u.value > 0 && u.value < 1) continue; q.m.material = q.m0; q.m.visible = q.v; FADE.pool.get(q.m0).push(q.f); q.f = null; FADE.on.delete(q); if (q.m.castShadow) SH.stale = true; } }
 const VC = o => LMat(Object.assign({ vertexColors: true, side: THREE.DoubleSide }, o));
 const PANE_V = 'attribute vec3 color;varying vec3 vPn;varying float vPs;', PANE_B = 'vPs=mod(floor(color.r*255.+.5),128.);vPn=vec3(step(.5,color.r),color.gb);', PANE_F = 'varying vec3 vPn;varying float vPs;' + ROOM;
