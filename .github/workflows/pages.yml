@@ -1,19 +1,18 @@
 # Publishes game/ to GitHub Pages, once the tests on main are green, with a preview of each open pull request, and keeps the draft of the next release up to date.
 name: Pages
 on:
-  workflow_run:
-    workflows: [Test]
+  workflow_run: # with the workflow, the scripts and the ref of main, also for a pull request: nothing of it is run. GitHub blocks pull_request_target in public repos
+    workflows: [Test, Preview]
     types: [completed]
-    branches: [main]
-  pull_request_target: # with the workflow, the scripts and the ref of main: only main may publish. Nothing of the pull request is run
-    types: [opened, synchronize, reopened, closed]
-    paths: [game/**]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   deploy: # only a push to main or a branch of this repo, not a fork, also not one whose branch is called main
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha)
+    if: >-
+      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && (
+      (github.event.workflow_run.name == 'Test' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha) ||
+      (github.event.workflow_run.name == 'Preview' && github.event.workflow_run.event == 'pull_request')))
     concurrency: # here and not above, so that a skipped run does not stop one that publishes. Each run builds the whole page, so the newest is enough
       group: pages
       cancel-in-progress: true
@@ -62,7 +61,7 @@ jobs:
           PREVIEWS: ${{ needs.deploy.outputs.previews }}
   release: # draft of the next release, to be published by hand. Also when a newer run took over the publishing
     needs: deploy
-    if: ${{ !failure() && needs.deploy.result != 'skipped' && github.event_name != 'pull_request_target' }}
+    if: ${{ !failure() && needs.deploy.result != 'skipped' && github.event.workflow_run.event != 'pull_request' }}
     concurrency: release
     runs-on: ubuntu-latest
     permissions:

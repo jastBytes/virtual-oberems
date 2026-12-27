@@ -1,0 +1,13 @@
+# Tells pages.yml that a pull request which changes game/ was opened, pushed to or closed. Only main may publish, so it does nothing itself.
+name: Preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths: [game/**]
+permissions: {}
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "pages.yml builds the preview"
