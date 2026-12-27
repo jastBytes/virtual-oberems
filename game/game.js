@@ -318,7 +318,9 @@ function shine() {
 }
 const birds = makeBirds(late, TH); birds.onCall = (...q) => AMB && AMB.call(...q); const WILD = makeWild(scene);
 WX.setup([mat, world.cloudMat, goalR.material, thP[0].material, ...SIGNS], late);
-const lampGlow = makeLampGlow(late, world.lamps, CARL.length * 4), grassN = makeGrass(scene); let grassR = null; const grass = (x, z, on) => { const r = touch && fxOn; if (r && !grassR) grassR = makeGrass(scene, 1); grassN(x, z, on && !r); if (grassR) grassR(x, z, on && r); };
+const lampGlow = makeLampGlow(late, world.lamps, CARL.length * 4), grassN = makeGrass(scene, LOWEND ? { key: 'grass', N: 5400, R: 15, K: 4, lim: 350, g: blades(10, .3, 0, .012) } : { key: 'grass', N: 30000, R: 36, K: 8, lim: 2600, g: blades(12, .34, 0, .011) });
+// grassR = more for the highest level: on desktops a thick meadow close by and herbs, on strong phones a thicker and wider meadow instead of the thin one
+let grassR = null; const grass = (x, z, on) => { if (fxOn && !grassR) grassR = LOWEND ? [makeGrass(scene, { key: 'grassR', N: 14000, R: 26, K: 6, lim: 1100, g: blades(10, .3, 0, .012) })] : [makeGrass(scene, { key: 'grassR', N: 20000, R: 14, K: 6, lim: 2600, sd: 7, g: blades(13, .22, 1, .0068) }), ...(SEA ? [makeGrass(scene, { key: 'grassH', N: 1500, R: 18, K: 4, lim: 300, sd: 9, g: herbs(), herb: 1 })] : [])]; grassN(x, z, on && !(touch && fxOn)); if (grassR) for (const f of grassR) f(x, z, on && fxOn); };
 const SH = { stale: true, tod: -1 };
 function light() {
   astro(simMs()); const e = SKY.sun.y, day = sstep(-.02, .2, e), night = NIGHT_ = sstep(.04, -.16, e), U = sky.material.uniforms; U.sr.value.copy(SKY.sun); U.mo.value.copy(SKY.moon);
