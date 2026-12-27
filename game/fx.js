@@ -59,7 +59,7 @@ ${LOWEND ? '' : `      // wet streets mirror what stands around them: the alpha 
   const draw = () => {
     R.getDrawingBufferSize(v); if (v.x !== w || v.y !== h) { w = v.x; h = v.y; rt.setSize(w, h); hi.forEach(q => q.setSize(w, h)); fresh = true; ao.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); U.px.value.set(1 / w, 1 / h); }
     U.nf.value.set(cam.near, cam.far); const t = Math.tan(cam.fov * Math.PI / 360); U.P.value.set(t * cam.aspect, t, 0, 0); U.iv.value.copy(cam.matrixWorld);
-    if (at.distanceTo(cam.position) > 15) { fresh = true; EYE.cut = true; } at.copy(cam.position); fr++; const k = fresh ? 0 : fr % 8 + 1, E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / w; E[9] += hal(k, 3) * 2 / h; }
+    if (at.distanceTo(cam.position) > 15) { fresh = true; EYE.cut = true; } at.copy(cam.position); fr++; const k = fresh ? 0 : fr % 8 + 1; GU.uFr.value = k * .618 % 1; const E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / w; E[9] += hal(k, 3) * 2 / h; }
     R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); T.rs.value = fresh ? 1 : 0; fresh = false; T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
     if (full) { pass(mAO, ao); pass(mB1, b1); pass(mB2, b2); pass(mOut, null); } else pass(mPlain, null);
     // rain and snow come last: they are too fast to be averaged. The canvas has no depth here, so they compare with the depth of the picture

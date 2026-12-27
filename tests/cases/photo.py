@@ -17,7 +17,10 @@ a = E("[camP.x, camP.y, camP.z, yaw]"); pg.keyboard.down("KeyW"); E("free30(2)")
 check("camera flies forward", E("([a, b]) => { const dx = b[0] - a[0], dz = b[2] - a[2]; return dx * Math.sin(a[3]) + dz * Math.cos(a[3]) > 8; }", [a, b]), [a, b])
 pg.keyboard.down("KeyE"); E("free30(3)"); pg.keyboard.up("KeyE"); check("camera rises", E("camP.y") > b[1] + 15); pg.keyboard.down("KeyQ"); E("free30(20)"); pg.keyboard.up("KeyQ"); check("camera stops at the ground", E("Math.abs(camP.y - surf(camP.x, camP.z) - .25) < .05"), E("camP.y - surf(camP.x, camP.z)"))
 E("key.KeyD = key.ShiftLeft = 1; key.KeyE = 1; free30(120); key.KeyD = key.ShiftLeft = key.KeyE = 0"); check("camera stays over the map", E("camP.x >= BX0 && camP.x <= BX1 && camP.z >= BZ0 && camP.z <= BZ1 && camP.y <= 900"), E("camP.toArray()"))
-y = E("yaw"); pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(520, 300, steps=4); pg.mouse.up(); check("dragging looks around, the mouse stays free", E("yaw") < y - .3 and not E("locked()")); pg.mouse.wheel(0, -400); pg.wait_for_timeout(100); check("wheel zooms", E("cam.fov") < 60, E("cam.fov"))
+y = E("yaw"); pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(520, 300, steps=4); pg.mouse.up(); check("dragging looks around, the mouse stays free", E("yaw") < y - .3 and not E("locked()")); pg.mouse.wheel(0, -400)
+try: pg.wait_for_function("cam.fov < 60", timeout=15000)  # the browser delivers the wheel with a frame, and those are slow without a graphics card
+except Exception: pass
+check("wheel zooms", E("cam.fov") < 60, E("cam.fov"))
 
 # time and weather are there at once, the rest stands still
 E("$('frH').value = 1320; $('frH').oninput({ target: $('frH') }); free30(.1)"); check("time is picked", E("hhmm() === '22:00' && $('frN').textContent === '22:00' && NIGHT_ > .9"), E("[hhmm(), NIGHT_]"))
