@@ -10,7 +10,7 @@ SPDX-License-Identifier = "MIT"
 
 # World data: HVBG (dl-de/zero-2-0), basemap.de (CC BY 4.0), Terrain Tiles; road axes adjusted with OpenStreetMap
 [[annotations]]
-path = ["game/data.json", "game/fields.json", "tools/pipeline/stages/before_roads.json.gz"]
+path = ["game/data.json", "game/fields.json", "tools/pipeline/stages/before_roads.json.gz", "tools/pipeline/stages/before_streets.json.gz", "tools/pipeline/stages/streets.json"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
 SPDX-License-Identifier = "ODbL-1.0"
@@ -51,7 +51,7 @@ SPDX-License-Identifier = "MIT"
 
 # Painted ground maps and earlier data stages without OpenStreetMap content
 [[annotations]]
-path = ["game/l*.jpg", "game/map.jpg", "game/n*.jpg", "game/p*.jpg", "game/s*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/roadarea.wkb"]
+path = ["game/l*.jpg", "game/map.jpg", "game/n*.jpg", "game/p*.jpg", "game/s*.jpg", "game/v.jpg", "tools/pipeline/stages/base.json.gz", "tools/pipeline/stages/before_fix.json.gz", "tools/pipeline/stages/bounds.json", "tools/pipeline/stages/houses.json.gz", "tools/pipeline/stages/roadarea.wkb", "tools/pipeline/stages/yards.json"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC-BY-4.0"

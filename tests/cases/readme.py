@@ -4,7 +4,7 @@ from PIL import Image
 
 LOOK = """([x, y, z, lx, ly, lz, fov]) => { P.g.visible = false; $('ui').style.display = $('msg').style.display = 'none'; MARKS.forEach(m => m.g.visible = false); STAMPS.forEach(s => s.r.visible = false); cam.fov = fov || 58; cam.updateProjectionMatrix();
   cam.position.set(x, y, z); cam.lookAt(lx, ly, lz); GU.uCam.value.copy(cam.position); sky.position.copy(cam.position); world.forest.update(x, y, z, 1); world.near.forEach(q => q.m.visible = Math.hypot(q.x - x, q.z - z) - q.r < 170); light(); }"""
-DRAW = "for (let i = 0; i < 10; i++) { R.shadowMap.needsUpdate = true; paint(); }"
+DRAW = "fades(9); for (let i = 0; i < 10; i++) { R.shadowMap.needsUpdate = true; paint(); }"  # things that are fading in are finished first
 
 
 def save(pg, name):
