@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Browser tests. Usage: python3 tests/run.py [case ...]   (no case = all)
+"""Browser tests. Usage: python3 tests/run.py [-j N] [case ...]   (no case = all, -j = so many cases at the same time)
 
 Needs: pip install playwright && playwright install chromium  (or set CHROME=/path/to/chrome)
 Each file in tests/cases runs with: page(width, height, phone=False, season=None, lite=False, full=False) -> loaded game page, check(name, ok, info), OUT (picture folder).
 The page runs with the saver graphics (no shadows, effects, grass), which is much faster without a graphics card. full=True keeps what the game picks; use it, or quality(1 or 2), where the picture itself is tested.
 The render loop is held (window.__hold); sim(seconds) advances the game, draw() renders one frame.
 """
-import functools, http.server, json, os, pathlib, sys, threading, time
+import argparse, concurrent.futures, functools, http.server, json, os, pathlib, subprocess, sys, threading, time
 
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "out"
 ARGS = ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
+SLOW = ("start", "bench", "views", "readme")  # they begin, so that none of them runs alone at the end
 HELPERS = """
 window.sim = (s, f) => { for (let i = 0; i < s * 30; i++) { f && f(); step(1 / 30); } };
 window.draw = () => { hudT = 0; playing && hud(1); R.shadowMap.needsUpdate = true; paint(); };
@@ -24,9 +25,28 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def side_by_side(names, jobs):
+    """Each case in a process of its own, its output in one piece when it is done"""
+    failed = []
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        runs = {pool.submit(subprocess.run, [sys.executable, __file__, n], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True): n for n in names}
+        for r in concurrent.futures.as_completed(runs):
+            print(r.result().stdout, flush=True)
+            if r.result().returncode:
+                failed.append(runs[r])
+    print("FAILED: " + " ".join(failed) if failed else f"all {len(names)} cases passed")
+    sys.exit(bool(failed))
+
+
 def main():
-    names = sys.argv[1:] or sorted(p.stem for p in (ROOT / "tests" / "cases").glob("*.py"))
+    args = argparse.ArgumentParser()
+    args.add_argument("-j", type=int, default=1)
+    args.add_argument("case", nargs="*")
+    args = args.parse_args()
+    names = args.case or sorted((p.stem for p in (ROOT / "tests" / "cases").glob("*.py")), key=lambda n: (n not in SLOW, n))
     OUT.mkdir(exist_ok=True)
+    if args.j > 1 and len(names) > 1:
+        side_by_side(names, args.j)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT / "game")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/index.html"

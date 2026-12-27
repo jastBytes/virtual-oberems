@@ -1,13 +1,15 @@
 # Recurring tasks, `make` lists them. The game itself needs no build step.
 PORT ?= 8000
 CASES ?=
+# Test cases at the same time. Without a graphics card each of them keeps about two cores busy
+JOBS ?= 2
 VENV := .venv
 PY := $(VENV)/bin/python
 # A browser that is already there is used, otherwise setup downloads one (on GitHub, where CI is set, with its system libraries)
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lint test test-world views readme readme-copy three pipeline
+.PHONY: help play setup check syntax names lint test test-world view views readme readme-copy three pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -38,11 +40,15 @@ $(VENV)/bin/reuse: # without the browser, which it does not need
 	python3 -m venv $(VENV)
 	$(PY) -m pip install -q --disable-pip-version-check reuse
 
-test: $(VENV)/ready ## Browser tests, all or CASES="start sky"
-	$(PY) tests/run.py $(CASES)
+test: $(VENV)/ready ## Browser tests, all or CASES="start sky", JOBS=2 at the same time
+	$(PY) tests/run.py -j $(JOBS) $(CASES)
 
 test-world: ## Tests for changes to the world, roads or vehicles
 	$(MAKE) test CASES="roads traffic missions"
+
+view: ## Pictures of one place: X=-203 Z=-1, optional LX LZ (look at), EYE, TOD, SEASON
+	$(if $(and $(X),$(Z)),,$(error X and Z are missing, for example: make view X=-203 Z=-1))
+	$(MAKE) test CASES=view
 
 views: ## Pictures for looking at: tests/out/walk_*.jpg, season_*.jpg
 	$(MAKE) test CASES=views

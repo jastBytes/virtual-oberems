@@ -13,9 +13,10 @@ Recurring tasks are in the `Makefile`, `make` lists them. Use it instead of typi
 ```bash
 make play                          # play at http://localhost:8000
 make check                         # before every commit: syntax, names (TypeScript as a checker only), licences
-make test                          # all browser tests, installs what they need into .venv
-make test CASES="start sky"        # start bench bench_phone sky traffic roads missions models views readme diag photo
+make test                          # all browser tests, two at a time (JOBS=2), installs what they need into .venv
+make test CASES="start sky"        # start bench bench_phone sky traffic roads missions models view views readme diag photo
 make test CHROME=/path/to/chrome   # use an installed Chrome
+make view X=-203 Z=-1              # pictures of one place, desktop and phone: tests/out/view_*.jpg. Optional LX LZ (look at), EYE, TOD, SEASON
 ```
 
 ## Conventions
@@ -50,7 +51,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 
 ## Things that broke before
 
-- **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`make views`, or the `VIEW` helper in `tests/cases/views.py`).
+- **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`make view X=... Z=...`, or `make views` for all streets).
 - `H(x, z)` is the terrain, `surf(x, z)` the drawn road or pavement. Vehicles and people need `surf`.
 - Houses from the survey (`D0.B`) and hand-built places (`places.js`) are placed separately. Check both against the roads (`roads` test).
 - New vehicles need a valid `y` before the first `pose()`.
