@@ -12,6 +12,7 @@ check("credits close", E("$('credits').classList.contains('off') && !playing"))
 # Installable as an app: the browser reads the manifest, and the icons have the size it names
 man = pg.context.new_cdp_session(pg).send("Page.getAppManifest")
 check("app manifest is read", man["url"].endswith("/manifest.webmanifest") and not man["errors"], man["errors"])
+check("app has the name of the page", E("fetch('manifest.webmanifest').then(r => r.json()).then(m => m.name === document.title && document.title.startsWith($('start').querySelector('h1').textContent))"))
 check("app icons", E("""fetch('manifest.webmanifest').then(r => r.json()).then(m => Promise.all(m.icons.map(async i => { const b = await createImageBitmap(await (await fetch(i.src)).blob()); return i.sizes === b.width + 'x' + b.height; }))).then(a => a.length > 1 && a.every(Boolean))"""))
 pg.click("#go")
 pg.wait_for_timeout(500)

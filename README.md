@@ -96,6 +96,7 @@ Mehr dazu in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/DATA.md](doc
 make check                    # schnelle Prüfungen: Syntax, Namen, Lizenzen
 make test                     # alles, ohne Grafikkarte über 20 Minuten
 make test CASES="start sky"   # nur einzelne
+make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 ```
 
 `make` allein listet alle Aufgaben auf. Was die Tests brauchen, landet in `.venv`.
