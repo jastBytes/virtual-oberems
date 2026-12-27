@@ -58,7 +58,7 @@ for i,r in enumerate(R):
 D['wk']=[w for w in wk]
 # mouths: close the gaps between the measured areas and the ribbons, keep off the houses
 house=unary_union([shapely.make_valid(Polygon([(b[0]+F[t]/100,b[2]+F[t+2]/100) for t in range(0,len(F),3)])) for k,b in enumerate(D['B']) if k not in D['gone'] for p in b[6] for F in p[2]]).buffer(.2)
-lots=unary_union([Polygon(p) for p in json.load(open('../stages/yards.json'))['lots']]).buffer(.3); lanes=unary_union([LineString(r['p']).buffer(r['w']/2+.2) for r in R if r['k']=='p']); fl=unary_union([Polygon(q['p']).buffer(0) for q in M['flares']]); near=fl.buffer(4); allr=unary_union([rib,fl]); area=allr.buffer(.9,join_style='mitre').buffer(-.9,join_style='mitre').union(allr).intersection(near).difference(house).difference(rib).buffer(-.2).buffer(.32,join_style='mitre').intersection(allr.buffer(.95)).difference(house).difference(rib.buffer(-.12)); water=unary_union([LineString([p[:2] for p in w]) for w in D['w']])
+lots=unary_union([Polygon(p) for p in json.load(open('../stages/yards.json'))['lots']]).buffer(.3); lanes=unary_union([LineString(r['p']).buffer(r['w']/2+.2) for r in R if r['k']=='p']); fl=unary_union([Polygon(q['p']).buffer(0) for q in M['flares']]); near=fl.buffer(4); allr=unary_union([rib,fl]); area=allr.buffer(.9,join_style='mitre').buffer(-.9,join_style='mitre').union(allr).intersection(near).difference(house).difference(rib).buffer(-.2).buffer(.32,join_style='mitre').intersection(allr.buffer(.95)).difference(house).difference(rib.buffer(-.6)); water=unary_union([LineString([p[:2] for p in w]) for w in D['w']])
 def width(x,z):
     b,bd=(0,0),2.2
     for w in wk:
@@ -82,7 +82,11 @@ for g in getattr(area,'geoms',[area]):
     out=shapely.ops.linemerge(keep).simplify(.02) if keep else LineString()
     for e in getattr(out,'geoms',[out]):
         if e.is_empty or e.length<.8: continue
-        c=list(e.coords); a,b=width(*c[0]),width(*c[-1]); w=a if a[0] and (b[0]==0 or a[0]<=b[0]) else b
+        c=list(e.coords)
+        for _ in(0,1): # the blunt end of an area is no kerb
+            while len(c)>2 and math.dist(c[0],c[1])<1.2 and (c[1][0]-c[0][0])*(c[2][0]-c[1][0])+(c[1][1]-c[0][1])*(c[2][1]-c[1][1])<.77*math.dist(c[0],c[1])*math.dist(c[1],c[2]): c=c[1:]
+            c=c[::-1]
+        e=LineString(c); a,b=width(*c[0]),width(*c[-1]); w=a if a[0] and (b[0]==0 or a[0]<=b[0]) else b
         if e.length>16 and not(a[0] and b[0]): w=(0,0)
         if w[0]:
             f=e.parallel_offset(w[0],'right') if e.length>1 else e; room=min(min(house.distance(Point(p))+.05,water.distance(Point(p))-1) for p in c); w=(round(min(w[0],room),2),w[1]) if room>.5 else (0,0)
