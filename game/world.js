@@ -170,7 +170,8 @@ function hidden(ax, az, bx, bz) {
 
 // ---- landmarks and collectibles ---------------------------------------------
 const RUNWAY = [[-645, -795], [-150, -300]]; // start on the rise in the north-west, view and winch towards the village
-const STAMPS = [['Dorfbrunnen',-44.6,13.5],['Altes Rathaus',-120,-1],['Feuerwehr',-108,-56],['Kindergarten',-196,-104],['Deutsches Haus',-306,-8],['Kirche',-128,32],['Segelflugplatz',-690,-660],['Umspannwerk',-560,-70],['Hühnerberg',872,-608],['Felsen im Taunuswald',925,290],['Obstwiese',-330,-640],['Emsbachbrücke',-24,62],['Friedhof',158,64],['Blick von der B 8',-800,70],['Seelenberger Kehre',460,-742],['Ende des Mühlwegs',330,650],['Großer Zacken',1318,834],['Kleiner Zacken',1150,755],['Beilstein',1212,392],['Limeswall',262,1631],['Wachtposten Emsbachtal',1206,1503],['Glasöfen',1428,1527]].map(([n, x, z]) => ({ n, x, z }));
+// Stamp boxes: name, place at the edge of a path or square, heading of the front
+const STAMPS = [['Dorfbrunnen',-41.6,9.8,-1.57],['Altes Rathaus',-119.5,-3.4,-1.57],['Feuerwehr',-118.6,-60.6,.79],['Kindergarten',-192,-97.6,.2],['Deutsches Haus',-307.6,-3.2,-2.57],['Kirche',-134.7,24.3,-.47],['Segelflugplatz',-692,-650.9,.35],['Umspannwerk',-560.5,-71.8,0],['Hühnerberg',875.2,-613.4,-.5],['Felsen im Taunuswald',923.2,288.9,-.4],['Obstwiese',-331.3,-643.3,2.36],['Emsbachbrücke',-37.8,54.2,-1.8],['Friedhof',149.8,62.3,-1.57],['Blick von der B 8',-809.4,70.1,-.93],['Seelenberger Kehre',465.6,-741.5,1.5],['Ende des Mühlwegs',324.6,655.2,-1.05],['Großer Zacken',1318.6,837.2,-.6],['Kleiner Zacken',1148.3,760.9,0],['Beilstein',1214.6,386.2,2.5],['Limeswall',259.2,1634.9,-2.9],['Wachtposten Emsbachtal',1202.5,1509.9,.2],['Glasöfen',1430.2,1526.6,-1.05]].map(([n, x, z, a]) => ({ n, x, z, a }));
 
 // Height of the drawn road surface: the road triangles, indexed by 6 m cells. surf() is what wheels and feet stand on.
 const ROADT = new Map();

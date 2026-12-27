@@ -35,6 +35,7 @@ Diese Liste und die Seite „Quellen, Lizenzen und Datenschutz“ im Spiel (`gam
 | Beilstein, Großer und Kleiner Zacken und weitere Felsen | Lage und Namen aus OpenStreetMap und basemap.de, Form nach dem Geländemodell DGM1 (ohne Überhänge). Schichten, Risse und Farben sind erfunden |
 | Stollen „Bärenhöhle“, Sportplatz im Süden | Standort aus OpenStreetMap. Aussehen des Stolleneingangs, Tore und Linien des Platzes sind erfunden |
 | Wegweiser, Hochsitze, Bänke, Rastplatz und Wegkreuz an Wald- und Feldwegen | Standorte, Ziele und Entfernungen aus OpenStreetMap, neben den Weg gerückt. Formen erfunden. Wegweiser ohne eingetragene Ziele zeigen nur Pfeile |
+| Stempelstellen | Kästen und Standorte sind erfunden, Vorbild sind Stempelkästen an Wanderwegen |
 | Zeichen der Wanderwege | Verlauf und Art der Zeichen aus OpenStreetMap, vereinfacht nachgezeichnet. An welchem Baum oder Pfosten sie hängen, ist erfunden |
 | Funkmast, Hydranten, Quelle, Waldkindergarten | Standorte (und die Höhe des Mastes) aus OpenStreetMap, Aussehen erfunden |
 | Umspannwerk und 110-kV-Leitung | Standorte der Masten und Portale aus OpenStreetMap, Lage der Geräte und des Zauns aus dem Orthofoto DOP20, Masthöhen aus den Schatten darin geschätzt. Ein Foto wurde nicht gefunden: Mastform, Einzelheiten der Geräte und die übrigen Höhen sind nach typischen Anlagen erfunden |
