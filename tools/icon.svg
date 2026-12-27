@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App icon, an invented shield and no official coat of arms: blue with golden billets (Nassau, to which Oberems belonged until 1803), a glider for the airfield, the village at the wooded slope, the Emsbach. All inside the maskable safe zone (circle of radius 205 around the centre). -->
+  <defs><clipPath id="s"><path id="p" d="M122 104 H390 V262 C390 350 330 408 256 446 C182 408 122 350 122 262Z"/></clipPath></defs>
+  <rect width="512" height="512" fill="#173f35"/>
+  <g clip-path="url(#s)">
+    <rect width="512" height="512" fill="#1f4fa3"/>
+    <path d="M148 124h14v26h-14Z M204 124h14v26h-14Z M294 124h14v26h-14Z M350 124h14v26h-14Z M148 214h14v26h-14Z M350 214h14v26h-14Z" fill="#ffd23f"/>
+    <path d="M100 292 L150 246 L176 270 L206 238 L240 276 H280 L312 240 L340 272 L364 250 L412 296 V460 H100Z" fill="#2f7a4d"/>
+    <path d="M100 336 Q256 300 412 336 V460 H100Z" fill="#4f9a55"/>
+    <path d="M218 270 H294 V336 H218Z" fill="#fff9ea"/><path d="M256 222 L310 280 H202Z" fill="#e2533a"/>
+    <path d="M230 288h16v18h-16Z M266 288h16v18h-16Z" fill="#1f4fa3"/><path d="M247 312h18v24h-18Z" fill="#173f35"/>
+    <path d="M100 372 q26 -20 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 V460 H100Z" fill="#fff9ea"/>
+    <path d="M100 392 q26 -20 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 V460 H100Z" fill="#1f4fa3"/>
+  </g>
+  <use href="#p" fill="none" stroke="#fff9ea" stroke-width="14" stroke-linejoin="round"/>
+  <g transform="rotate(-9 256 180)" fill="#fff9ea"><path d="M150 178 Q256 160 362 178 L362 183 Q256 188 150 183Z"/><ellipse cx="256" cy="181" rx="13" ry="15"/><path d="M253 168 L254 146 H258 L259 168Z M234 143 H278 V150 H234Z"/></g>
+</svg>
