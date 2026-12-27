@@ -48,7 +48,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 ## Starten
 
-Das Spiel ist auf [GitHub Pages](https://jastbytes.github.io/virtual-oberems/) direkt im Browser verfügbar.
+Das Spiel ist auf [GitHub Pages](https://jastbytes.github.io/virtual-oberems/) direkt im Browser verfügbar. In Chrome lässt es sich auch als App installieren (Menü → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“). Internet braucht es auch dann.
 
 Es gibt nichts zu bauen. Nötig ist nur ein kleiner Webserver, weil Browser die Daten nicht direkt von der Festplatte laden:
 
