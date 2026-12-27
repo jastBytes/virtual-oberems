@@ -393,7 +393,7 @@ function buildWorld(scene) {
   buildPower(scene, cell); buildTrails(scene, cell, near); buildRoutes(scene, cell, near, TL); buildSmall(cell); buildLimes(scene, cell, near);
   { const x = -640, z = -640, C = cell(x, z); C.w.t(x, H(x, z), z, .8); C.w.box(0, 0, 0, .15, 6, .15, '#ddd'); ['#e06030', '#fff', '#e06030'].forEach((c, i) => C.w.box(0, 5.5, .6 + i, .7 - i * .15, .7 - i * .15, 1, c)); }
   for (let i = 0; i <= 14; i++) for (const o of [-14, 14]) { const a = RUNWAY[0], b = RUNWAY[1], t = i / 14, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = lerp(a[0], b[0], t) - (b[1] - a[1]) / L * o, z = lerp(a[1], b[1], t) + (b[0] - a[0]) / L * o, C = cell(x, z); if (roadAt(x, z).d < 1) continue; /* not in the middle of a field path */ C.w.t(x, H(x, z), z, -.8); C.w.box(0, 0, 0, 1.6, .3, .6, i % 2 ? '#fff' : '#d8452e'); }
-  out.wallMat = MATS.wall(); propsDone(scene, out.wallMat, near); out.roofMat = MATS.roof(); out.winMat = MATS.glass();
+  balconies(scene, near); out.wallMat = MATS.wall(); propsDone(scene, out.wallMat, near); out.roofMat = MATS.roof(); out.winMat = MATS.glass();
   for (const C of cells.values()) for (const [G, M, sd] of [[C.w, out.wallMat, 1], [C.r, out.roofMat, 1], [C.g, out.winMat, 0], [C.d, out.wallMat, 0]]) if (G.v.length) { const m = new THREE.Mesh(G.make(), M); m.castShadow = !!sd; m.receiveShadow = G !== C.g; scene.add(m); if (G === C.d) near(m); G.v = G.c = G.h = G.m = []; }
 
   // street lamps: a lantern in the old village around the well, elsewhere a lamp on a pole; the pole is stretched to its height
