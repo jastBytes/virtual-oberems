@@ -32,6 +32,21 @@ reuse lint                                   # licence of every file is declared
 - `x = E - 457547.5`, `z = 5565148.87 - N` (EPSG:25832). The village spans about x -640..640, z -720..640, the whole map x -1584..1488, z -1424..1648 (`BX0`, `BX1`, `BZ0`, `BZ1`).
 - Heading `a`: forward is `(sin a, cos a)`.
 
+## Building from photos
+
+Pictures sent by the user are for measuring, not for guessing sizes by eye. Only use pictures the user supplied or that are freely licensed (see below), and never commit them or crops of them.
+
+1. **Look at all pictures first** and work out for each where the camera stands and which wall it shows. A wall that runs towards the camera has slanting edges, one that faces it has level ones. This decides whether a part continues a wall or stands at a right angle to it. If it stays unclear, or the picture contradicts what is built, ask before moving anything.
+2. **Work with the files at full size.** The preview in the chat is scaled down, so its pixel positions do not fit the file. Draw a grid with pixel numbers over a crop and read the points from that.
+3. **Solve the camera.** Take at least six points whose place is known (window and wall corners from the building plans or the survey, already in the code) and fit position, direction and focal length with least squares (`scipy.optimize.least_squares`, robust loss). Leave out points hidden by branches. The remaining error should be below about 1 % of the picture width.
+4. **Measure by rays.** Cut the ray through a pixel with a known plane: the wall, the ground, or an upright plane through the point where the part touches the wall. A single picture gives no depth without such a plane.
+5. **Check with a second picture** solved on its own. The sizes should agree within 5 to 10 cm. Also check against usual sizes (door about 2 m high, handle about 1 m).
+6. **Compare from the same place.** Render the game with the solved camera (position, direction, field of view, picture shape) and put it next to the photo. Outlines have to match before the work counts as done.
+7. Build heights from the frame of the house, not from `H(x, z)`, when the part is fixed to the house. Take colours from evenly lit spots. Seasonal things (leaves, flowers) depend on `SEA`.
+8. **Check the ground and the small things too**: go over the whole picture, not only the part in question. What lies in front of, beside and below it (lawn, paving, gravel, soil, edging), and where does one end and the other begin? Measure these edges as well and fix what the game shows differently.
+9. Pictures can be years apart. If something is missing in one of them, it may be newer or gone: the most recent state counts. Ask if the order is not clear.
+10. Leave out names, brands, number plates and people. Say in the code or in the answer what was measured and what is guessed.
+
 ## Things that broke before
 
 - **Look at pictures, not only numbers.** Traffic once had `NaN` heights and was invisible for many versions while every position test passed. After any visual change, render the place and look at it (`tests/run.py views`, or the `VIEW` helper in `tests/cases/views.py`).
