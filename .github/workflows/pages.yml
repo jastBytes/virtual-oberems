@@ -1,36 +1,68 @@
-# Publishes game/ to GitHub Pages, once the tests on main are green, and keeps the draft of the next release up to date.
+# Publishes game/ to GitHub Pages, once the tests on main are green, with a preview of each open pull request, and keeps the draft of the next release up to date.
 name: Pages
 on:
   workflow_run:
     workflows: [Test]
     types: [completed]
     branches: [main]
+  pull_request_target: # with the workflow, the scripts and the ref of main: only main may publish. Nothing of the pull request is run
+    types: [opened, synchronize, reopened, closed]
+    paths: [game/**]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 jobs:
-  deploy: # only a push to main, not a fork whose branch is called main; an older commit never replaces a newer one
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha)
-    concurrency: # here and not above, so that a skipped run does not stop one that publishes
+  deploy: # only a push to main or a branch of this repo, not a fork, also not one whose branch is called main
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha)
+    concurrency: # here and not above, so that a skipped run does not stop one that publishes. Each run builds the whole page, so the newest is enough
       group: pages
       cancel-in-progress: true
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    outputs:
+      page: ${{ steps.deployment.outputs.page_url }}
+      previews: ${{ steps.build.outputs.previews }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/stamp.py game "$GITHUB_SHA"
+        with:
+          fetch-depth: 0 # the branches of the pull requests too
+      - id: build
+        run: |
+          previews=$(tools/build_site.sh _site)
+          printf 'previews<<END\n%s\nEND\n' "$previews" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: game
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
-  release: # draft of the next release, to be published by hand
+  comment: # link to the preview under each pull request
     needs: deploy
+    if: needs.deploy.outputs.previews != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/comment_previews.sh "$PAGE" <<< "$PREVIEWS"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE: ${{ needs.deploy.outputs.page }}
+          PREVIEWS: ${{ needs.deploy.outputs.previews }}
+  release: # draft of the next release, to be published by hand. Also when a newer run took over the publishing
+    needs: deploy
+    if: ${{ !failure() && needs.deploy.result != 'skipped' && github.event_name != 'pull_request_target' }}
     concurrency: release
     runs-on: ubuntu-latest
     permissions:

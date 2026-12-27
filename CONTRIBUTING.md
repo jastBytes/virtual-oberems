@@ -23,7 +23,7 @@ The first test run installs what it needs into `.venv`. All tests together take 
 2. Fork the repository and make a branch. Keep the change small and match the style of the file, do not reformat it.
 3. Look at a rendered picture of what you changed, on desktop and phone if both are affected.
 4. Run `make check` and the matching tests.
-5. Open a pull request and fill in the template, with pictures from before and after.
+5. Open a pull request and fill in the template, with pictures from before and after. If it comes from a branch of this repo and changes `game/`, a comment links to a preview to play. Forks get none.
 
 Once it is merged and the tests on `main` are green, the game is published by itself.
 

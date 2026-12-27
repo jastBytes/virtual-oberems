@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes a checksum of every file into index.html, so that the browser never mixes cached files of two versions, and the commit, so that players can say which version they have. Usage: python3 tools/stamp.py game [commit]
 
-Changes index.html in place. Only pages.yml runs it, on the copy it publishes; the repo keeps the empty values.
+Changes index.html in place. Only tools/build_site.sh runs it, on the copies that pages.yml publishes; the repo keeps the empty values.
 """
 import hashlib, json, pathlib, re, sys
 
