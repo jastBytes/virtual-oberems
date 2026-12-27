@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""Writes a checksum of every file into index.html, so that the browser never mixes cached files of two versions. Usage: python3 tools/stamp.py game
+"""Writes a checksum of every file into index.html, so that the browser never mixes cached files of two versions, and the commit, so that players can say which version they have. Usage: python3 tools/stamp.py game [commit]
 
-Changes index.html in place. Only pages.yml runs it, on the copy it publishes; the repo keeps the empty list.
+Changes index.html in place. Only pages.yml runs it, on the copy it publishes; the repo keeps the empty values.
 """
-import hashlib, json, pathlib, sys
+import hashlib, json, pathlib, re, sys
 
 MARK = "const VER = {};"
+BUILD = "const BUILD = '';"
 
 
-def stamp(folder):
+def stamp(folder, commit=""):
     folder = pathlib.Path(folder); html = (folder / "index.html").read_text(encoding="utf-8")
-    if html.count(MARK) != 1:
-        sys.exit(f"index.html must contain '{MARK}' once")
+    for mark in (MARK, BUILD):
+        if html.count(mark) != 1:
+            sys.exit(f"index.html must contain '{mark}' once")
+    if not re.fullmatch("[0-9a-f]*", commit):
+        sys.exit(f"not a commit: {commit}")
     ver = {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:8] for f in sorted(folder.iterdir()) if f.suffix in (".js", ".json", ".bin", ".webp", ".jpg")}
-    return html.replace(MARK, f"const VER = {json.dumps(ver, separators=(',', ':'))};")
+    return html.replace(MARK, f"const VER = {json.dumps(ver, separators=(',', ':'))};").replace(BUILD, f"const BUILD = '{commit[:7]}';")
 
 
 if __name__ == "__main__":
-    html = stamp(sys.argv[1]); (pathlib.Path(sys.argv[1]) / "index.html").write_text(html, encoding="utf-8")
+    html = stamp(*sys.argv[1:3]); (pathlib.Path(sys.argv[1]) / "index.html").write_text(html, encoding="utf-8")

@@ -73,9 +73,9 @@ body:
   - type: input
     id: device
     attributes:
-      label: Gerät und Browser
-      description: Mit Version, wenn du sie kennst. Bei Problemen mit der Steuerung auch, womit du spielst (Tastatur, Touch, Gamepad und welches).
-      placeholder: "Pixel 8, Android 16, Chrome 143, Touch"
+      label: Gerät, Browser und Version des Spiels
+      description: Browser mit Version, wenn du sie kennst. Die Version des Spiels steht unten auf dem Startbildschirm und in Menü → Einstellungen. Bei Problemen mit der Steuerung auch, womit du spielst (Tastatur, Touch, Gamepad und welches).
+      placeholder: "Pixel 8, Android 16, Chrome 143, Touch, Spiel 1a2b3c4"
     validations:
       required: true
   - type: dropdown
