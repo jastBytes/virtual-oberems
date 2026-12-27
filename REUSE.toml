@@ -8,11 +8,11 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Jan Steffen and contributors"
 SPDX-License-Identifier = "MIT"
 
-# World data: HVBG (dl-de/zero-2-0), basemap.de (CC BY 4.0), Terrain Tiles; road axes adjusted with OpenStreetMap
+# World data: HVBG (dl-de/zero-2-0), basemap.de (CC BY 4.0), Terrain Tiles, census 2022 (dl-de/by-2-0); road axes adjusted with OpenStreetMap
 [[annotations]]
 path = ["game/data.json", "game/fields.json", "tools/pipeline/stages/before_roads.json.gz", "tools/pipeline/stages/before_streets.json.gz", "tools/pipeline/stages/streets.json"]
 precedence = "override"
-SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey"]
+SPDX-FileCopyrightText = ["Hessische Verwaltung für Bodenmanagement und Geoinformation", "GeoBasis-DE / BKG (2026) CC BY 4.0, data modified", "OpenStreetMap contributors", "Terrain Tiles: Mapzen; EU-DEM (Copernicus, European Union); U.S. Geological Survey", "Statistische Ämter des Bundes und der Länder, 2025, Zensus 2022, dl-de/by-2-0, data modified"]
 SPDX-License-Identifier = "ODbL-1.0"
 
 # Contains rough courses of the streams from OpenStreetMap

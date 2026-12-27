@@ -10,6 +10,7 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `B`, `R` | Surveyed houses (position, roof planes, walls) and their roof colours, panels, windows, chimneys |
 | `b`, `bx` | Simple houses outside the survey as rectangles (height of the ridge from the surface model), and which of them are replaced by `B` (`i`) or not drawn at all (`-i-1`) |
 | `gone` | Houses of `B` that no longer stand |
+| `age` | Building period, one letter for each house of `B`: `a` before 1919, `b` 1919-48, `c` 1949-78, `d` 1979-90, `e` 1991-2010, `f` since 2011, `-` not known |
 | `Y` | Sheds, garages, carports, annexes missing in `B`: x, z, width, depth, turn, height of eaves and ridge, roof colour, 1 = open roof on posts |
 | `hg` | Hedges: both ends and height |
 | `W` | Retaining walls: both ends and height of the step, high side to the right |
@@ -76,10 +77,15 @@ python3 ../build.py                # and so on
 | 8a | `streets.py` | Axes, widths, pavements, mouths, markings and lamps read in the photo (`stages/streets.json`) -> `r`, `main`, `bund`, `wk`, `jn`, `mk`, `ar`, `lp`, signs. Starts from `stages/before_streets.json.gz`, so it can be repeated |
 | 8b | `bounds.py` | Openings in the fences, heights of hedges, walls (`stages/bounds.json`) -> `fv`, `hg`, `W`. After `streets.py` |
 | 8c | `houses.py` | New, changed and lost houses, roof shapes, dormers and annexes (`stages/houses.json.gz`) -> `B`, `R`, `Y`, `gone`. Runs once on the state after `fix.py`, needs `stream.py` before and after |
+| 8c2 | `ages.py` | Building period of the houses with an address from the census 2022 -> `age`. Fetches its source itself (22 MB), can be repeated; after changes to the houses |
 | 8d | `yards.py` | Drives, yards, car parks, containers (`stages/yards.json`) -> ground maps, `ps`, `pk`, `lot`. After `streets.py`, on ground maps not yet painted by it; then `stream.py` |
 | 9 | `trees.py` | Trees from surface minus ground at 1 m (`survey.py`), needles or leaves from the infrared orthophoto -> `t`, replacing those of steps 1 and 5. Works on the committed files and fetches its sources itself; repeat after `objects.py` and after changes to houses, roads or fields |
 
 **Streets, yards and houses against the photo.** In December 2026 streets, houses, boundaries and yards were compared piece by piece with the orthophoto (0.2 m), the cadastre, the house model and the 1 m surface model. The lists in `stages/` hold what was read there by eye, checked by drawing it over the photo; edges fit within about 0.4 m, less in deep shade and below trees. Not in any source and therefore guesses: which post a sign hangs on, signs that only follow from the rules of the road, the shape of the lamps and lamps without a visible shadow, the kind of a fence, which parking places are taken, how the colours of the new houses really look, height of the kiosk and of the playground tower, the stones in the graveyard.
+
+**Age of the houses.** The census 2022 counts buildings by year of construction in cells of 100 m. To protect privacy it leaves out small numbers and changes the others a little, so `ages.py` fills the gaps from the cells around. Only the share of each period in a neighbourhood comes from the source. Which house gets which period is a guess from its place, roof and size, apart from the few in `KNOWN`. What follows from it in the game (windows, shutters, clad gables, balconies, glass bricks) is invented, after what was usual at the time (`STYLE` in `houses.js`). What was seen on site always wins.
+
+**Sources looked at without result (December 2026).** No free photos of further houses on Wikimedia Commons or Panoramax, hardly any building tags in OpenStreetMap, no textured 3D mesh, LoD3 or older aerial photos among the open data found for Hesse. The state monument list and KuLaDig (mills at Mühlweg 1 and 16a) could not be read by script.
 
 **Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture.
 
