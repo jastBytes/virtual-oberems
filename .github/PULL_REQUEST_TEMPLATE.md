@@ -10,12 +10,12 @@
 
 ## Tested
 
-<!-- Which test cases did you run (python3 tests/run.py ...)? On which real devices? Say what you did not test. -->
+<!-- Which test cases did you run (make test CASES=...)? On which real devices? Say what you did not test. -->
 
 ## Checklist
 
-- [ ] `node --check` passes for the changed files in `game/`, and `python3 tests/names.py` too
-- [ ] The matching test cases pass (world, roads or vehicles: `roads traffic missions`)
+- [ ] `make check` passes
+- [ ] The matching test cases pass (world, roads or vehicles: `make test-world`)
 - [ ] I looked at a rendered picture of the change
 - [ ] Old saves still work, and the page asks no new host
 - [ ] Generated files (`game/data.json`, `osm.json`, `fields.json`, `.bin`) were changed through the scripts in `tools/`, not by hand
