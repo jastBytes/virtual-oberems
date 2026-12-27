@@ -1,4 +1,4 @@
-// World data and mesh building for the Emsbachtal game.
+// World data and mesh building for the game Virtual Oberems.
 // Mission points use map pixels (px); 1 unit = 1.97938 m, village square at (800,430).
 'use strict';
 const K = 1.97938, OX = 800, OY = 430;
