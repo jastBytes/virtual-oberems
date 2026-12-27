@@ -90,6 +90,13 @@ precedence = "override"
 SPDX-FileCopyrightText = ["PixelMannen, tomkranis, AsoboStudio and scurest (Fox)", "RISD Nature Lab (Eastern Chipmunk)", "zixisun02 (Crow)", "MooreLab (White-throated Sparrow)", "chernyi.r (stork)", "Filip (Free Eagle)", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Benches, rocks and things for the gardens: simplified and partly coloured anew by tools/models/props.py
+[[annotations]]
+path = "game/props.bin"
+precedence = "override"
+SPDX-FileCopyrightText = ["Poly Haven (11 models, CC0, listed in CREDITS.md)", "2026 Jan Steffen and contributors"]
+SPDX-License-Identifier = "CC0-1.0"
+
 # Street lamps and crossing lights: simplified, adapted and coloured anew by tools/models/street.py
 [[annotations]]
 path = "game/street.bin"

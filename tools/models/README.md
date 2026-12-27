@@ -1,6 +1,6 @@
 # Realistic cars, people, animals and street lamps
 
-Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin`, `game/people0.webp` to `people8.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
+Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin`, `game/people0.webp` to `people10.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
 
 ```bash
 # people: Microsoft Rocketbox (MIT), about 5200 triangles each, one picture and one shared skeleton without face bones
@@ -25,7 +25,19 @@ mkdir -p str/lantern/textures; for f in 1k/street_lamp_01/street_lamp_01_1k.gltf
 for t in diff arm nor_gl; do curl -sLo str/lantern/textures/street_lamp_01_${t}_1k.jpg https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_${t}_1k.jpg; done
 for m in "signal 000-073/9fc58f987ce7439eafcecc22fe44f4bd" "led 000-027/dcc7238701624cfc8b2190b7fa09dbf7" "button 000-062/ef73d66a962d4eed804d6e9b0f052ddd"; do set -- $m; curl -sLo str/$1.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/$2.glb; done
 python3 street.py str ../../game/street.bin
+
+# benches, picnic table, rocks, things for the gardens: Poly Haven (CC0)
+python3 - <<'EOF'
+import json, os, urllib.request as u
+get = lambda a: u.urlopen(u.Request(a, headers={"User-Agent": "Mozilla/5.0"})).read()
+for k in "modular_street_seating wooden_picnic_table rock_moss_set_01 rock_moss_set_02 outdoor_table_chair_set_01 plastic_monobloc_chair_01 Barrel_02 planter_box_03 planter_pot_clay garden_gnome watering_can_metal_01".split():
+    f = json.loads(get("https://api.polyhaven.com/files/" + k))["gltf"]["1k"]["gltf"]; os.makedirs(f"prop/{k}/textures", exist_ok=True); open(f"prop/{k}/{k}.gltf", "wb").write(get(f["url"]))
+    for n, v in f["include"].items(): open(f"prop/{k}/{n}", "wb").write(get(v["url"]))
+EOF
+python3 props.py prop ../../game/props.bin
 ```
+
+The last two people are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used.
 
 The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.
 

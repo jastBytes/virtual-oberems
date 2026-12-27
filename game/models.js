@@ -1,4 +1,4 @@
-// Cars, people, sheep, fox, squirrel and the glider. Cars, people, animals (also those of birds.js) and street lamps come from files made by tools/models/, loaded in index.html (REALM)
+// Cars, people, sheep, fox, squirrel and the glider. Cars, people, animals (also those of birds.js) street lamps, benches and rocks come from files made by tools/models/, loaded in index.html (REALM)
 'use strict';
 const RM = (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
@@ -8,11 +8,18 @@ const RM = (() => {
   // Pictures of the people come when somebody gets near (FOLK in step), the one of the player before the start. Until then the texture has no image and the person must stay hidden. After a failure the next try is 10 s later
   const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
     drop = n => { const t = manT[n]; if (n === PLAYER || !t.image) return; t.dispose(); t.image.close(); t.image = null; on[n] = 0; }; // far away again: gives the memory back
-  return { C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
+  return { C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), T: open(REALM.props), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
 })();
 
 // Lamps and crossing lights (street.bin, vertex colours). Phones take the simple shapes (_s) where there are some
 const streetGeo = k => { const m = LOWEND && RM.S.h[k + '_s'] || RM.S.h[k], g = new THREE.BufferGeometry(), P = RM.S.get(Int16Array, m.pos), N = RM.S.get(Int8Array, m.nrm), C = RM.S.get(Uint8Array, m.col), p = [], q = [], c = [], L = new THREE.Color(); for (let i = 0; i < m.n; i++) { p.push(P[i * 3] * m.q, P[i * 3 + 1] * m.q, P[i * 3 + 2] * m.q); q.push(N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127); L.setRGB(C[i * 4] / 255, C[i * 4 + 1] / 255, C[i * 4 + 2] / 255, THREE.SRGBColorSpace); c.push(L.r, L.g, L.b); } for (const [n, a] of [['position', p], ['normal', q], ['color', c]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(new THREE.BufferAttribute(RM.S.get(Uint16Array, m.i), 1)); return g; };
+// Benches, tables, rocks and things for gardens (props.bin): one entry per corner of a triangle
+const PROPD = new Map(), propData = k => { let d = PROPD.get(k); if (d) return d; const m = RM.T.h[k], P = RM.T.get(Int16Array, m.pos), N = RM.T.get(Int8Array, m.nrm), C = RM.T.get(Uint8Array, m.col), I = RM.T.get(Uint16Array, m.i), n = I.length, L = new THREE.Color(); d = { n, p: new Float32Array(n * 3), q: new Float32Array(n * 3), c: new Float32Array(n * 3), m: new Uint8Array(n) }; for (let i = 0; i < n; i++) { const j = I[i]; for (let u = 0; u < 3; u++) { d.p[i * 3 + u] = P[j * 3 + u] * m.q; d.q[i * 3 + u] = N[j * 4 + u] / 127; } L.setRGB(C[j * 4] / 255, C[j * 4 + 1] / 255, C[j * 4 + 2] / 255, THREE.SRGBColorSpace); L.toArray(d.c, i * 3); d.m[i] = C[j * 4 + 3]; } PROPD.set(k, d); return d; };
+// Puts one down, turned by r. All within 128 m become one mesh, made by propsDone once everything stands
+const PROPS = new Map(), prop = (k, x, y, z, r, s = 1) => { const d = propData(k + (LOWEND ? '_s' : '')), g = Math.floor(x / 128) + ',' + Math.floor(z / 128), G = PROPS.get(g) || PROPS.set(g, { v: [], n: [], c: [], h: [], m: [] }).get(g), a = Math.cos(r), b = Math.sin(r); for (let i = 0; i < d.n; i++) { const X = d.p[i * 3] * s, Y = d.p[i * 3 + 1] * s, Z = d.p[i * 3 + 2] * s, U = d.q[i * 3], W = d.q[i * 3 + 2]; G.v.push(x + X * a + Z * b, y + Y, z - X * b + Z * a); G.n.push(U * a + W * b, d.q[i * 3 + 1], W * a - U * b); G.c.push(d.c[i * 3], d.c[i * 3 + 1], d.c[i * 3 + 2]); G.h.push(Y); G.m.push(d.m[i]); } };
+const propsDone = (scene, mat, near) => { for (const G of PROPS.values()) { const m = new THREE.Mesh(packGeo(G.v, G.n, G.c, G.h, G.m), mat); m.castShadow = !LOWEND; m.receiveShadow = true; scene.add(m); near(m); } PROPS.clear(); PROPD.clear(); };
+// One of eight rocks, stretched to rx, ry, rz and turned by a, added to a Soft without normals (n = null): the picture of the rock lies along the faces, so they must be flat. lod: 0 near, 1 medium, 2 few triangles
+const rockIn = (S, x, y, z, rx, ry, rz, a, k, lod, col) => { const d = propData('rock' + k % 8 + ['', '_m', '_s'][lod]), C = LC(col), u = Math.cos(a), w = Math.sin(a); for (let i = 0; i < d.n; i++) { const X = d.p[i * 3] * rx, Z = d.p[i * 3 + 2] * rz; S.v.push(x + X * u + Z * w, y + d.p[i * 3 + 1] * ry, z - X * w + Z * u); S.c.push(C.r, C.g, C.b); } };
 
 // ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
 const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || shiny(patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
@@ -67,7 +74,7 @@ function realTractor(col) {
 }
 
 // ---- people: one skeleton for all, each with own proportions; the movements belong to men and women
-const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.length);
+const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.filter(w => !w.suit).length); // the uniforms at the end of the list are for fire.js
 function realPerson(n) {
   const F = RM.P, h = F.h, w = h.who[n % h.who.length], g = new THREE.Group(), geo = RM.geo(F, w), B = h.bones.map((k, i) => { const b = new THREE.Bone(), r = w.rest[i]; b.name = k; b.position.set(r[0], r[1], r[2]); b.quaternion.set(r[3], r[4], r[5], r[6]); return b; });
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(F.get(Uint8Array, w.si), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(F.get(Uint8Array, w.sw), 4, true));

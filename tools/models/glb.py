@@ -1,4 +1,4 @@
-# Reads the GLB (and glTF) files for animals.py and street.py
+# Reads the GLB (and glTF) files for animals.py, street.py and props.py
 import io, json, pathlib, struct
 import numpy as np
 from PIL import Image

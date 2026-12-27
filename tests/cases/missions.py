@@ -64,6 +64,10 @@ check("Wache am Limes", r[0] and r[1] < r[2] * .85, r)
 check("Roman buildings only during the mission, fires one after the other", r[8] > 1500 and r[9] == ["true/false,false", "true/true,false", "true/true,true", "false/true"], r[8:])
 # Fire station: the gate is solid while shut, opens for a visitor, and the engine leaves nobody inside. Blue light and siren go through three steps
 check("gate shuts and opens", pg.evaluate("""(() => { if (cur) finish(false); ride = null; resetV(LF10); const p = (u, v) => { [P.x, P.z] = FIRE.at(u, v); sim(3); }; p(60, 60); const shut = FIRE.open === 0 && collide({ x: FIRE.at(5, 5.5)[0], z: FIRE.at(5, 5.5)[1] }, .3); p(5, 9); const [x, z] = FIRE.at(5, 5.5), free = FIRE.open === 1 && !collide({ x, z }, .3); return shut && free; })()"""))
+# Turnout gear: on from the alarm to its end, for the sex of the player, casts its shadow like the own clothes, and the own clothes are back afterwards
+suit = pg.evaluate("""async () => { if (cur) finish(false); FIRE.stop(); ride = null; playing = true; const own = RM.manT[PLAYER], w = RM.P.h.who, mesh = () => P.g.children[0], lay = mesh().layers.mask, at = m => w[RM.manT.indexOf(m.material.map)]; sim(.1); const o = [mesh().material.map === own]; go(MIS[6]); sim(.1); begin(MIS[6]); for (let i = 0; i < 200 && mesh().material.map === own; i++) { await new Promise(q => setTimeout(q, 50)); sim(.1); }
+  o.push(at(mesh()).suit === 1 && at(mesh()).sex === w[PLAYER].sex, P.g.visible && P.g.parent === scene && mesh().layers.mask === lay, Math.hypot(P.g.position.x - P.x, P.g.position.z - P.z) < .1); finish(false); sim(.1); o.push(mesh().material.map === own && P.g.visible && P.g.parent === scene); resetV(LF10); return o; }""")
+check("turnout gear during the fire alarm only", all(suit), suit)
 check("blue light and siren", pg.evaluate("(() => { ride = LF10; const o = []; for (let i = 0; i < 3; i++) { horn(); o.push(FIRE.siren); } ride = null; return o.join(); })()") == "1,2,0")
 check("houses that burn are in the village, on a street", pg.evaluate("FIRE.homes.length > 150 && FIRE.homes.every(h => inVill(h.x, h.z) && h.n)"))
 

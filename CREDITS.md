@@ -25,7 +25,7 @@ Diese Liste und die Seite „Quellen, Lizenzen und Datenschutz“ im Spiel (`gam
 | Altes Rathaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
 | Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
 | Feuerwehrhaus | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons, und Außenaufnahmen auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026); Größe und Dach nach Vermessung und Luftbild. Vereinfacht nachgebaut, die Rückseite ist erfunden |
-| Löschfahrzeug, Halle und Mission „Feueralarm“ | Fahrzeug nach Fotos des LF 10 auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026), Maße daraus geschätzt, ohne Wappen, Herstellerlogos und Kennzeichen. Halle innen bis auf das rote Band erfunden. Alle Einsätze sind erfunden, das brennende Haus wird ausgelost |
+| Löschfahrzeug, Halle und Mission „Feueralarm“ | Fahrzeug nach Fotos des LF 10 auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026), Maße daraus geschätzt. Einsatzkleidung nach Fotos auf der Website der [Feuerwehr Glashütten](https://feuerwehr-glashuetten.com) (abgerufen Dezember 2026). Ohne Wappen, Herstellerlogos und Kennzeichen. Halle innen bis auf das rote Band erfunden. Alle Einsätze sind erfunden, das brennende Haus wird ausgelost |
 | Kindergarten | Nach je einer Außenaufnahme bei der [Kirchengemeinde](https://www.xn--lukasgemeinde-glashtten-upc.org/kita-oberems) (im Kita-Konzept) und bei [webKITA](https://www.webkita.de/glashuetten/details/einrichtung/2) (abgerufen Dezember 2026), Ostseite, Eingang und Klettergerüst nach einem Foto vom Spielplatz, das für das Spiel bereitgestellt wurde; Größe, Dächer, Schuppen und Zaun nach Vermessung und Luftbild. Vereinfacht nachgebaut. Das Schild und die Mitte der Südseite sind erfunden |
 | Deutsches Haus, Fassaden, Mauern und Markierungen an der Durchgangsstraße (Frankfurter Straße, Hauptstraße) | Eigene Aufnahme aus dem fahrenden Auto, Dezember 2026; Lage nach Vermessung und Luftbild. Vereinfacht nachgebaut, Rückseiten und verdeckte Teile sind erfunden |
 | Kopfsteinpflaster auf dem Brunnenplatz, in der Gasse nach Süden und im Hof daneben | Eigene Ortskenntnis. Umriss nach den Hausfronten, das Muster ist nicht das echte |
@@ -48,7 +48,7 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 |---|---|---|
 | [Poly Haven](https://polyhaven.com) | `plastered_wall`, `brown_planks_03`, `roof_slates_03`, `concrete_wall_008`, `brick_wall_10`, `clay_roof_tiles_03`, `roof_tiles_14`, `asphalt_04`, `concrete_pavers_02`, `forest_leaves_02`, `withered_grass`, `rock_face_03`, `bark_brown_02`, Zweige aus `fir_sapling_medium`, Himmel `kloofendal_48d_partly_cloudy_puresky` | CC0 1.0 |
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
-| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren und ihre Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren, zwei Einsatzuniformen der Feuerwehr (umgemalt) und die Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
 | [Open Robotics](https://app.gazebosim.org/OpenRobotics/fuel/models) (Gazebo Fuel) | Autos (`Hatchback`, `Prius Hybrid`), angepasst, Markenzeichen entfernt. Bus, Kastenwagen, Traktor, Schafe und Segelflugzeug sind selbst gebaut | CC0 1.0 |
 | [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Eastern Chipmunk](https://sketchfab.com/3d-models/eastern-chipmunk-1320a3d484234c19a7d825bda3071c2c) von RISD Nature Lab | Eichhörnchen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
@@ -60,6 +60,17 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [LED Parking light 2](https://sketchfab.com/3d-models/led-parking-light-2-dcc7238701624cfc8b2190b7fa09dbf7) von Streetlights & ETC (daffyxxcoolxx) | Straßenlampen, vereinfacht, verkleinert, Mast schlanker, neu gefärbt | CC BY 4.0 |
 | [TrafficLight](https://sketchfab.com/3d-models/trafficlight-9fc58f987ce7439eafcecc22fe44f4bd) von businessyuen | Fußgängerampel, vereinfacht, auf deutsche Maße gebracht, neu gefärbt, Männchen selbst gezeichnet, ohne Lautsprecher | CC BY 4.0 |
 | [Crosswalk button for pedestrian (Prague Czechia)](https://sketchfab.com/3d-models/crosswalk-button-for-pedestrian-prague-czechia-ef73d66a962d4eed804d6e9b0f052ddd) von Goromor (gorllu) | Taster der Fußgängerampel, vereinfacht | CC BY 4.0 |
+| [Modular Street Seating](https://polyhaven.com/a/modular_street_seating) (Poly Haven) | Bänke, aus Teilen zusammengesetzt, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table) (Poly Haven) | Rasttische, vereinfacht, gekürzt, neu gefärbt | CC0 1.0 |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) (Poly Haven) | Form der Felsen und Steine, stark vereinfacht | CC0 1.0 |
+| [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) (Poly Haven) | Form der Felsen und Steine, stark vereinfacht | CC0 1.0 |
+| [Outdoor Table Chair Set 01](https://polyhaven.com/a/outdoor_table_chair_set_01) (Poly Haven) | Gartentische und Klappstühle, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Plastic Monobloc Chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) (Poly Haven) | Gartenstühle, vereinfacht | CC0 1.0 |
+| [Barrel 02](https://polyhaven.com/a/Barrel_02) (Poly Haven) | Regentonnen, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Planter Box 03](https://polyhaven.com/a/planter_box_03) (Poly Haven) | Hochbeete, vereinfacht, neu gefärbt | CC0 1.0 |
+| [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) (Poly Haven) | Blumentöpfe, vereinfacht | CC0 1.0 |
+| [Garden Gnome](https://polyhaven.com/a/garden_gnome) (Poly Haven) | Gartenzwerge, vereinfacht | CC0 1.0 |
+| [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) (Poly Haven) | Gießkannen, vereinfacht | CC0 1.0 |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) von Olaf Frohn | Sternkatalog bis 5,2 mag | BSD 3-Clause |
 | E. M. Standish, JPL | Genäherte Bahnelemente der Planeten | Fakten, keine Lizenz nötig |
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
