@@ -9,7 +9,7 @@ concurrency: # a new push to a pull request stops the run of the old one
   group: test-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
-  names: # syntax, unknown names and wrong numbers of arguments, without running the game
+  names: # syntax, unknown names, wrong numbers of arguments and licences, without running the game
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -17,7 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: make syntax names
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: make check
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20

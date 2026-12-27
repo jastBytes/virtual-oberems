@@ -34,7 +34,8 @@ names: ## Unknown names, wrong number of arguments
 lint: $(VENV)/bin/reuse ## Licence of every file is declared
 	$(VENV)/bin/reuse lint -q || $(VENV)/bin/reuse lint
 
-$(VENV)/bin/reuse: | $(VENV)/ready
+$(VENV)/bin/reuse: # without the browser, which it does not need
+	python3 -m venv $(VENV)
 	$(PY) -m pip install -q --disable-pip-version-check reuse
 
 test: $(VENV)/ready ## Browser tests, all or CASES="start sky"
