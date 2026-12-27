@@ -74,7 +74,7 @@ function realTractor(col) {
 }
 
 // ---- people: one skeleton for all, each with own proportions; the movements belong to men and women
-const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.length);
+const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.filter(w => !w.suit).length); // the uniforms at the end of the list are for fire.js
 function realPerson(n) {
   const F = RM.P, h = F.h, w = h.who[n % h.who.length], g = new THREE.Group(), geo = RM.geo(F, w), B = h.bones.map((k, i) => { const b = new THREE.Bone(), r = w.rest[i]; b.name = k; b.position.set(r[0], r[1], r[2]); b.quaternion.set(r[3], r[4], r[5], r[6]); return b; });
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(F.get(Uint8Array, w.si), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(F.get(Uint8Array, w.sw), 4, true));
