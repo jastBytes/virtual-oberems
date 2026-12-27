@@ -1,4 +1,4 @@
-<!-- English, please. German is fine if you are more at home in it. The rules are in AGENTS.md. Delete what does not apply. -->
+<!-- English, please. German is fine if you are more at home in it. The rules are in CONTRIBUTING.md and AGENTS.md. Delete what does not apply. -->
 
 ## What changes, and why
 

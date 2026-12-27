@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for coding agents and new contributors. `README.md` is for players, `docs/` explains the engine and the data.
+Guide for coding agents and new contributors. `README.md` is for players, `CONTRIBUTING.md` is the short start for people, `docs/` explains the engine and the data.
 
 ## Project in one paragraph
 
