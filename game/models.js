@@ -174,6 +174,13 @@ function realFox() {
     const o = [0, 0, 0], [s, w, r] = C.map((c, i) => away(c, ph[i], o)); B[hip].position.set(...s.map((x, i) => lerp(lerp(x, w[i], W[1]), r[i], W[2]))); }; walk(0, 0); return { g, walk };
 }
 
+// The player in the seat, legs forward, only to be seen while flying
+function seatPlayer(g) {
+  const p = realPerson(PLAYER), b = p.children[0].skeleton.bones, X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), k = .93;
+  for (const s of ['L', 'R']) for (const [n, r] of [['Thigh', -1.3], ['Calf', .3], ['UpperArm', -.3], ['Forearm', -.6]]) { const o = b.find(q => q.name === `Bip01_${s}_${n}`); p.updateMatrixWorld(true); o.parent.getWorldQuaternion(Q); T.setFromAxisAngle(X, r); o.quaternion.premultiply(Q.clone().invert().multiply(T).multiply(Q)); }
+  p.updateMatrixWorld(true); b[0].getWorldPosition(v); p.scale.setScalar(k); p.rotation.x = -.45; v.multiplyScalar(k).applyEuler(p.rotation); p.position.set(-v.x, .28 - v.y, 1.47 - v.z); const o = g.pilot; p.visible = !!o && o.visible; if (o) { p.children[0].layers.mask = o.children[0].layers.mask; g.remove(o); } g.pilot = p; g.add(p);
+}
+
 // Single-seat glider, 15 m, not after a certain type. The mark OE on the fin is invented
 function realGlider() {
   const g = new THREE.Group(), S = new Skin(), K = new Skin(), GS = new Skin(), W = LC('#ffffff'), blk = LC('#17181a'), grey = LC('#55585b'), TAU = 6.28319;
@@ -206,9 +213,5 @@ function realGlider() {
   const glass = add(GS, new THREE.MeshPhysicalMaterial({ color: 0x101a20, transparent: true, opacity: .42, roughness: .04, clearcoat: 1, clearcoatRoughness: .03, depthWrite: false })); glass.material.onBeforeCompile = s => air(s); glass.renderOrder = 2;
   // main wheel (drawn in during flight) and tail wheel
   const T = new Skin(), tyre = (y, z, r, b) => { const R0 = curve([[0, .001, .5], [.3, .5, .5], [.42, .62, .8], [.5, .85, 1], [.62, 1, .7], [.75, 1, -.7], [1, .001, -.9]]); T.grid(24, 14, (u, v) => { const [k, x] = R0(v); return { p: [x * b, y + Math.cos(u * TAU) * r * k, z + Math.sin(u * TAU) * r * k], c: k < .55 ? LC('#a9adb0') : blk }; }); }; tyre(.03, .3, .18, .06); g.gear = add(T, LMat({ vertexColors: true, roughness: .8 })); g.gear.castShadow = true; const T2 = new Skin(); T2.ball(0, .555, -4.18, .07, blk, [0], [.3, 1, 1]); add(T2, g.gear.material);
-  // the player in the seat, legs forward, only to be seen while flying
-  { const p = realPerson(PLAYER), b = p.children[0].skeleton.bones, X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), k = .93;
-    for (const s of ['L', 'R']) for (const [n, r] of [['Thigh', -1.3], ['Calf', .3], ['UpperArm', -.3], ['Forearm', -.6]]) { const o = b.find(q => q.name === `Bip01_${s}_${n}`); p.updateMatrixWorld(true); o.parent.getWorldQuaternion(Q); T.setFromAxisAngle(X, r); o.quaternion.premultiply(Q.clone().invert().multiply(T).multiply(Q)); }
-    p.updateMatrixWorld(true); b[0].getWorldPosition(v); p.scale.setScalar(k); p.rotation.x = -.45; v.multiplyScalar(k).applyEuler(p.rotation); p.position.set(-v.x, .28 - v.y, 1.47 - v.z); p.visible = false; g.pilot = p; g.add(p); }
-  g.W = []; g.sit = true; return g;
+  seatPlayer(g); g.W = []; g.sit = true; return g;
 }

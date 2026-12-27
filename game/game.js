@@ -25,10 +25,17 @@ const clouds = []; { const cm = new THREE.SpriteMaterial({ map: PUFF, transparen
 const TH = [[620,150],[850,300],[1100,250],[560,320],[960,560],[380,430]].map(W); const thP = []; { const g = new THREE.BufferGeometry(), a = new Float32Array(TH.length * 60 * 3); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9999); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 4, map: glowTex(), depthWrite: false, transparent: true, opacity: .8 })); scene.add(p); thP.push(p); TH.forEach((t, i) => { clouds[i].position.set(t[0], 800, t[1]); }); }
 
 const START = spot([world.fountain[0] + .5, world.fountain[1] + 6], .6, .1);
+// ---- save game ------------------------------------------------------------
+let S = { st: {}, m: {}, best: {}, eco: 0 }; try { S = Object.assign(S, JSON.parse(localStorage.getItem('emsbachtal') || '{}')); } catch (e) {}
+const save = () => { if (window.DIAG) return; try { localStorage.setItem('emsbachtal', JSON.stringify(S)); } catch (e) {} };
+
 // ---- characters ------------------------------------------------------------
 PAINT = MATS.paint();
-const PLAYER = (() => { const K = 'emsbachtal-who'; let n = null; try { n = sessionStorage.getItem(K); } catch (e) {} n = n !== null && RM.P.h.who[n] && !RM.P.h.who[n].suit ? +n : randomPerson(); try { sessionStorage.setItem(K, n); } catch (e) {} return n; })(); // drawn by lot, then the same person until the tab is closed: settings load the page again
-const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(PLAYER) }; P.y = H(P.x, P.z); scene.add(P.g);
+const keepWho = n => { try { sessionStorage.setItem('emsbachtal-who', n); } catch (e) {} return n; };
+// the one picked in the menu (S.who = its id), otherwise drawn by lot, then the same person until the tab is closed: settings load the page again
+let PLAYER = (() => { const own = RM.P.h.who.findIndex(w => w.id === S.who && !w.suit); if (own >= 0) return own; let n = null; try { n = sessionStorage.getItem('emsbachtal-who'); } catch (e) {} return keepWho(n !== null && RM.P.h.who[n] && !RM.P.h.who[n].suit ? +n : randomPerson()); })();
+const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(PLAYER) }; P.own = P.g; P.y = H(P.x, P.z); scene.add(P.g); // own = in everyday clothes, g = the figure that is shown (fire.js: turnout gear)
+const dress = g => { const o = P.g; g.children[0].layers.mask = o.children[0].layers.mask; g.position.copy(o.position); g.rotation.copy(o.rotation); g.visible = o.visible; scene.remove(o); scene.add(g); P.g = g; };
 
 // ---- vehicles -------------------------------------------------------------
 function carMesh(t, col, kind) {
@@ -76,10 +83,6 @@ const stG = mesh(G => { const W = '#54392a', D = '#46301f', R = '#b23a2b'; G.box
   STAMPS.forEach((s, i) => { const x = i % 4 * 256, y = (i >> 2) * 128; g.fillStyle = '#f6efdc'; g.fillRect(x, y, 256, 128); g.fillStyle = g.strokeStyle = '#a5352a'; g.lineWidth = 4; g.strokeRect(x + 7, y + 7, 242, 114); g.beginPath(); g.arc(x + 128, y + 27, 9, 0, 7); g.fill(); g.fillRect(x + 124, y + 32, 8, 12); g.fillRect(x + 110, y + 43, 36, 9); g.fillRect(x + 106, y + 56, 44, 3); g.font = '700 25px "Baloo 2",sans-serif'; g.fillText('Stempelstelle', x + 128, y + 77, 226); g.fillStyle = '#33302a'; g.font = '600 21px "Baloo 2",sans-serif'; g.fillText(s.n, x + 128, y + 103, 226); });
   const M = LMat({ map: Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 }) });
   STAMPS.forEach((s, i) => { [s.x, s.z] = spot([s.x, s.z], .4, .2); addCol({ x: s.x, z: s.z, r: .2 }); const g = new THREE.Group(), p = new THREE.PlaneGeometry(.62, .31), q = p.attributes.uv; for (let j = 0; j < 4; j++) q.setXY(j, (i % 4 + q.getX(j)) / 4, 1 - ((i >> 2) + 1 - q.getY(j)) / 6); const m = new THREE.Mesh(p, M); m.position.set(0, 1.21, .114); m.receiveShadow = true; g.add(stG.clone(), m); s.r = new THREE.Mesh(ring, sunM); s.r.position.y = 2.3; g.add(s.r); g.position.set(s.x, surf(s.x, s.z), s.z); g.rotation.y = s.a; scene.add(g); world.near.push({ m, x: s.x, z: s.z, r: .4, d: 0 }); }); }
-
-// ---- save game ------------------------------------------------------------
-let S = { st: {}, m: {}, best: {}, eco: 0 }; try { S = Object.assign(S, JSON.parse(localStorage.getItem('emsbachtal') || '{}')); } catch (e) {}
-const save = () => { if (window.DIAG) return; try { localStorage.setItem('emsbachtal', JSON.stringify(S)); } catch (e) {} };
 
 // ---- missions -------------------------------------------------------------
 const hs = n => world.houses.filter(h => h.n === n), ground = ([x, z]) => ({ x, z, y: H(x, z) });
@@ -261,6 +264,10 @@ $('go').onclick = () => { playing = true; endTitle(); grab(); awake(); $('start'
 // Everything runs through MIX, which lifts the quiet sources to a normal loudness, and LIM, which catches the peaks. S.vol: 0 off, 1 quiet, otherwise normal.
 // iPhones silence web pages while the ring switch is off, unless they say that they play something back (Safari 16.4)
 let MIX, LIM; const volume = () => { try { if (navigator.audioSession) navigator.audioSession.type = S.vol === 0 ? 'ambient' : 'playback'; } catch (e) {} if (MIX) MIX.gain.setTargetAtTime(S.vol === 0 ? 0 : S.vol === 1 ? 1.2 : 4, AC.currentTime, .05); };
+// Another figure, without loading the page again. Resolves to false when its picture did not come; of several quick choices the last one counts
+let whoNext = PLAYER; const playAs = async n => { whoNext = n; const spare = k => FOLK.some(f => f.n === k && f.g.visible) || RM.drop(k); try { await RM.man(n); } catch (e) { return whoNext !== n; } if (n === PLAYER) return true; if (whoNext !== n) { spare(n); return true; }
+  const old = PLAYER, o = P.own, p = GL.g.pilot; PLAYER = keepWho(n); P.own = realPerson(n); if (P.g === o) dress(P.own); seatPlayer(GL.g); for (const q of [o, p]) { const m = q.children[0]; m.geometry.dispose(); m.material.dispose(); m.skeleton.dispose(); } spare(old); return true; };
+{ const own = () => { $('selWho').value = RM.P.h.who.some(w => w.id === S.who && !w.suit) ? S.who : ''; }; own(); $('selWho').onchange = async e => { const id = e.target.value; let n = RM.P.h.who.findIndex(w => w.id === id); if (n < 0) do n = randomPerson(); while (n === PLAYER); $('whoT').textContent = ''; const ok = await playAs(n); if (whoNext !== n) return; if (!ok) { whoNext = PLAYER; own(); $('whoT').textContent = 'nicht geladen, bitte noch einmal'; return; } if (id) S.who = id; else delete S.who; save(); }; }
 $('selVol').value = S.vol === 0 || S.vol === 1 ? S.vol : ''; $('selVol').onchange = e => { if (e.target.value === '') delete S.vol; else S.vol = +e.target.value; volume(); save(); };
 let AC, eng, engG, wind, windF, TYRE, RAINS, AMB, CARS = []; function audio() { try { AC = new (window.AudioContext || webkitAudioContext)(); MIX = AC.createGain(); LIM = AC.createDynamicsCompressor(); LIM.threshold.value = -14; LIM.knee.value = 10; LIM.ratio.value = 12; LIM.attack.value = .004; LIM.release.value = .2; MIX.gain.value = 0; MIX.connect(LIM).connect(AC.destination); volume(); eng = AC.createOscillator(); eng.type = 'sawtooth'; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; engG = AC.createGain(); engG.gain.value = 0; eng.connect(f).connect(engG).connect(MIX); eng.start(); const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const hiss = (type, hz, to) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = b; n.loop = true; f.type = type; f.frequency.value = hz; g.gain.value = 0; n.connect(f).connect(g).connect(to); n.start(0, Math.random() * 2); return { n, f, g }; };
@@ -434,7 +441,7 @@ function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerW
 const PR = [.7, .85, 1, 1.25, 1.5, 2].filter(v => v <= Math.max(1, Math.min(devicePixelRatio, 2))); const PI0 = Math.min(PR.length - 1, touch ? 2 : 4); let pi = PI0, fa = 16, fn = 0, fxs = [], fx = null, fxOn = false, ql = 0, calm = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
 const QN = ['sparsam', 'schön', 'maximal']; if (S.q === undefined) S.q = S.eco ? 0 : touch ? 1 : 2;
 // fx = how the picture is finished: with all effects, only calmed (several pictures averaged), or null = drawn directly
-function picture() { fx = null; GU.uDot.value = S.eco || !calm ? 0 : 1; if (S.eco || !calm) { fxOn = false; return; } const k = fxOn ? 1 : 0; try { fx = fxs[k] = fxs[k] || makeFx(R, scene, cam, !!k, [P, ...VEH, ...NPC, ...FOLK, ...SHEEP, ...WILD.all].map(o => o.g), late); fx.reset(); } catch (e) { calm = fxOn = false; } }
+function picture() { fx = null; GU.uDot.value = S.eco || !calm ? 0 : 1; if (S.eco || !calm) { fxOn = false; return; } const k = fxOn ? 1 : 0; try { fx = fxs[k] = fxs[k] || makeFx(R, scene, cam, !!k, [P, ...VEH, ...NPC, ...FOLK, ...SHEEP, ...WILD.all], late); fx.reset(); } catch (e) { calm = fxOn = false; } }
 const qLabel = t => { $('selQ').value = LITE ? 'lite' : ql; $('qT').textContent = t || (LITE && window.LITEFAIL ? 'normal hat nicht geklappt' : ''); };
 function quality(q) { if (LITE) q = 0; else S.q = q; ql = q; /* the level in use, S.q = the one picked */ SH.stale = true; S.eco = q ? 0 : 1; sun.castShadow = !!q; fxOn = q === 2; GU.uSoft.value = fxOn && !LOWEND ? 1 / 150 : 0; picture(); const m = (touch ? 1024 : 2048) * (fxOn ? 2 : 1); sun.shadow.radius = touch && !fxOn ? 1 : 2.2; if (sun.shadow.mapSize.x !== m) { sun.shadow.mapSize.set(m, m); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } qLabel(); R.setPixelRatio(q ? PR[pi] : Math.min(1, devicePixelRatio)); size(); }
 // How far gardens, fences, parked cars and house details are drawn, in metres. S.vd = level picked in the menu, missing = automatic: vi moves with the frame rate, vc is the highest step that was not too slow, tried again after half a minute
