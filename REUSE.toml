@@ -90,6 +90,13 @@ precedence = "override"
 SPDX-FileCopyrightText = ["PixelMannen, tomkranis, AsoboStudio and scurest (Fox)", "RISD Nature Lab (Eastern Chipmunk)", "zixisun02 (Crow)", "MooreLab (White-throated Sparrow)", "chernyi.r (stork)", "Filip (Free Eagle)", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Street lamps and crossing lights: simplified, adapted and coloured anew by tools/models/street.py
+[[annotations]]
+path = "game/street.bin"
+precedence = "override"
+SPDX-FileCopyrightText = ["Poly Haven (Street Lamp 01, CC0)", "Streetlights & ETC (LED Parking light 2)", "businessyuen (TrafficLight)", "Goromor (Crosswalk button for pedestrian)", "2026 Jan Steffen and contributors"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
 [[annotations]]
 path = "game/stars.js"
 precedence = "override"

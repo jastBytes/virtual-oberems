@@ -384,10 +384,7 @@ function buildWorld(scene) {
   out.wallMat = MATS.wall(); out.roofMat = MATS.roof(); out.winMat = MATS.glass();
   for (const C of cells.values()) for (const [G, M, sd] of [[C.w, out.wallMat, 1], [C.r, out.roofMat, 1], [C.g, out.winMat, 0], [C.d, out.wallMat, 0]]) if (G.v.length) { const m = new THREE.Mesh(G.make(), M); m.castShadow = !!sd; m.receiveShadow = G !== C.g; scene.add(m); if (G === C.d) near(m); G.v = G.c = G.h = G.m = []; }
 
-  // street lamps
-  const lg = new Geo(); lg.box(0, 0, 0, .13, 5, .13, '#ffffff'); lg.box(0, 5, .5, .13, .1, 1.1, '#ffffff'); const hg = new Geo(); hg.box(0, 4.8, .95, .4, .18, .5, '#fff');
-  // lantern of the old village west of the well
-  const lo = new Geo(), ho = new Geo(); lo.box(0, 0, 0, .14, .9, .14, '#fff'); lo.box(0, .9, 0, .08, 2.7, .08, '#fff'); lo.box(0, 3.55, 0, .3, .06, .3, '#fff'); lo.cone(0, 4.1, 0, .33, .22, 4, '#fff', .08); for (const u of [-.15, .15]) for (const v of [-.15, .15]) lo.box(u, 3.6, v, .03, .5, .03, '#fff'); ho.box(0, 3.62, 0, .24, .44, .24, '#fff');
+  // street lamps: a lantern in the old village around the well, elsewhere a lamp on a pole; the pole is stretched to its height
   // first those the aerial photo shows by their shadow (D0.lp), then invented ones on the same side wherever none stands for 34 m, except on streets without light
   const nearR = (x, z) => { let m = 1e9, o = null; for (const r of ROADS) if (r.h) for (let i = 1; i < r.p.length; i++) { const d = segDist(x, z, r.p[i - 1], r.p[i]); if (d < m) { m = d; const a = r.p[i - 1], b = r.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, s = (x - a[0]) * nx + (z - a[1]) * nz > 0 ? 1 : -1; o = { r, s, nx: nx * s, nz: nz * s, d }; } } return o; };
   const lamp = (x, z, nx, nz, h, real) => out.lamps.push({ x, z, y: onPave(x, z) ? surf(x, z) : H(x, z), r: Math.atan2(-nx, -nz), h: h / 5, real }), sideOf = new Map();
@@ -395,7 +392,8 @@ function buildWorld(scene) {
   ROADS.filter(r => r.h).forEach(r => { const pts = resample(r.p, 2), s = sideOf.get(r) || 1; for (let i = 6; i < pts.length - 2; i++) { const p = pts[i], q = pts[i + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / L * s, nz = (q[0] - p[0]) / L * s, o = r.w / 2 + (walkIs(p[0], p[1], nx, nz)[0] - .1 || .9), x = p[0] + nx * o, z = p[1] + nz * o; if (!inVill(p[0], p[1]) || (o => o && o[3])(osmAt(p[0], p[1])) || out.lamps.some(l => Math.hypot(l.x - x, l.z - z) < 34) || roadAt(x, z).d < .5 || collide({ x, z }, .3)) continue; lamp(x, z, nx, nz, r.k === 'l' ? 6.5 : 4); } });
   out.lamps.forEach(l => { l.old = l.x < -45 && l.x > -330 && Math.abs(l.z) < 75; if (l.old) l.h = 1; });
   out.lamps.forEach(l => addCol({ x: l.x, z: l.z, r: .15 })); out.lampMat = new THREE.MeshBasicMaterial({ color: 0xdddddd });
-  const tintL = new THREE.Color(), D = new THREE.Object3D(); for (const [g, m, old] of [[lg, lam()], [hg, out.lampMat], [lo, lam(), 1], [ho, out.lampMat, 1]]) { const L = out.lamps.filter(l => !!l.old === !!old), I = new THREE.InstancedMesh(g.make(), m, L.length); L.forEach((l, i) => { D.position.set(l.x, l.y, l.z); D.rotation.set(0, l.r, 0); D.scale.set(1, l.h, 1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); if (m !== out.lampMat) I.setColorAt(i, tintL.set(old ? '#24282b' : '#59636a')); }); I.frustumCulled = false; scene.add(I); }
+  const metal = LMat({ vertexColors: true, roughness: .5 }), pane = out.paneMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), D = new THREE.Object3D(); pane.color = out.lampMat.color; // same colour object, so both light up together
+  for (const [k, m, old, at] of [['pole', metal, 0, 0], ['head', metal, 0, 1], ['light', out.lampMat, 0, 1], ['old', metal, 1], ['oldGlass', pane, 1], ['oldBulb', out.lampMat, 1]]) { const L = out.lamps.filter(l => !!l.old === !!old), I = new THREE.InstancedMesh(streetGeo(k), m, L.length); L.forEach((l, i) => { D.position.set(l.x, l.y + (at ? l.h * 5 : 0), l.z); D.rotation.set(0, l.r, 0); D.scale.set(1, k === 'pole' ? l.h * 5 : 1, 1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); }); I.frustumCulled = false; scene.add(I); }
 
   // trees where the aerial photo shows them, grouped in tiles so that off-screen ones are skipped
   out.forest = makeForest(scene, R, TL.concat(landTrees())); out.trees = TL.length; out.TL = TL; out.land = makeLand(scene);

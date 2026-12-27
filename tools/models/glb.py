@@ -1,11 +1,14 @@
-# Reads the GLB files for animals.py
+# Reads the GLB (and glTF) files for animals.py and street.py
 import io, json, pathlib, struct
 import numpy as np
 from PIL import Image
 class Glb:
     """The parts of a GLB file that are needed here: meshes in world space with one colour per corner, skins, animations"""
     def __init__(s, path):
-        b = pathlib.Path(path).read_bytes(); n = struct.unpack("<I", b[12:16])[0]; s.j = json.loads(b[20:20 + n]); s.b = b[28 + n:]; N = s.j["nodes"]
+        s.dir = pathlib.Path(path).parent; b = pathlib.Path(path).read_bytes()
+        if pathlib.Path(path).suffix == ".gltf": s.j = json.loads(b); s.b = (s.dir / s.j["buffers"][0]["uri"]).read_bytes()
+        else: n = struct.unpack("<I", b[12:16])[0]; s.j = json.loads(b[20:20 + n]); s.b = b[28 + n:]
+        N = s.j["nodes"]
         s.up = {c: i for i, q in enumerate(N) for c in q.get("children", [])}
     def acc(s, i):
         a = s.j["accessors"][i]; v = s.j["bufferViews"][a["bufferView"]]; T = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4", 5120: "i1", 5122: "<i2"}[a["componentType"]]; k = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
@@ -15,7 +18,9 @@ class Glb:
         q = s.j["materials"][mat].get("pbrMetallicRoughness", {}); t = q.get("baseColorTexture"); f = np.array(q.get("baseColorFactor", [1, 1, 1, 1]))
         if t is None: e = s.j["materials"][mat].get("extensions", {}).get("KHR_materials_pbrSpecularGlossiness", {}); t = e.get("diffuseTexture"); f = np.array(e.get("diffuseFactor", [1, 1, 1, 1]))
         if t is None: return np.ones((1, 1, 4)) * f
-        v = s.j["bufferViews"][s.j["images"][s.j["textures"][t["index"]]["source"]]["bufferView"]]; o = v.get("byteOffset", 0); return np.asarray(Image.open(io.BytesIO(s.b[o:o + v["byteLength"]])).convert("RGBA")) / 255 * f
+        g = s.j["images"][s.j["textures"][t["index"]]["source"]]
+        if "uri" in g: return np.asarray(Image.open(s.dir / g["uri"]).convert("RGBA")) / 255 * f
+        v = s.j["bufferViews"][g["bufferView"]]; o = v.get("byteOffset", 0); return np.asarray(Image.open(io.BytesIO(s.b[o:o + v["byteLength"]])).convert("RGBA")) / 255 * f
     def pose(s, anim=None, t=0):
         P = {}
         if anim is not None:
@@ -39,6 +44,7 @@ class Glb:
         for i, q in enumerate(s.j["nodes"]):
             if "mesh" not in q: continue
             for p in s.j["meshes"][q["mesh"]]["primitives"]:
+                if p.get("mode", 4) != 4: continue  # lines
                 A = p["attributes"]; v = np.c_[s.acc(A["POSITION"]), np.ones(s.j["accessors"][A["POSITION"]]["count"])]
                 if "skin" in q:
                     k = s.j["skins"][q["skin"]]; B = s.acc(k["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1); J = np.stack([W[n] @ b for n, b in zip(k["joints"], B)]); v = np.einsum("ni,nijk,nk->nj", s.acc(A["WEIGHTS_0"]), J[s.acc(A["JOINTS_0"]).astype(int)], v)

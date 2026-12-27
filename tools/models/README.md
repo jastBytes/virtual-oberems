@@ -1,6 +1,6 @@
-# Realistic cars, people and animals
+# Realistic cars, people, animals and street lamps
 
-Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin`, `game/people0.webp` to `people8.webp` and `game/animals.bin`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
+Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin`, `game/people0.webp` to `people8.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
 
 ```bash
 # people: Microsoft Rocketbox (MIT), about 5200 triangles each, one picture and one shared skeleton without face bones
@@ -19,8 +19,16 @@ curl -sL --create-dirs -o ani/fox.glb https://github.com/KhronosGroup/glTF-Sampl
 for m in "crow 000-111/45a169ef98804f06a9b7a4af1a04d6f9" "sparrow 000-159/b410847e9cc84531b3ac8df338486c10" "stork 000-116/224ec84e92424611a1ba9178b663be0b" "eagle 000-011/9f25e7c83840435396225970ba47b75e" "chipmunk 000-085/1320a3d484234c19a7d825bda3071c2c"; do set -- $m; curl -sLo ani/$1.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/$2.glb; done
 pip install pillow numpy scipy meshoptimizer
 python3 animals.py ani ../../game/animals.bin
+
+# street lamps and crossing light: "Street Lamp 01" of Poly Haven (CC0), three models from Sketchfab, again from Objaverse (CC BY 4.0)
+mkdir -p str/lantern/textures; for f in 1k/street_lamp_01/street_lamp_01_1k.gltf 8k/street_lamp_01/street_lamp_01.bin; do curl -sLo str/lantern/$(basename ${f/_1k/}) https://dl.polyhaven.org/file/ph-assets/Models/gltf/$f; done
+for t in diff arm nor_gl; do curl -sLo str/lantern/textures/street_lamp_01_${t}_1k.jpg https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_${t}_1k.jpg; done
+for m in "signal 000-073/9fc58f987ce7439eafcecc22fe44f4bd" "led 000-027/dcc7238701624cfc8b2190b7fa09dbf7" "button 000-062/ef73d66a962d4eed804d6e9b0f052ddd"; do set -- $m; curl -sLo str/$1.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/$2.glb; done
+python3 street.py str ../../game/street.bin
 ```
 
 The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.
+
+No free models of German lamps or crossing lights were found (2026), those for sale may not be passed on here. So the crossing light is a general one, brought to German measures, with men of our own drawing.
 
 Not everything marked CC BY on Sketchfab is the uploader's own. The fox and the crow of "alexanders823" and a sparrow of "faiyaz5yaz" look like a commercial pack (same names of bones), so they are not used. Neither is a scanned figurine of a squirrel. The squirrel is a museum specimen of an eastern chipmunk with a red coat and a tail of our own, the woodpecker is the crow painted anew.
