@@ -1,4 +1,4 @@
-# Emsbachtal
+# Virtual Oberems
 
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 

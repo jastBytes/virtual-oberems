@@ -23,7 +23,7 @@ reuse lint                                   # licence of every file is declared
 - Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, world, far, houses, gfx, fields, fx, places, stars, bus, ambient, birds, wild, weather, fire, game, bench`. Do not add modules, a bundler or a framework without asking. Files loaded by hand (`new Image`, `fetch`, `Worker`) go through `ver()`, which adds the checksum on the published page (`tools/stamp.py`); `TextureLoader` does it by itself. Two exceptions: `preview.js` is a worker of its own, started by the loader, and `diag.js` is loaded before the rest, only with `?diagnose`.
 - The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
 - The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`), and the game must work without an answer. Fonts and libraries are in the repo.
-- Player state lives in `localStorage` under `emsbachtal`. Old saves must keep working. Reads and writes stay in try/catch.
+- Player state lives in `localStorage` under `emsbachtal` (the former name of the game, do not rename it). Old saves must keep working. Reads and writes stay in try/catch.
 - Tests run with the saver graphics, because CI has no graphics card. Use `page(..., full=True)` or `quality(1)` / `quality(2)` only where the picture itself is tested, with a small window. A new case also needs a place in the matrix of `.github/workflows/test.yml`.
 
 ## Coordinates
