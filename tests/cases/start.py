@@ -9,6 +9,10 @@ for source in ("Hessische Verwaltung", "GeoBasis-DE", "OpenStreetMap", "Copernic
 pg.screenshot(path=str(OUT / "credits.png"))
 pg.keyboard.press("Escape")
 check("credits close", E("$('credits').classList.contains('off') && !playing"))
+# Installable as an app: the browser reads the manifest, and the icons have the size it names
+man = pg.context.new_cdp_session(pg).send("Page.getAppManifest")
+check("app manifest is read", man["url"].endswith("/manifest.webmanifest") and not man["errors"], man["errors"])
+check("app icons", E("""fetch('manifest.webmanifest').then(r => r.json()).then(m => Promise.all(m.icons.map(async i => { const b = await createImageBitmap(await (await fetch(i.src)).blob()); return i.sizes === b.width + 'x' + b.height; }))).then(a => a.length > 1 && a.every(Boolean))"""))
 pg.click("#go")
 pg.wait_for_timeout(500)
 check("mouse is captured", E("locked() && !paused"))
@@ -282,12 +286,12 @@ pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: 
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
 
-# As published: tools/stamp.py gives every file an address with its checksum
+# As published: tools/stamp.py gives every file an address with its checksum. Not the icon of the page, an old one does no harm
 import hashlib, sys
 sys.path.insert(0, str(ROOT / "tools")); from stamp import stamp
 ctx.close()  # the game is running there in full quality, on a machine without a graphics card nothing else gets its turn
 pub = page(480, 300); seen = []; pub.on("request", lambda r: seen.append(r.url)); html = stamp(ROOT / "game", "0123456789abcdef"); pub.route("**/index.html", lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8"))
 pub.reload(); pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
-seen = [u.rsplit("/", 1)[1].partition("?v=") for u in seen if u.startswith("http://127.0.0.1")]; bad = [n for n, _, v in seen if (ROOT / "game" / n).suffix not in (".html", ".woff2", ".ico") and n != "three-r188.js" and v != hashlib.sha256((ROOT / "game" / n).read_bytes()).hexdigest()[:8]]
+seen = [u.rsplit("/", 1)[1].partition("?v=") for u in seen if u.startswith("http://127.0.0.1")]; bad = [n for n, _, v in seen if (ROOT / "game" / n).suffix not in (".html", ".woff2", ".ico") and n not in ("three-r188.js", "icon-192.png") and v != hashlib.sha256((ROOT / "game" / n).read_bytes()).hexdigest()[:8]]
 check("published page: names its commit", pub.evaluate("[BUILD, ...[...document.querySelectorAll('.build')].map(e => e.textContent)]") == ["0123456"] * 3)
 check("published page: every file has its checksum in the address", len(seen) > 50 and not bad, [len(seen), bad])
