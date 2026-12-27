@@ -11,7 +11,7 @@ Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no bui
 ```bash
 python3 -m http.server 8000 -d game          # play at http://localhost:8000
 for f in game/*.js; do node --check "$f"; done
-python3 tests/run.py [case ...]              # start bench bench_phone sky traffic roads missions models views readme diag
+python3 tests/run.py [case ...]              # start bench bench_phone sky traffic roads missions models views readme diag photo
 CHROME=/path/to/chrome python3 tests/run.py  # use an installed Chrome
 reuse lint                                   # licence of every file is declared
 ```
