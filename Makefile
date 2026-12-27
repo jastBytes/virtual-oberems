@@ -1,0 +1,59 @@
+# Recurring tasks, `make` lists them. The game itself needs no build step.
+PORT ?= 8000
+CASES ?=
+VENV := .venv
+PY := $(VENV)/bin/python
+# A browser that is already there is used, otherwise setup downloads one
+export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
+
+.DEFAULT_GOAL := help
+.PHONY: help play setup check syntax names lint test test-world views readme readme-copy three pipeline
+
+help: ## List the tasks
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+play: ## Play at http://localhost:8000 (PORT=...)
+	python3 -m http.server $(PORT) -d game
+
+setup: $(VENV)/ready ## Install what the browser tests need into .venv (the test tasks do it by themselves)
+
+$(VENV)/ready: tests/requirements.txt
+	python3 -m venv $(VENV)
+	$(PY) -m pip install -q --disable-pip-version-check -r tests/requirements.txt
+	$(if $(CHROME),,$(PY) -m playwright install chromium)
+	@touch $@
+
+check: syntax names lint ## All quick checks: syntax, names, licences
+
+syntax: ## Syntax of game/*.js
+	@for f in game/*.js; do node --check "$$f" || exit 1; done
+
+names: ## Unknown names, wrong number of arguments
+	python3 tests/names.py
+
+lint: $(VENV)/bin/reuse ## Licence of every file is declared
+	$(VENV)/bin/reuse lint -q || $(VENV)/bin/reuse lint
+
+$(VENV)/bin/reuse: | $(VENV)/ready
+	$(PY) -m pip install -q --disable-pip-version-check reuse
+
+test: $(VENV)/ready ## Browser tests, all or CASES="start sky"
+	$(PY) tests/run.py $(CASES)
+
+test-world: ## Tests for changes to the world, roads or vehicles
+	$(MAKE) test CASES="roads traffic missions"
+
+views: ## Pictures for looking at: tests/out/walk_*.jpg, season_*.jpg
+	$(MAKE) test CASES=views
+
+readme: ## Pictures of README.md: tests/out/readme_*.jpg, look at them before readme-copy
+	$(MAKE) test CASES=readme
+
+readme-copy: ## Copy the pictures of README.md to docs/images
+	@for f in tests/out/readme_*.jpg; do cp -v "$$f" "docs/images/$${f#tests/out/readme_}" || exit 1; done
+
+three: ## Rebuild game/three-r188.js
+	cd tools/three && npm ci && npm run bundle
+
+pipeline: ## Prepare tools/pipeline/work, see docs/DATA.md
+	tools/pipeline/setup.sh
