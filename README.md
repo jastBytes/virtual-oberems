@@ -1,5 +1,9 @@
 # Virtual Oberems
 
+[![Test](https://github.com/jastBytes/virtual-oberems/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/jastBytes/virtual-oberems/actions/workflows/test.yml) [![Lizenz: MIT, Daten ODbL und CC BY](https://img.shields.io/badge/Lizenz-MIT%20%2B%20offene%20Daten-blue.svg)](#lizenz)
+
+**[▶ Jetzt im Browser spielen](https://jastbytes.github.io/virtual-oberems/)**
+
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 
 *A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game text is German; code and developer docs are English.*
@@ -117,7 +121,7 @@ Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? [Hier meld
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
 4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“.
 
-Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer selbst etwas ändern will, findet die Regeln in [AGENTS.md](AGENTS.md).
+Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer selbst etwas ändern will, findet den Einstieg in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte nicht öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 ## Lizenz
 

@@ -56,8 +56,9 @@ views: ## Pictures for looking at: tests/out/walk_*.jpg, season_*.jpg
 readme: ## Pictures of README.md: tests/out/readme_*.jpg, look at them before readme-copy
 	$(MAKE) test CASES=readme
 
-readme-copy: ## Copy the pictures of README.md to docs/images
+readme-copy: ## Copy the pictures of README.md to docs/images, the title also to game/og.jpg (link preview)
 	@for f in tests/out/readme_*.jpg; do cp -v "$$f" "docs/images/$${f#tests/out/readme_}" || exit 1; done
+	cp -v docs/images/title.jpg game/og.jpg
 
 three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
