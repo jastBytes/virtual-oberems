@@ -1,0 +1,15 @@
+# Sections of the release notes, by the labels of the pull requests. Used by tools/draft_release.sh and by the button on GitHub
+changelog:
+  exclude:
+    labels: [duplicate, invalid, wontfix]
+  categories:
+    - title: Neu
+      labels: [enhancement]
+    - title: Behoben
+      labels: [bug, accessibility]
+    - title: Dokumentation
+      labels: [documentation]
+    - title: Abhängigkeiten
+      labels: [dependencies]
+    - title: Weitere Änderungen
+      labels: ["*"]
