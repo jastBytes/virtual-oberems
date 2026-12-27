@@ -1,4 +1,4 @@
-# Publishes game/ to GitHub Pages, once the tests on main are green.
+# Publishes game/ to GitHub Pages, once the tests on main are green, and keeps the draft of the next release up to date.
 name: Pages
 on:
   workflow_run:
@@ -29,3 +29,14 @@ jobs:
           path: game
       - id: deployment
         uses: actions/deploy-pages@v4
+  release: # draft of the next release, to be published by hand
+    needs: deploy
+    concurrency: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/draft_release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

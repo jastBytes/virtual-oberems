@@ -27,6 +27,7 @@ make view X=-203 Z=-1              # pictures of one place, desktop and phone: t
 - The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`), and the game must work without an answer. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal` (the former name of the game, do not rename it). Old saves must keep working. Reads and writes stay in try/catch.
 - Tests run with the saver graphics, because CI has no graphics card. Use `page(..., full=True)` or `quality(1)` / `quality(2)` only where the picture itself is tested, with a small window. A new case also needs a place in the matrix of `.github/workflows/test.yml`.
+- Release notes are made of the titles and labels of the pull requests (`.github/release.yml`). Give each one a title that says what changes, and one of the labels `enhancement`, `bug` or `documentation`. After publishing, `tools/draft_release.sh` updates the draft of the next release; the maintainer publishes it.
 
 ## Coordinates
 
