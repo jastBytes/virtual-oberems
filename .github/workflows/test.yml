@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: start, cases: start }
+          - { name: start, cases: start sound }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
           - { name: missions, cases: missions models cars bench_phone photo address lang }

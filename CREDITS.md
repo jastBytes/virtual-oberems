@@ -76,6 +76,51 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [Three.js](https://threejs.org) r188 | 3D-Bibliothek | MIT |
 | [Baloo 2](https://github.com/EkType/Baloo2) | Schrift, liegt im Repo | SIL OFL 1.1 |
 
+## Geräusche
+
+Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefiltert, auf gleiche Lautstärke gebracht und zum Teil zu Schleifen verbunden (`tools/sounds/pack.py`). Keine stammt aus Oberems: Motoren, Glocke, Martinshorn und Tierstimmen klingen dort anders. Die Tiere sind von derselben Art wie im Spiel.
+
+**Von [Freesound](https://freesound.org)**, bezogen über den Datensatz [FSD50K](https://zenodo.org/records/4060432) (E. Fonseca u. a.). Alle CC0 1.0 bis auf das Martinshorn.
+
+| Wofür | Aufnahme (von) |
+|---|---|
+| Martinshorn | „Fire-truck large“ [377125](https://freesound.org/s/377125/) von Sandermotions, **[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.de)**, verändert: Ausschnitt, gefiltert, als Schleife. Ein niederländisches Löschfahrzeug |
+| Eigenes Auto und Verkehr: Motor bei drei Drehzahlen | [401552](https://freesound.org/s/401552/) (GiocoSound), [401555](https://freesound.org/s/401555/) (GiocoSound), [401551](https://freesound.org/s/401551/) (GiocoSound) |
+| Motor von Bus und Löschfahrzeug; Traktor | [268526](https://freesound.org/s/268526/) (Filmscore), [162188](https://freesound.org/s/162188/) (tsidilin) |
+| Reifen auf Asphalt; auf Schotter und Wiese | [280204](https://freesound.org/s/280204/) (memuse), [97605](https://freesound.org/s/97605/) (cognito perceptu) |
+| Hupe; Autotür | [164626](https://freesound.org/s/164626/) (Adam_N), [173009](https://freesound.org/s/173009/) (ninebilly), [387981](https://freesound.org/s/387981/) (DCPoke) |
+| Rempler; Aufprall; Haube und Seil des Segelflugzeugs | [332058](https://freesound.org/s/332058/) (qubodup), [346299](https://freesound.org/s/346299/) (PauliusI), [50697](https://freesound.org/s/50697/) (RutgerMuller) |
+| Verkehrsflugzeuge | [251962](https://freesound.org/s/251962/) (cliftonmcarlson) |
+| Wind; Laub; Regen | [45642](https://freesound.org/s/45642/) (stomachache), [368453](https://freesound.org/s/368453/) (SierraHWills), [392980](https://freesound.org/s/392980/) (dmk67) |
+| Donner nah, weiter weg, fern | [243778](https://freesound.org/s/243778/) (bastipictures), [427551](https://freesound.org/s/427551/) (crazyadamos), [360297](https://freesound.org/s/360297/) (ivolipa) |
+| Bach; Brunnen | [403048](https://freesound.org/s/403048/) (teadrinker), [276279](https://freesound.org/s/276279/) (blukotek) |
+| Feuer: Knistern, Rauschen; Strahlrohr; Zischen beim Löschen | [378639](https://freesound.org/s/378639/) (13FPanska_Kolar_Jan), [387924](https://freesound.org/s/387924/) (Aegersum), [340718](https://freesound.org/s/340718/) (mickyman5000), [405754](https://freesound.org/s/405754/) (davidh4976) |
+| Schafe | [362283](https://freesound.org/s/362283/) (zaem), [266687](https://freesound.org/s/266687/) (EduFigg) |
+| Hunde; Katzen, Schnurren | [418155](https://freesound.org/s/418155/) (14FPanskaZummer_Jakub), [418156](https://freesound.org/s/418156/) (14FPanskaZummer_Jakub), [110010](https://freesound.org/s/110010/) (tuberatanka), [97892](https://freesound.org/s/97892/) (sagetyrtle), [401825](https://freesound.org/s/401825/) (jochen1988) |
+| Auffliegende Vögel | [240476](https://freesound.org/s/240476/) (Godowan), [414671](https://freesound.org/s/414671/) (zouzmusic) |
+| „Hello“ zu Fuß | [238819](https://freesound.org/s/238819/) (TheAtomicBrain) |
+| Kirchenglocke; Glockenspiel der Missionen und Stempel; Alarmglocke | [57070](https://freesound.org/s/57070/) (dADDoiT), [348911](https://freesound.org/s/348911/) (cabled_mess), [14262](https://freesound.org/s/14262/) (xyzr_kx) |
+
+**Von [iNaturalist](https://www.inaturalist.org)**, alle CC0 1.0.
+
+| Tier | Beobachtung (von, Ort) |
+|---|---|
+| Amsel | [55192031](https://www.inaturalist.org/observations/55192031) (damiano_oldoni, Brügge) |
+| Kohlmeise | [69135805](https://www.inaturalist.org/observations/69135805) (steve_mcwilliam, Liverpool), [204405337](https://www.inaturalist.org/observations/204405337) (blueybirdy, England) |
+| Haussperling | [202279702](https://www.inaturalist.org/observations/202279702) (ngoomie, Kanada) |
+| Buchfink | [40871019](https://www.inaturalist.org/observations/40871019) (ohne Namen, Berlin), [13639820](https://www.inaturalist.org/observations/13639820) (kpmcfarland, Varenna) |
+| Kuckuck | [163277689](https://www.inaturalist.org/observations/163277689) (aimnair, Niedersachsen) |
+| Rabenkrähe | [352517927](https://www.inaturalist.org/observations/352517927) (valentinkempf, Düren) |
+| Waldkauz | [116469790](https://www.inaturalist.org/observations/116469790) (plucian, Rumänien) |
+| Mäusebussard | [314160243](https://www.inaturalist.org/observations/314160243) (plucian, Rumänien), [304743027](https://www.inaturalist.org/observations/304743027) (sabear, Cheltenham) |
+| Rotkehlchen | [353075861](https://www.inaturalist.org/observations/353075861) (ericd02, Chester), [349234165](https://www.inaturalist.org/observations/349234165) (uusijani, Oulu) |
+| Kleiber | [155361069](https://www.inaturalist.org/observations/155361069) (vewra, Moskau) |
+| Eichelhäher | [337349710](https://www.inaturalist.org/observations/337349710) (francescocecere, Mantua), [185618602](https://www.inaturalist.org/observations/185618602) (vewra, Orjol) |
+| Rotmilan | [57561680](https://www.inaturalist.org/observations/57561680) (glennj, Norfolk), [297076032](https://www.inaturalist.org/observations/297076032) (jeremybarker, Wilhelmsdorf) |
+| Kranich | [329242145](https://www.inaturalist.org/observations/329242145) (paul_luap, Luxemburg), [334370078](https://www.inaturalist.org/observations/334370078) (paul_luap, Luxemburg) |
+| Buntspecht, Trommeln | [108168400](https://www.inaturalist.org/observations/108168400) (jeremybarker, Friedrichshafen) |
+| Grillen | [162961330](https://www.inaturalist.org/observations/162961330) (bagli, Gdynia) |
+
 ## Busse
 
 Fahrweg und Haltestellen entsprechen den echten Linien. Die Abfahrten der Linien 60, 81, 83, 223 und 233 stammen aus dem Datensatz „ÖPNV Deutschland“ von [gtfs.de](https://gtfs.de), Datengrundlage DELFI e. V., Stand 26.12.2026, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), gekürzt auf Oberems. Ohne Gewähr, aktuelle Zeiten stehen auf rmv.de.

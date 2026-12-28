@@ -42,7 +42,7 @@ function makePlanes(late) {
   let V = [], wLow = rnd(15, 45), wHigh = rnd(10, 150), was = false; const api = { L, pos, heard, uHide, body, trail, lights, voices: () => V,
     start(kind, p = L.find((q, i) => !q.on && i < LOW === (kind !== 'high'))) { if (!p) return null; const west = WX.runway() === 25, high = kind === 'high', up = kind === 'departure', big = Math.random() < (high ? .5 : .25), h = high ? rnd(0, 360) : up ? rnd(320, 350) : (west ? 70 : 250) + rnd(-6, 6), off = rnd(-2500, 2500) * (high ? 2 : 1), a = deg(h);
       return Object.assign(p, { on: 1, kind, west, t: 0, a, ox: Math.cos(a) * off, oz: -Math.sin(a) * off, R: high ? 21e3 : 12e3, v: high ? rnd(230, 250) : up ? rnd(140, 170) : rnd(110, 130), h: high ? rnd(1e4, 11500) : up ? rnd(2850, 3150) : rnd(1900, 2600), k: high ? 0 : up ? .05 : -.008, size: big ? 65 : 37, tint: TINT[Math.floor(Math.random() * TINT.length)], trail: high && WX.trails() ? rnd(3e3, 11e3) : 0, vol: high ? .06 : (up ? .09 : .026) * (big ? 1.25 : 1), f: Math.random() }); },
-    sound(hiss) { V = [0, 1].map(() => { const p = AC.createStereoPanner(); p.connect(MIX); return { ...hiss('lowpass', 300, p), p, of: null }; }); },
+    sound() { V = [0, 1].map(() => { const p = AC.createStereoPanner(); p.connect(MIX); return { ...SOUND.loop('jet', p), p, of: null }; }); },
     // s: x, y, z of the ear, yaw, hour, night, hide = 0..1 grey ceiling, shut = 0..1 how much a car keeps out
     update(dt, s) {
       const shut = s.hour >= 23 || s.hour < 5; if ((wLow -= dt) < 0) { wLow = rnd(120, 240); if (!shut) api.start(Math.random() < (WX.runway() === 25 ? .5 : .6) ? 'arrival' : 'departure'); } if ((wHigh -= dt) < 0) { wHigh = rnd(180, 420) * (shut ? 3 : 1); api.start('high'); }
@@ -54,6 +54,6 @@ function makePlanes(late) {
         const e = heard(p, s); e.g = p.vol * Math.min(2, 2200 / e.d) ** 1.4 * (1 - sstep(p.kind === 'high' ? 12e3 : 7e3, p.kind === 'high' ? 18e3 : 11e3, e.d)) * (.85 + .15 * Math.sin(T * .9 + i * 2) * Math.sin(T * .37)); e.of = p; if (e.g > 1e-4) E.push(e); });
       body.visible = lights.visible = any && s.hide < .99; trail.visible = tr && s.hide < .99; if (any || was) for (const q of [at.iP, at.iR, at.iC, lp, lc]) q.needsUpdate = true; was = any;
       if (V.length && AC) { const now = AC.currentTime, B = E.sort((a, b) => b.g - a.g).slice(0, V.length); for (const q of V) if (!B.some(e => e.of === q.of)) q.of = null; for (const e of B) if (!V.some(q => q.of === e.of)) V.find(q => !q.of).of = e.of; // the two loudest
-        for (const q of V) { const e = B.find(e => e.of === q.of); if (!e) { q.g.gain.setTargetAtTime(0, now, .6); continue; } q.g.gain.setTargetAtTime(e.g * (1 - .75 * s.shut), now, .4); q.f.frequency.setTargetAtTime(110 + 9e5 / (e.d + 800) * (e.of.kind === 'arrival' ? 1.4 : 1), now, .4); q.p.pan.setTargetAtTime(clamp(((e.x - s.x) * -Math.cos(s.yaw) + (e.z - s.z) * Math.sin(s.yaw)) / e.d, -.8, .8), now, .2); } } } };
+        for (const q of V) { const e = B.find(e => e.of === q.of); if (!e) { q.g.gain.setTargetAtTime(0, now, .6); continue; } q.g.gain.setTargetAtTime(e.g * (1 - .75 * s.shut), now, .4); q.f.frequency.setTargetAtTime(300 + 3e6 / (e.d + 800) * (e.of.kind === 'arrival' ? 1.4 : 1), now, .4); q.p.pan.setTargetAtTime(clamp(((e.x - s.x) * -Math.cos(s.yaw) + (e.z - s.z) * Math.sin(s.yaw)) / e.d, -.8, .8), now, .2); } } } };
   return api;
 }
