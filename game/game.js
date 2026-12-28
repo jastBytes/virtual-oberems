@@ -24,7 +24,7 @@ const clouds = []; { const cm = new THREE.SpriteMaterial({ map: PUFF, transparen
 // thermals: rising air under clouds, marked by spirals of feathers
 const TH = [[620,150],[850,300],[1100,250],[560,320],[960,560],[380,430]].map(W); const thP = []; { const g = new THREE.BufferGeometry(), a = new Float32Array(TH.length * 60 * 3); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9999); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 4, map: glowTex(), depthWrite: false, transparent: true, opacity: .8 })); scene.add(p); thP.push(p); TH.forEach((t, i) => { clouds[i].position.set(t[0], 800, t[1]); }); }
 
-const START = spot([world.fountain[0] + .5, world.fountain[1] + 6], .6, .1);
+const START = spot([CHESTNUT[0] + .5, CHESTNUT[1] + 8.7], .6, .1);
 // ---- save game ------------------------------------------------------------
 let S = { st: {}, m: {}, best: {}, eco: 0 }; try { S = Object.assign(S, JSON.parse(localStorage.getItem('emsbachtal') || '{}')); } catch (e) {}
 const save = () => { if (window.DIAG) return; try { localStorage.setItem('emsbachtal', JSON.stringify(S)); } catch (e) {} };
