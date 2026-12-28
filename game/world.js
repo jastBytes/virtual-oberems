@@ -107,7 +107,7 @@ function fitGround() {
   const fit = (q, x, z) => { const top = roadY(x, z, -1e9), a = roadAt(x, z, r => r.k !== 'p').d; if (top > -1e8 && a < .6) { FH[q] = Math.min(FH[q], top - .06); return; } let d = 4, X = 0, Z = 0, o = null; for (const k of KG.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) || []) { const dx = k[2] - k[0], dz = k[3] - k[1], t = clamp(((x - k[0]) * dx + (z - k[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), a = k[0] + dx * t, b = k[1] + dz * t, e = Math.hypot(x - a, z - b); if (e < d) { d = e; X = a; Z = b; o = k; } } if (!o) return;
     if (top > -1e8) { FH[q] = top - .035; return; }
     const y = roadY(X + o[4] * .1, Z + o[5] * .1, -1e9); if (y > -1e8) FH[q] = lerp(y - .005, FH[q], sstep(.3, 3.3, d)); };
-  for (const [q, x, z] of FREE) { const h = FH[q]; fit(q, x, z); if (NEARWALL.has(x * 10000 + z) && roadY(x, z) > 1e8) FH[q] = clamp(FH[q], h - .09, h + .09); } // the ground at the houses stays, unless it is paved over
+  for (const [q, x, z] of FREE) { const h = FH[q]; fit(q, x, z); if (NEARWALL.has(x * 10000 + z) && roadY(x, z) > 1e8) FH[q] = clamp(FH[q], h - (roadAt(x, z, r => r.k !== 'p').d < 1.5 ? .5 : .09), h + .09); } // the ground at the houses stays, unless it is paved over or right at the asphalt
 }
 // The hand-built house Hauptstraße 27c (buildHome in houses.js).
 // Frame: u to the right along the front seen from the drive (south-west), v out of the front (north-west), y above the survey's zero. E = ground floor, the cellar is 2.43 lower and looks out on the side of the carport
