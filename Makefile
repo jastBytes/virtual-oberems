@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lint test test-world view views readme readme-copy three pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy three pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -25,13 +25,16 @@ $(VENV)/ready: tests/requirements.txt
 	$(if $(CHROME),,$(PY) -m playwright install $(if $(CI),--with-deps) chromium)
 	@touch $@
 
-check: syntax names lint ## All quick checks: syntax, names, licences
+check: syntax names lang lint ## All quick checks: syntax, names, translation, licences
 
 syntax: ## Syntax of game/*.js
 	@for f in game/*.js; do node --check "$$f" || exit 1; done
 
 names: ## Unknown names, wrong number of arguments
 	python3 tests/names.py
+
+lang: ## Every text of the game is in English too
+	python3 tests/lang.py
 
 lint: $(VENV)/bin/reuse ## Licence of every file is declared
 	$(VENV)/bin/reuse lint -q || $(VENV)/bin/reuse lint

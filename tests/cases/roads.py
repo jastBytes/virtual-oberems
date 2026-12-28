@@ -28,6 +28,8 @@ check("no jump in the edge where a street goes on", len(jump) > 30 and jump[0][0
 bad = pg.evaluate("""D0.Y.filter(([x, z, w, d, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].some(([a, b]) => roadAt(x + a * w / 2 * Math.cos(r) + b * d / 2 * Math.sin(r), z - a * w / 2 * Math.sin(r) + b * d / 2 * Math.cos(r), q => q.k !== 'p' && q !== JN).d < 0))""") # some garages stand right at the asphalt or on a paved yard, as in the photo
 check("sheds and carports keep off the roads", not bad, bad[:5])
 check("sheds are solid, hedges have a sound height", pg.evaluate("D0.Y.length > 100 && D0.Y.every(y => y[8] || collide({ x: y[0], z: y[1] }, .1)) && D0.hg.length > 300 && D0.hg.every(h => h[4] >= .7 && h[4] <= 4.2)"))
+age = pg.evaluate("[D0.age, D0.B.length, Object.keys(D0.A).map(Number).filter(k => D0.age[k] === '-' && !D0.gone.includes(k)), Object.keys(MONUMENTS).filter(k => D0.age[k] !== 'a')]")
+check("every house with an address has a building period, listed houses the oldest", len(age[0]) == age[1] and set(age[0]) <= set("abcdef-") and not age[2] and not age[3], age[1:])
 check("nothing is left of houses that are gone", pg.evaluate("D0.gone.every(k => REAL_SKIP.has(k) && !collide({ x: D0.B[k][0], z: D0.B[k][2] }, .1))"))
 inside = pg.evaluate("[...VEH.filter(v => v.x !== undefined), ...NPC, P].filter(o => D0.Y.some(([x, z, w, d, r, , , , open]) => { const X = o.x - x, Z = o.z - z, c = Math.cos(r), s = Math.sin(r); return !open && Math.abs(X * c - Z * s) < w / 2 && Math.abs(X * s + Z * c) < d / 2; })).map(o => [o.x, o.z])")
 check("nobody stands in a shed", not inside, inside)

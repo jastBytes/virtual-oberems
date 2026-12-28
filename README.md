@@ -6,7 +6,7 @@
 
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 
-*A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game text is German; code and developer docs are English.*
+*A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game is in German and English: it follows the language of your browser, and you can change it in the menu under Settings (“Einstellungen”). Code and developer docs are English.*
 
 ![Startbild: die Hauptstraße an einem nassen Abend](docs/images/title.jpg)
 
@@ -33,6 +33,8 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
 - Navigation während der Missionen: Pfeile auf der Straße, der Weg auf der kleinen Karte und der nächste Abzweig mit Straßennamen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
+- Reisen zu jeder Adresse im Dorf, im Menü oder mit einem Link wie [#Hauptstraße-27c](https://jastbytes.github.io/virtual-oberems/#Hauptstraße-27c). Nach der Reise steht der Link in der Adresszeile
+- Eigene Startposition: „Hier starten“ im Menü merkt sich Ort und Blick für jeden weiteren Start auf diesem Gerät
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
 - Tiere, die rund um Oberems wirklich gesehen wurden: Kraniche auf dem Zug, Buntspecht, Eichhörnchen und in der Dämmerung ein Fuchs
@@ -43,12 +45,14 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Nebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
-- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
+- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren oder Melden
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
 - Fotomodus: Die Welt steht still, die Kamera fliegt frei, Uhrzeit, Wetter und Zoom sind wählbar. Danach geht das Spiel im selben Moment weiter
+- Auf Deutsch und Englisch, je nach Sprache des Browsers oder nach Wahl im Menü
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
+- Fehler melden aus dem Menü oder dem Fotomodus: öffnet das Formular bei GitHub mit Ort, Gerät und Einstellungen und legt ein Bild dazu bereit
 
 ## Starten
 
@@ -76,7 +80,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen, Wanderwege oder Flurnamen einblenden), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
+Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
 
@@ -114,12 +118,14 @@ make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 
 ## Fehler melden und mitmachen
 
+Am einfachsten geht es aus dem Spiel: Menü → Hilfe → „Fehler melden“, oder im Fotomodus nach dem Auslösen. Ort, Gerät, Version und Einstellungen stehen dann schon im Formular, das Bild fügst du dort ein.
+
 Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? [Hier melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen durch die nötigen Angaben. Am meisten helfen:
 
 1. **Ein Bild:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
 2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
-4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“.
+4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“. Beide haben am Ende den Knopf „An GitHub melden“.
 
 Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer selbst etwas ändern will, findet den Einstieg in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte nicht öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
 
