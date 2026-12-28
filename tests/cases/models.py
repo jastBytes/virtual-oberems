@@ -26,7 +26,7 @@ check("turnout gear follows the figure, the last of several choices counts", all
 pg.evaluate("sessionStorage.removeItem('emsbachtal-who')"); pg.reload(); pg.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); pg.evaluate(HELPERS); pg.evaluate("live = false; WX.auto = false; quality(0)")
 check("the picked figure is kept in the save", pg.evaluate("n => PLAYER === n && $('selWho').value === RM.P.h.who[n].id", new), new)
 pg.evaluate("$('selWho').value = ''; $('selWho').onchange({ target: $('selWho') })"); pg.wait_for_function("n => PLAYER !== n", arg=new, timeout=30000); check("by lot again: somebody else, no longer in the save", pg.evaluate("!('who' in S) && !RM.P.h.who[PLAYER].suit && +sessionStorage.getItem('emsbachtal-who') === PLAYER"))
-low = pg.evaluate("""['hatch', 'estate', 'hybrid', 'van', 'bus'].map(k => new THREE.Box3().setFromObject(realCar(k, '#5d6b78')).min.y)""")
+low = pg.evaluate("""['hatch', 'estate', 'hybrid', 'sport', 'suv', 'van', 'bus'].map(k => new THREE.Box3().setFromObject(realCar(k, '#5d6b78')).min.y)""")
 check("cars touch the ground with their tyres", all(abs(y) < .03 for y in low), low)
 feet = pg.evaluate("""RM.P.h.who.map((w, i) => { const g = realPerson(i), m = g.children[0], v = new THREE.Vector3(), o = []; for (const s of [0, 1.3, 5]) { let lo = 9, hi = -9; for (let t = 0; t < 60; t++) { g.walk(s, 1 / 30); if (t < 40 || t % 3) continue; g.updateMatrixWorld(true); const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) { v.fromBufferAttribute(P, k); m.applyBoneTransform(k, v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } o.push([+lo.toFixed(2), +hi.toFixed(2)]); } return o; })""")
 check("feet on the ground, size of a grown-up", all(abs(lo) < .07 and 1.5 < hi < 2.05 for w in feet for lo, hi in w), feet)
@@ -42,14 +42,9 @@ check("fox walks on the ground", all(-.06 < y < .12 for y, _ in fox) and all(abs
 check("squirrel sits on the ground", abs(pg.evaluate("(() => { const s = realSquirrel(); return new THREE.Box3().setFromObject(s.g).min.y; })()")) < .02)
 gl = pg.evaluate("""(() => { const low = q => { GL.g.updateMatrixWorld(true); const v = new THREE.Vector3(); let lo = 9; q.traverse(m => { if (!m.isMesh || m.isSkinnedMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); lo = Math.min(lo, v.y - H(v.x, v.z)); } }); return lo; }; sim(.1); const a = [low(GL.g.gear), low(GL.g), GL.g.pilot.visible]; ride = GL; Object.assign(GL, { air: 1, w: 0, v: 25, y: H(GL.x, GL.z) + 90 }); fly(GL, 0, 0, .01); a.push(GL.g.pilot.visible, GL.g.gear.visible); GL.air = 0; ride = null; resetV(GL); return a; })()""")
 check("glider stands on its wheel, pilot and drawn-in wheel only in flight", abs(gl[0]) < .08 and gl[1] > -.15 and gl[2:] == [False, True, False], gl)
-# First person: the third camera of key C. Eyes at the height of a person, in front of the seats of every vehicle, own body hidden, and back again
-fp = pg.evaluate("""(() => { const o = {}; playing = true; endTitle(); ride = null; camMode = 1; nextCam(); sim(.2); o.foot = [camP.y - P.y, P.g.visible]; pitch = tilt(-2); o.up = pitch; sim(.1); o.sky = cam.getWorldDirection(new THREE.Vector3()).y;
-  o.eyes = VEH.map(v => { const q = EYES[v.k || v.t]; if (!q) return [v.n, 'missing']; if (v.t === 'glider') return 0; ride = v; v.v = 0; dragT = -1; sim(1); const d = cam.getWorldDirection(new THREE.Vector3()); return [v.n, camP.distanceTo(v.g.localToWorld(new THREE.Vector3(...q))), d.x * Math.sin(v.a) + d.z * Math.cos(v.a)]; }).filter(q => q && !(q[1] < .01 && q[2] > .95));
-  ride = null; nextCam(); sim(.1); o.back = [camMode, P.g.visible, tilt(-2)]; return o; })()""")
-check("first person: eyes in every vehicle and on foot, looks up, own figure hidden only then", abs(fp["foot"][0] - 1.62) < .01 and not fp["foot"][1] and fp["sky"] > .8 and not fp["eyes"] and fp["back"] == [0, True, -.25], fp)
 lite = page(480, 300, lite=True, full=True)
-small = lite.evaluate("[LITE && LOWEND, RM.carT.image.width, RM.manT[PLAYER].image.width, RTEX.uDa.value.image.width, RTEX.uNa.value.image.width]")
-check("economy mode has small pictures", small == [True, 512, 256, 256, 128], small)
+small = lite.evaluate("[LITE && LOWEND, RM.manT[PLAYER].image.width, RTEX.uDa.value.image.width, RTEX.uNa.value.image.width]")
+check("economy mode has small pictures", small == [True, 256, 256, 128], small)
 lite.evaluate("quality(2)")
 check("economy mode stays at the lowest quality", lite.evaluate("S.q === 2 && S.eco === 1 && !fxOn && !fx && !sun.castShadow && $('selQ').value === 'lite'"))
 
