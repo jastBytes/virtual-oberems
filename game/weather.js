@@ -62,7 +62,7 @@ const WX = (() => {
     if (flash(1.1 - d / 5000)) { draw(x, z); U.uFl.value.set(x - camP.x, 500, z - camP.z, 0); const L = Math.hypot(d, 500), v = U.uFl.value; v.x /= L; v.y /= L; v.z /= L; again = Math.random() < .5 ? .5 : 0; } };
   // thunder: a crack close by, a long low rumble far away
   function thunder({ d, a }) {
-    if (!AC || !SOUND) return; const k = clamp(1 - d / 3200, 0, 1), f = AC.createBiquadFilter(), p = AC.createStereoPanner(); f.type = 'lowpass'; f.frequency.value = 500 + 9000 * k * k; p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); f.connect(p).connect(MIX);
+    if (!AC || !SOUND) return; const k = clamp(1 - d / 3200, 0, 1), f = AC.createBiquadFilter(), p = SOUND.place(MIX).at(camP.x + Math.sin(a) * d, camP.y + 400, camP.z + Math.cos(a) * d); f.type = 'lowpass'; f.frequency.value = 500 + 9000 * k * k; f.connect(p.n);
     SOUND.play('thunder', f, { i: d < 900 ? 0 : d < 1900 ? 1 : 2, vol: .1 + .6 * k * k, rate: .92 + Math.random() * .16 }); }
 
   // q = time for the weather to change, other than dt only in the photo mode, where picked fog stays at any time of day

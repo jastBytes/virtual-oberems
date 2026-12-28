@@ -7,17 +7,20 @@ const SIGHT = { blackbird: [8,1,0,0,10,0,0,0,0,0,0,4], tit: [40,2,0,0,29,0,0,0,0
 const sighted = (k, sea) => SIGHT[k] ? SIGHT[k].reduce((n, v, m) => n + ((m < 2 || m > 8) === (sea === 0 || sea === 3) ? v : 0), 0) : 1; // the owl is invented, nobody reported one
 function makeAmbient(C, to) {
   const rnd = (a, b) => a + Math.random() * (b - a), out = C.createGain(); out.connect(to);
-  const loop = (name, rate = 1) => { const p = C.createStereoPanner(), { g } = SOUND.loop(name, p, rate); p.connect(out); return { g: g.gain, p: p.pan }; };
-  const L = { fountain: loop('fountain'), stream: loop('stream'), leaves: loop('leaves'), c1: loop('cricket'), c2: loop('cricket', .93) }; L.c1.p.value = -.6; L.c2.p.value = .55;
-  // one place in the world: volume, side and dullness by distance
-  const spot = (o, s, vol, far) => { const dx = o[0] - s.x, dz = o[1] - s.z, d = Math.hypot(dx, dz, s.up || 0); if (d >= far) return null; const g = C.createGain(), f = C.createBiquadFilter(), p = C.createStereoPanner(); g.gain.value = vol * (1 - d / far) / (1 + d / (far * .3)); f.type = 'lowpass'; f.frequency.value = 9000 / (1 + d / far * 2.5); p.pan.value = Math.max(-.85, Math.min(.85, (dx * -Math.cos(s.yaw) + dz * Math.sin(s.yaw)) / Math.max(d, 5))); g.connect(f).connect(p).connect(out); return g; };
-  const play = (kind, o, s, vol, far, t) => { const n = spot(o, s, vol, far); if (n) { SOUND.play(kind, n, { t, vol: kind === 'drum' ? .8 : kind === 'wings' || kind === 'purr' ? 1.4 : 2.5, rate: kind === 'bell' ? 1 : rnd(.96, 1.04) }); A.log[kind] = (A.log[kind] || 0) + 1; } return !!n; };
+  const loop = (name, rate) => { const p = SOUND.place(out); return { g: SOUND.loop(name, p.n, rate).g.gain, p }; };
+  const L = { fountain: loop('fountain'), stream: loop('stream'), leaves: { g: SOUND.loop('leaves', out, 1, true).g.gain }, c1: loop('cricket'), c2: loop('cricket', .93) };
+  // how high above the ground a voice is, in metres. Birds that are not named sit in a tree
+  const HIGH = { bell: 18, buzzard: 80, kite: 80, crane: 120, sheep: 1, bark: .6, meow: .3, purr: .3, wings: 2 };
+  // one place in the world: volume, direction and dullness by distance
+  const spot = (o, s, vol, far, high = 7) => { const dx = o[0] - s.x, dz = o[1] - s.z, d = Math.hypot(dx, dz, s.up || 0); if (d >= far) return null; const g = C.createGain(), f = C.createBiquadFilter(), p = SOUND.place(out).at(o[0], H(o[0], o[1]) + high, o[1]); g.gain.value = vol * (1 - d / far) / (1 + d / (far * .3)); f.type = 'lowpass'; f.frequency.value = 9000 / (1 + d / far * 2.5); g.connect(f).connect(p.n); return g; };
+  const play = (kind, o, s, vol, far, t) => { const n = spot(o, s, vol, far, HIGH[kind]); if (n) { SOUND.play(kind, n, { t, vol: kind === 'drum' ? .8 : kind === 'wings' || kind === 'purr' ? 1.4 : 2.5, rate: kind === 'bell' ? 1 : rnd(.96, 1.04) }); A.log[kind] = (A.log[kind] || 0) + 1; } return !!n; };
   let bird = 1, bleat = 3, hour = -1, last = 0;
-  // Call now and then (twice a second is enough). s: x, z, yaw, up = height above ground, shut = 0..1 how much a car keeps out, sun = sine of its height, sea, rain, snow, trees = [[x, z], ...] close by, wood = 0..1, hour = clock in hours, fountain, church, sheep = places, stream = distance
+  // Call now and then (twice a second is enough). s: x, z, yaw, up = height above ground, shut = 0..1 how much a car keeps out, sun = sine of its height, sea, rain, snow, trees = [[x, z], ...] close by, wood = 0..1, hour = clock in hours, fountain, church, sheep = places, stream = distance, brook = [x, z] of the nearest water
   let S = null; const A = { out, log: {}, L, call(kind, o, vol, far) { if (S) play(kind, o, S, vol, far, C.currentTime + .03); }, update(now, s) {
     S = s;
     const dt = Math.min(1, now - last); last = now; const set = (g, v) => g.setTargetAtTime(v, now, .5), near = (o, far) => Math.max(0, 1 - Math.hypot(o[0] - s.x, o[1] - s.z, s.up) / far) ** 2, low = Math.max(0, 1 - s.up / 60);
     out.gain.setTargetAtTime(1 - s.shut * .75, now, .3); const dry = 1 - .85 * s.rain, light = Math.max(0, Math.min(1, (s.sun + .1) * 6));
+    { const y = H(s.x, s.z) + .5, b = s.brook || [s.x, s.z]; L.fountain.p.at(s.fountain[0], H(...s.fountain) + 1, s.fountain[1]); L.stream.p.at(b[0], H(...b), b[1]); L.c1.p.at(s.x - 14, y, s.z - 7); L.c2.p.at(s.x + 11, y, s.z + 10); }
     // water never pauses, so it stays below the voices of the birds
     set(L.fountain.g, near(s.fountain, 32) * .06); set(L.stream.g, Math.max(0, 1 - Math.hypot(s.stream, s.up) / 24) ** 2 * .048);
     set(L.leaves.g, s.wood * low * (s.sea ? .05 : .018) * (.65 + .35 * Math.sin(now * .37) * Math.sin(now * .23 + 1)));

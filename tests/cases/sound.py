@@ -28,6 +28,17 @@ E("ride = null; P.g.visible = true; for (const v of VEH) resetV(v)")
 n = E("SOUND.log.hello || 0"); E("horn()"); check("on foot it is a hello", E("SOUND.log.hello") == n + 1); E("ride = VEH[0]; horn(); ride = null; P.g.visible = true"); check("in a car it is the horn", E("SOUND.log.horn") == 1)
 E("thudT = -1; thud(8); thud(8); thud(8)"); check("a wall is one knock, not one per picture", E("SOUND.log.bump") == 1)
 
+# Direction: what is on the right is louder in the right ear, and in the left one after turning round. Nothing else sounds meanwhile
+E("""(() => { const s = AC.createChannelSplitter(2), p = SOUND.place(s), l = SOUND.loop('siren', p.n); l.g.gain.value = 1; window.EARS = [0, 1].map(i => { const a = AC.createAnalyser(); a.fftSize = 16384; s.connect(a, i); return a; }); window.PL = p;
+  window.ears = () => EARS.map(a => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); return Math.round(10 * Math.log10(b.reduce((s, v) => s + v * v, 0) / b.length + 1e-12)); }); })()""")
+def side(a):
+    E(f"SOUND.ear(0, 100, 0, {a}); PL.at(-50, 100, 0); 0"); pg.wait_for_timeout(900); return E("ears()")
+v = [side(0), side(3.1416)]; check("sounds come from where they are", v[0][1] > v[0][0] + 5 and v[1][0] > v[1][1] + 5 and min(map(max, v)) > -40, v)
+
 # Without the recordings the game goes on, silently
 E("""(() => { const f = window.fetch; window.fetch = (u, ...q) => String(u).includes('sounds.bin') ? Promise.reject(new Error('gone')) : f(u, ...q); window.LOST = makeSound(AC); LOST.loop('wind', MIX); LOST.play('horn', MIX); window.fetch = f; })()""")
 check("no recordings, no error", E("(async () => { await sim(.2); return !paused && playing; })()"))
+
+# Weak devices: the economy mode starts the sound too, with the plain direction
+li = page(320, 200, phone=True, lite=True); li.tap("#go"); li.wait_for_function("SOUND", timeout=30000)
+li.evaluate("sim(.3)"); check("economy mode has sound", li.evaluate("AC && AMB && CARS.length === 3 && SOUND.place(MIX).n.panningModel === 'equalpower'"))
