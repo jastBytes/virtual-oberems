@@ -44,7 +44,7 @@ python3 tools/models/blender/vehicles.py --look pictures --only hatch --view fro
 
 `cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor and of the fire engine is made in the game (`realTractor` in `game/cars.js`, `realFireEngine` in `fire.js`), only their cabins come from here.
 
-## Street lamps and crossing lights
+## Street lamps, crossing lights and bus stops
 
 `street.py` builds them in Blender (`bpy`, the Python package) after the measures used in Germany:
 
@@ -59,5 +59,7 @@ python3 tools/models/blender/vehicles.py --look pictures --only hatch --view fro
 | Door of the mast | 85 x 400 mm, its lower edge at 0.6 m | size from a dealer's data sheet, height estimated |
 
 The standards themselves cost money and were not read, only what makers and tenders say about them. Invented: the shape of the luminaire and of the old lantern, the mast of the crossing light (114 mm), the size of the chambers (240 mm, fits the screen), the men (our own drawing). Which lamps and lights really stand in Oberems is not known.
+
+The sign of the bus stops (`stop`) follows a photo of the stop “Am Pol” towards the north. The proportions of board, mast and cases are measured in it, the scale is guessed: the timetables are taken as A3, the lower edge of the board as 2.2 m above the ground. Invented: back, clamps, hinges and foot, and that all stops look the same. The game paints the faces (`places.js`), without the logos.
 
 Not everything marked CC BY on Sketchfab is the uploader's own. The fox and the crow of "alexanders823" and a sparrow of "faiyaz5yaz" look like a commercial pack (same names of bones), so they are not used. Neither is a scanned figurine of a squirrel. The squirrel is a museum specimen of an eastern chipmunk with a red coat and a tail of our own, the woodpecker is the crow painted anew.

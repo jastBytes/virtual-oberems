@@ -104,3 +104,6 @@ L = pg.evaluate("(() => { const p = LAND.lines.flatMap(l => l.p); return { n: LA
 check("streets of the land around stay outside", L["n"] > 200 and L["inside"] == 0 and L["wide"] == 0, L)
 wide = pg.evaluate("world.TL.filter(t => t[5] && t[6] > t[2] * .56 && roadAt(t[0], t[1]).d < t[6] * 2).length")
 check("firs beside a road are slim, their branches do not block it", wide == 0, wide)
+# Signs of the bus stops: beside the road and near the recorded place, also at the mouth of a side street, three for each direction
+stops = pg.evaluate("(() => { const o = []; scene.traverse(g => g.name === 'stop' && o.push([roadAt(g.position.x, g.position.z).d, Math.min(...OSM.stops.map(s => Math.hypot(s[0] - g.position.x, s[1] - g.position.z))), g.way])); return o; })()")
+check("bus stops stand beside the road", len(stops) == 6 and all(d > .8 and off < 6 for d, off, _ in stops) and sum(w for *_, w in stops) == 0, stops)
