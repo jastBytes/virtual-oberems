@@ -38,6 +38,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Eigene Startposition: „Hier starten“ im Menü merkt sich Ort und Blick für jeden weiteren Start auf diesem Gerät
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
+- Leute, die mit dem Hund Gassi gehen, und Katzen in den Gärten; die zutraulichen lassen sich streicheln (Hunde, Katzen und ihre Namen sind erfunden)
 - Tiere, die rund um Oberems wirklich gesehen wurden: Kraniche auf dem Zug, Buntspecht, Eichhörnchen und in der Dämmerung ein Fuchs
 - Flugzeuge, die in Frankfurt landen oder starten, je nach Wind in die eine oder andere Richtung, mit Lichtern in der Nacht und einem Grollen, das ihnen hinterherhinkt. Hoch oben ab und zu eines mit Kondensstreifen
 - Rauch über den Schornsteinen, wenn es kalt ist

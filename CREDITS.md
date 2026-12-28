@@ -54,7 +54,7 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
 | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren, zwei Einsatzuniformen der Feuerwehr (umgemalt) und die Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
 | Eigene Modelle | Autos, Kastenwagen, Bus, Traktor, Schafe und Segelflugzeug, keinem Hersteller nachempfunden | MIT |
-| [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
+| [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs, Hunde und Katzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Eastern Chipmunk](https://sketchfab.com/3d-models/eastern-chipmunk-1320a3d484234c19a7d825bda3071c2c) von RISD Nature Lab | Eichhörnchen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) von zixisun02 | Krähe, Buntspecht, Beine des Spatzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [White-throated Sparrow](https://sketchfab.com/3d-models/white-throated-sparrow-b410847e9cc84531b3ac8df338486c10) von MooreLab | Spatz: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
