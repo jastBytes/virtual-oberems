@@ -191,6 +191,9 @@ stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = 
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
 check("phone: neither loading model nor evening before the start", ph.evaluate("!TI && !document.getElementById('pre') || !TI && PRE.n === 0"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
+PACE = """(() => { const k = [pad, requestAnimationFrame, last, __hold, paused]; let D; pad = d => D.push(Math.round(d * 1e4) / 10); window.requestAnimationFrame = () => 0; window.__hold = 0; paused = true; // pad is asked in every picture, and paused saves drawing them
+  const o = [60, 90, 120].map(hz => { D = []; last = 0; for (let i = 1; i <= hz; i++) loop(i * 1000 / hz); return [D.length, ...new Set(D)]; }); [pad, window.requestAnimationFrame, last, window.__hold, paused] = k; return o; })()"""
+pace = ph.evaluate(PACE); check("phone: even pictures when a touch raises the display to 120 Hz", pace == [[60, 16.7], [90, 11.1], [60, 16.7]], pace)
 check("phone: realistic triangle budget", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_real.png"))
 
