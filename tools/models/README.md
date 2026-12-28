@@ -37,6 +37,8 @@ EOF
 python3 props.py prop ../../game/props.bin
 ```
 
+The dog and the cat are the fox with another head, tail and legs (`pet` in `animals.py`). They share its skeleton and movements, their colours are mixed in the game (`COATS` in `game/models.js`).
+
 The last two people are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used.
 
 The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.

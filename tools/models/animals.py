@@ -209,6 +209,7 @@ kd = cKDTree(P); white = step(.45, .75, C[:, 2]); dark = step(.42, .25, C[:, 0])
 for r_ in (5., 4.): q = kd.query(P, 24, distance_upper_bound=r_)[1]; q = np.where(q == len(P), np.arange(len(P))[:, None], q); white, dark = white[q].mean(1), dark[q].mean(1)
 n1 = noise(P, .5); C = mix(rgb("#8f4319"), rgb("#bd6a30"), .3 + .5 * n1 + .2 * noise(P, .16)); C = mix(C, rgb("#5a3018"), .45 * step(.5, .9, normals(P, F)[:, 1]) * (P[:, 2] < 40)); C = mix(C, rgb("#ddd2c0"), step(.3, .7, white + .3 * (n1 - .5))); C = mix(C, rgb("#1d1613"), step(.3, .7, dark + .3 * (n1 - .5)))
 C = mix(C, rgb("#0c0a0a"), step(62.8, 64.2, P[:, 2])); y, z = P[:, 1], P[:, 2]; fur = 5 * np.interp(z, [-88, -80, -45, -36, 22, 34, 44], [12, 34, 34, 17, 18, 13, 5]) * step(12, 34, y) + 6; fur = np.where((y > 69) | (z > 56), 5, fur)
+FOX = P, F, X, fur  # dog and cat are made of this, below
 EYE = [[s_ * (abs(P[(abs(y - 63) < 2.5) & (abs(z - 49.5) < 2.5), 0]).max() - .35), 63, 49.5] for s_ in (-1, 1)]; print("fox eyes", EYE); ex = [ball(np.array(e), 1.25, "#0a0705", (.7, 1, 1))[0] for e in EYE]; hb = X[kd.query(EYE[0])[1]]; X = np.concatenate([X, np.tile(hb, (68, 1))]); P, C, F, fur = join(((P, C, F), fur), *[(e, 0) for e in ex])
 A["fox"] = (P, C, F, fur); order = np.argsort(-X, 1)[:, :4]; XW = np.take_along_axis(X, order, 1); XW = np.round(XW / XW.sum(1, keepdims=True) * 255); XW[:, 0] += 255 - XW.sum(1)
 N_ = g.j["nodes"]; jo = sk["joints"]; par = [jo.index(g.up[k]) if g.up.get(k) in jo else -1 for k in jo]; print("above the root", g.pose()[g.up[jo[0]]].tolist() if jo[0] in g.up else None)
@@ -222,6 +223,69 @@ for ci, a in enumerate(g.j["animations"]):
         q = chan[k, path]; T_ = g.acc(q["input"])[:, 0]; Y = g.acc(q["output"]).astype(float); i = int(np.clip(np.searchsorted(T_, t) - 1, 0, len(T_) - 2)); f_ = np.clip((t - T_[i]) / (T_[i + 1] - T_[i]), 0, 1); x, y_ = Y[i], Y[i + 1]; y_ = -y_ if path == "rotation" and x @ y_ < 0 else y_; r_ = x * (1 - f_) + y_ * f_; return r_ / np.linalg.norm(r_) if path == "rotation" else r_
     for s_ in range(m_): t = dur * s_ / m_; fr.append([at_(k, "rotation", t, N_[k].get("rotation", [0, 0, 0, 1])) for k in jo]); mv.append([at_(k, "translation", t, N_[k].get("translation", [0, 0, 0])) for k in jo])
     feet = np.array([[g.pose(ci, dur * s_ / m_)[k][:3, 3] for k in jo] for s_ in range(m_)]); low = np.argsort(feet[..., 1].mean(0))[:4]; v_ = np.diff(feet[:, low], axis=0, append=feet[:1, low]) * m_ / dur; on = feet[:, low, 1] < feet[:, low, 1].min(0) + .25 * np.ptp(feet[:, low, 1], axis=0); print("ground speed", a["name"], np.median(-v_[..., 2][on]), "units/s"); mv = np.array(mv); moving = [i for i in range(B) if np.ptp(mv[:, i], axis=0).max() > 1e-3]; print("moving", moving); clips[a["name"]] = (dur, m_, np.array(fr), moving, mv[:, moving])
+
+# ---- dog and cat: the fox with another head, tail and legs, on the same skeleton, so that they share its movements.
+# Colour of a vertex, mixed in the game with the colours of a coat: red = share of the second colour (saddle, stripes, patches), green = share of the light one (chest, paws, muzzle). Red and green full: blue 0 = eye, half = nose, full = pupil
+IB = np.linalg.inv(g.acc(sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)); JP = IB[:, :3, 3]
+def flap(at, r, k, a, tilt):  # ellipsoid, turned around z by a and around x by tilt
+    (p, c, f), _ = ball(np.zeros(3), r, "#000000", k); q = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]); return p @ rot(tilt).T @ q.T + at, c, f
+def pet(kind):
+    P, F, X, _ = FOX; dog = kind == "dog"; smooth = lambda a, b, x: step(a, b, np.asarray(x))
+    AX = np.array([JP[13], JP[14], JP[15], [0, 15, -88]])
+    def warp(p, x):
+        q = p.copy(); head, tail = x[:, 6], x[:, 13:16].sum(1)
+        # tail: closer to its middle line
+        d = np.full(len(q), 1e9); near = q.copy()
+        for a, b in zip(AX, AX[1:]):
+            t = np.clip((q - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)[:, None]; c = a + t * (b - a); e = np.linalg.norm(q - c, axis=1); near = np.where((e < d)[:, None], c, near); d = np.minimum(d, e)
+        q += (near - q) * ((.5 if dog else .66) * tail)[:, None]
+        # ears: flat for the dog, whose own ears hang; shorter for the cat
+        ear = head * smooth(2, 5, abs(p[:, 0])) * (p[:, 1] > 69.5); q[:, 1] -= ear * (p[:, 1] - 69.5) * (1.25 if dog else .3); q[:, 0] *= 1 - ear * np.clip((p[:, 1] - 69.5) / 9, 0, 1) * (.75 if dog else .1); q[:, 2] -= ear * (0 if dog else 1.2)
+        # muzzle and skull
+        m = head * smooth(51, 58, p[:, 2]); c = np.array([0, 55.5, 0])
+        if dog: q[:, 0] *= 1 + .42 * m; q[:, 1] += (q[:, 1] - 56) * .42 * m; q[:, 2] -= head * np.maximum(p[:, 2] - 55, 0) * .12
+        else: q[:, 0] *= 1 + .12 * m; q[:, 1] += (q[:, 1] - 56) * -.05 * m; q[:, 2] -= head * np.maximum(p[:, 2] - 50, 0) * .62
+        k = .1 if dog else .16; q += (q - [0, 60, 46]) * (k * head)[:, None]
+        # trunk: the dog has a deeper chest, the cat is slimmer
+        body = 1 - np.maximum(head, tail); up = smooth(24, 36, p[:, 1]) * body; ch = smooth(-22, 12, p[:, 2])
+        q[:, 0] *= 1 + up * ((.1 + .1 * ch) if dog else -.1); q[:, 1] -= up * smooth(48, 34, p[:, 1]) * (4 * ch if dog else 0)
+        # neck
+        nk = x[:, 5]; q[:, 0] *= 1 + nk * (.05 if dog else -.12)
+        # legs: thickness around the bones, then the length
+        for i, j in ((7, 8), (8, 9), (10, 11), (11, 12), (16, 17), (17, 18), (18, 19), (20, 21), (21, 22), (22, 23), (9, 9), (12, 12), (19, 19), (23, 23)):
+            t = np.clip((p[:, 1] - JP[i, 1]) / (JP[j, 1] - JP[i, 1] or 1), 0, 1)[:, None]; mid = JP[i] + t * (JP[j] - JP[i]); w = x[:, i] * smooth(34, 24, p[:, 1]); q[:, 0] += (q[:, 0] - mid[:, 0]) * w * (.28 if dog else .1); q[:, 2] += (q[:, 2] - mid[:, 2]) * w * (.2 if dog else .02)
+        if not dog: q[:, 1] -= np.where(q[:, 1] < 30, q[:, 1] * .2, 6)
+        return q
+    E = np.eye(B); J2 = warp(JP.copy(), E)
+    for i in range(B): J2[i, 0] = JP[i, 0]
+    if dog: J2[6] = JP[6]
+    Q = warp(P, X); nz = noise(P, .13, 3); n2 = noise(P, .5); N = normals(Q, F); x, y, z = P.T; head, tail = X[:, 6], X[:, 13:16].sum(1)
+    nose = step(64.4, 65.6, z) if dog else step(65.2, 65.9, z) * step(55, 55.6, y)
+    if dog:
+        light = np.maximum.reduce([step(46, 34, y + 5 * (nz - .5)) * step(5, 14, z), step(17, 11, y + 4 * (nz - .5)), head * step(59.5, 57, y) * step(47, 52, z), step(-79, -84, z)])
+        mark = np.maximum(step(43, 49, y + 8 * (nz - .5)) * (1 - head), head * step(61, 65, y + 3 * (nz - .5))); fur_ = np.where(tail > .5, 60, np.interp(z, [-45, -36, 22, 34, 44], [40, 40, 50, 45, 14]) * step(12, 34, y) + 6)
+    else:
+        light = np.maximum.reduce([step(45, 36, y + 5 * (nz - .5)) * step(8, 16, z), step(35, 32, y) * step(20, 30, y) * (tail < .3), step(9, 6, y + 2 * (nz - .5)) * (tail < .3), head * step(58.5, 56, y) * step(48, 54, z)])
+        ring = np.sin(z * .62 + 1.6 * nz + .06 * abs(x)); mark = step(-.1, .55, ring) * step(33, 42, y) * (1 - head) * (tail < .3) + step(-.2, .4, np.sin((z - y) * .33)) * (tail >= .3) + step(0, .5, np.sin(y * .75)) * step(34, 28, y) * (tail < .3) + head * step(62, 65, y) * step(.0, .5, np.cos(x * 1.5)) * .9; mark = np.maximum(np.clip(mark, 0, 1) * .85, step(58, 63, y) * step(3, 1.4, abs(x)) * (1 - head)); fur_ = np.where(tail > .5, 45, np.interp(z, [-45, -36, 22, 34, 44], [30, 36, 38, 30, 12]) * step(8, 26, y) + 6)
+    fur_ = np.where((y > 69) & (head > .5) | (z > 54) | (nose > .1), 4, fur_)
+    C = np.stack([np.clip(mark, 0, 1), np.clip(light, 0, 1), np.zeros(len(P))], 1); C = np.where(nose[:, None] > .5, [1, 1, .5], C)
+    q, c, f = thin(Q, C, F, 4000, .3, .1, 2); i = cKDTree(Q).query(q)[1]; xx, ff = X[i], np.where(c[:, :2].sum(1) > 1.96, 0, fur_[i])
+    ex = []; hb = E[6]
+    def put_(m, col, t=0):
+        ex.append(((m[0], np.tile(col, (len(m[0]), 1)).astype(float), m[2]), t))
+    for s_ in (-1, 1):
+        if dog:
+            e = np.array([0, 64.6, 52.5]); k = (abs(Q[:, 1] - e[1]) < 2) & (abs(Q[:, 2] - e[2]) < 2) & (head > .5); e[0] = s_ * (abs(Q[k, 0]).max() - .75)
+            put_(flap(e, 1.55, (.75, 1, 1), 0, 0), [1, 1, 0]); put_(flap(e + [s_ * .32, 0, .3], 1.25, (.75, 1, 1), 0, 0), [1, 1, 1])
+            put_(flap(np.array([s_ * 11.6, 64.5, 43]), 8.2, (.2, 1, .62), s_ * .16, .12), [.85, 0, 0], 8)
+        else:
+            e = np.array([s_ * 5.6, 64.6 - 6, 0]); k = (abs(Q[:, 0] - e[0]) < 1.6) & (abs(Q[:, 1] - e[1]) < 1.6) & (head > .5); e[2] = Q[k, 2].max() - 1.1
+            put_(flap(e, 2.7, (1, .95, .75), 0, 0), [1, 1, 0]); put_(flap(e + [s_ * .3, 0, 1.05], 1.9, (.42, 1.05, .7), 0, 0), [1, 1, 1])
+    if not dog: k = (abs(Q[:, 0]) < 1.2) & (abs(Q[:, 1] - 55.5) < 1.5) & (head > .5); put_(flap(np.array([0, 55.6, Q[k, 2].max() - .5]), 1.2, (1.3, .75, .8), 0, 0), [1, 1, .5])
+    n_ = sum(len(m[0][0]) for m in ex); A[kind] = join(((q, c, f), ff), *ex); xx = np.concatenate([xx, np.tile(hb, (n_, 1))])
+    o = np.argsort(-xx, 1)[:, :4]; w = np.take_along_axis(xx, o, 1); w = np.round(w / w.sum(1, keepdims=True) * 255); w[:, 0] += 255 - w.sum(1)
+    M = IB.copy(); M[:, :3, 3] = J2; at = [(np.linalg.inv(M[par[i]]) @ M[i])[:3, 3] if par[i] >= 0 else M[i][:3, 3] for i in range(B)]; return o, w, {"at": np.round(at, 4).tolist(), "ibm": np.linalg.inv(M).transpose(0, 2, 1).reshape(B, 16).round(6).tolist()}
+PET = {k: pet(k) for k in ("dog", "cat")}
 
 # ---- the birds once more with few triangles, for phones
 small = True
@@ -238,5 +302,6 @@ for k, (P, C, F, T) in A.items():
     N = normals(P, F); q = float(np.abs(P).max() / 32767)
     head[k] = {"n": len(P), "q": q, "pos": put(np.round(P / q), "<i2"), "nrm": put(np.round(np.c_[N, np.zeros(len(N))] * 127), "i1"), "col": put(np.c_[np.round(np.clip(C, 0, 1) * 255), T], "u1"), "i": put(F.ravel(), "<u2")}; print(k, len(P), len(F), P.min(0).round(3), P.max(0).round(3))
 head["fox"].update(joint=put(order, "u1"), weight=put(XW, "u1"), bones=bones)
+for k, (o, w, b_) in PET.items(): head[k].update(joint=put(o, "u1"), weight=put(w, "u1"), bones=b_)
 for k, (d, m_, fr, moving, mv) in clips.items(): bones["clips"][k] = {"dur": round(float(d), 4), "n": m_, "rot": put(np.round(fr * 32767).ravel(), "<i2"), "move": moving, "at": mv.round(3).ravel().tolist()}
 h = json.dumps(head, separators=(",", ":")).encode(); h += b" " * (-len(h) % 4); OUT.write_bytes(struct.pack("<I", len(h)) + h + blob); print(OUT, OUT.stat().st_size)

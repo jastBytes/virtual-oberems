@@ -1,6 +1,7 @@
 // Squirrels in the wood and a fox in the twilight. Both were seen around Oberems (SIGHT in ambient.js); where exactly they run, and what they do, is invented.
+// Dogs on the lead and cats in the gardens are invented altogether.
 'use strict';
-function makeWild(scene) {
+function makeWild(scene, owners) {
   const rnd = (a, b) => a + Math.random() * (b - a);
   // trees by cells of 24 m; only broad ones carry a squirrel
   const G = new Map(), key = (x, z) => Math.floor(x / 24) * 1000 + Math.floor(z / 24); for (const t of world.TL) { const k = key(t[0], t[1]); if (!t[5] && t[6] > .5 && !inVill(t[0], t[1])) (G.get(k) || G.set(k, []).get(k)).push(t); }
@@ -8,9 +9,42 @@ function makeWild(scene) {
   const turn = (a, b, k) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return a + clamp(d, -k, k); };
   const A = [0, 1].map(i => ({ ...realSquirrel(), kind: 'squirrel', s: 'off', wait: 2 + i * 9, x: 0, y: 0, z: 0, a: 0, h: 0, ph: 0 })), F = { ...realFox(), kind: 'fox', s: 'off', wait: 12, x: 0, y: 0, z: 0, a: 0, v: 0, ph: 0 }; for (const q of [...A, F]) { q.g.visible = false; scene.add(q.g); }
   const at = q => { q.g.position.set(q.x, q.y, q.z); q.g.rotation.y = q.a; };
-  return { all: [...A, F], A, F, onCall: null,
+  // Dogs walk in front of their owner (FOLK in game.js), sway a little and stop to sniff (dog.stop), then the owner waits
+  const V = new THREE.Vector3(), W1 = new THREE.Vector3(), RED = LMat({ color: 0xa3282a, roughness: .7 }), NL = 9, D = owners.map((o, i) => { const q = { ...realBeast('dog', o.dog.K, COATS.dog[o.dog.coat]), kind: 'dog', o, x: 0, y: 0, z: 0, a: 0, h: null, v: 0, next: 6 + i * 5, side: 1, bark: 0, L: 1.05 + o.dog.K * 80 };
+    const c = new THREE.Mesh(new THREE.TorusGeometry(12.6, 1.1, 6, 20), RED); c.rotation.y = Math.PI / 2; c.position.x = 9; c.castShadow = true; q.B[5].add(c);
+    // the lead: a thin tube of three sides, its points are set in update; it belongs to the person and moves with them
+    const g = new THREE.BufferGeometry(), I = []; for (let k = 0; k < NL; k++) for (let j = 0; j < 3; j++) { const u = k * 3 + j, w = k * 3 + (j + 1) % 3; I.push(u, w, u + 3, w, w + 3, u + 3); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NL + 1) * 9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((NL + 1) * 9), 3)); g.setIndex(I); q.lead = new THREE.Mesh(g, RED); q.lead.frustumCulled = false; q.lead.castShadow = true; o.g.add(q.lead); q.hand = o.g.children[0].skeleton.bones.find(b => b.name === 'Bip01_R_Hand'); o.dog.q = q; q.g.visible = false; scene.add(q.g); return q; });
+  const dogs = (dt, s) => { for (const q of D) { const o = q.o; if (o.h === undefined) continue; const seen = o.g.visible, was = o.dog.stop > 0; if (q.h === null) { q.h = o.h; q.x = 1e9; }
+    if (was) { if ((o.dog.stop -= dt) <= 0) q.next = rnd(9, 26); } else if (!o.meet && (q.next -= dt) <= 0) { o.dog.stop = rnd(2, 4.5); q.side = -q.side; }
+    q.h = smoothA(q.h, o.h, Math.min(1, dt * 2.5)); const sw = .3 * Math.sin(T * .5 + q.L * 9), si = Math.sin(q.h), co = Math.cos(q.h), tx = o.x + si * q.L + co * sw, tz = o.z + co * q.L - si * sw, dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz);
+    if (d > 5) { q.x = tx; q.z = tz; q.a = q.h; q.v = 0; } else { const hold = was || o.meet && d < .5, v = hold || d < .12 ? 0 : Math.min(3.2, d * 2.5); q.v = lerp(q.v, v, 1 - Math.exp(-dt * 8)); const l = Math.min(d, q.v * dt); if (d > .01) { q.x += dx / d * l; q.z += dz / d * l; } if (q.v > .15) q.a = smoothA(q.a, Math.atan2(dx, dz), Math.min(1, dt * 7)); else if (o.meet) q.a = smoothA(q.a, Math.atan2(s.x - q.x, s.z - q.z), Math.min(1, dt * 3)); }
+    q.y = surf(q.x, q.z) + .01; if (o.meet && !q.met && s.sun > -.05 && Math.random() < .5) call('bark', q, .06, 60); q.met = o.meet; q.g.visible = seen; if (!seen) continue; at(q); q.walk(q.v < .1 ? 0 : q.v, dt, was ? 'sniff wag' : o.meet ? 'sit' : 'wag'); q.B[13].rotation.y += (o.meet ? .5 : .15) * Math.sin(T * 13);
+    // from the hand to the collar, sagging when the dog is near
+    o.g.updateMatrixWorld(true); q.g.updateMatrixWorld(true); o.g.worldToLocal(q.hand.getWorldPosition(V)); o.g.worldToLocal(W1.set(9, 0, 0).applyMatrix4(q.B[5].matrixWorld)); const P = q.lead.geometry.attributes.position, N = q.lead.geometry.attributes.normal, sag = Math.max(.05, .45 - Math.max(0, V.distanceTo(W1) - .8) * .5);
+    for (let k = 0; k <= NL; k++) { const f = k / NL, x = lerp(V.x, W1.x, f), y = Math.max(.02, lerp(V.y, W1.y, f) - sag * 4 * f * (1 - f)), z = lerp(V.z, W1.z, f); for (let j = 0; j < 3; j++) { const n = [Math.cos(j * 2.0944), Math.sin(j * 2.0944)]; P.setXYZ(k * 3 + j, x + n[0] * .007, y + n[1] * .007, z); N.setXYZ(k * 3 + j, n[0], n[1], 0); } } P.needsUpdate = N.needsUpdate = true; } };
+  // Cats: each has a home, a free spot in a garden near the middle of a street. The shy ones run from people, all of them from vehicles
+  const free = (x, z) => inVill(x, z) && roadAt(x, z).d > .6 && streamDist(x, z).d > 2.5 && cropHeight(x, z) < .1 && !collide({ x, z }, .3), way = (x, z, tx, tz) => { const n = Math.ceil(Math.hypot(tx - x, tz - z) / .4); for (let i = 1; i <= n; i++) if (!free(lerp(x, tx, i / n), lerp(z, tz, i / n))) return false; return true; };
+  const home = (x, z) => { for (let r = 2; r < 45; r += 1.5) for (let k = 0; k < 14; k++) { const a = k * .4488 + r, u = x + Math.sin(a) * r, w = z + Math.cos(a) * r; if (free(u, w) && [0, 1, 2, 3].filter(j => way(u, w, u + Math.sin(j * 1.57) * 3, w + Math.cos(j * 1.57) * 3)).length > 2) return [u, w]; } return null; };
+  const C = [['Brunnenplatz', 0, 'Minka'], ['Hauptstraße', 3, 'Felix'], ['Feldstraße', 1, 'Tiger'], ['Erlenblick', 4, 'Luna'], ['Sandweg', 2, 'Mohrle'], ['Am Steinchen', 0, ''], ['Alfred-Teves-Straße', 2, ''], ['Roder Weg', 1, '']].map(([road, coat, name], i) => { const r = ROADS.filter(q => q.n === road).sort((a, b) => b.p.length - a.p.length)[0], m = r && r.p[r.p.length >> 1], h = m && home(...m); if (!h) return null;
+    const q = { ...realBeast('cat', .0046 + i % 3 * .0002, COATS.cat[coat]), kind: 'cat', name, s: 'sit', home: h, x: h[0], z: h[1], y: surf(...h), a: i * 2.1, v: 0, t: rnd(2, 12), in: 0, said: 0 }; q.g.visible = false; scene.add(q.g); return q; }).filter(Boolean);
+  const cats = (dt, s) => { for (const q of C) { const d = Math.hypot(q.x - s.x, q.z - s.z), wet = s.rain > .5; q.said -= dt;
+    if (q.in !== +wet && (d > 25 || !q.g.visible)) q.in = +wet; // indoors while it rains, but they do not vanish before your eyes
+    if (q.in || d > (LOWEND ? 50 : 90)) { q.g.visible = false; continue; } q.g.visible = true;
+    if (q.s !== 'run' && !s.air && d < (s.fast ? 11 : q.name ? 0 : 6.5)) { let best = 0; for (let k = 0; k < 16; k++) { const a = k * .3927, r = 6 + k % 3 * 3, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r, e = Math.hypot(x - s.x, z - s.z) - .15 * Math.hypot(x - q.home[0], z - q.home[1]); if (e > best && e > d && way(q.x, q.z, x, z)) { best = e; q.go = [x, z]; } } if (best) q.s = 'run'; }
+    q.t -= dt; let v = 0, pose = '';
+    if (q.s === 'sit') { pose = 'sit'; if (q.name && d < 5 && !s.fast) { q.a = smoothA(q.a, Math.atan2(s.x - q.x, s.z - q.z), Math.min(1, dt * 1.5)); q.t = Math.max(q.t, 2); if (q.said <= 0 && s.sun > -.05) { q.said = rnd(25, 60); call('meow', q, .04, 30); } }
+      if (q.t <= 0) { q.t = rnd(3, 8); for (let k = 0; k < 8; k++) { const a = rnd(0, 6.28), r = rnd(3, 14), x = q.home[0] + Math.sin(a) * r, z = q.home[1] + Math.cos(a) * r; if (Math.hypot(x - q.x, z - q.z) > 2 && way(q.x, q.z, x, z)) { q.go = [x, z]; q.s = 'stroll'; break; } } } }
+    else if (q.s === 'pet') { pose = 'tail'; if (q.t <= 0) { q.s = 'sit'; q.t = rnd(8, 20); } }
+    else { const dx = q.go[0] - q.x, dz = q.go[1] - q.z, e = Math.hypot(dx, dz); v = q.s === 'run' ? 5 : .65; pose = v < 1 ? 'tail' : ''; q.a = smoothA(q.a, Math.atan2(dx, dz), Math.min(1, dt * (v > 1 ? 14 : 5))); const l = Math.min(e, v * dt); if (e > .01) { q.x += dx / e * l; q.z += dz / e * l; } if (e < .05) { q.s = 'sit'; q.t = rnd(8, 25); } }
+    q.y = surf(q.x, q.z); at(q); q.walk(v, dt, pose); q.B[14].rotation.y += .25 * Math.sin(T * 1.7 + q.home[0]); } };
+  const call = (kind, q, vol, far) => { if (api.onCall) api.onCall(kind, [q.x, q.z], vol, far); };
+  const api = { all: [...A, F, ...D, ...C], A, F, D, C, onCall: null,
+    // the tame cat that somebody at p can stroke, and stroking it
+    tame: p => C.find(q => q.name && q.g.visible && q.s !== 'run' && Math.hypot(q.x - p.x, q.z - p.z) < 1.9), pet: q => { q.s = 'pet'; q.t = 4.2; call('purr', q, .09, 12); return tr('{0} schnurrt.', q.name); },
     // s: x, z of the player, yaw = where the camera looks, fast = in a vehicle, air = flying, sun = sine of its height, rain
-    update(dt, s) {
+    // photo mode: time stands still, only who is near the camera changes
+    still: p => { const s = { x: p.x, z: p.z, air: true, sun: -1, rain: GU.uRain.value }; dogs(0, s); cats(0, s); },
+    update(dt, s) { dogs(dt, s); cats(dt, s);
       const day = s.sun > .02 && s.rain < .5, back = (x, z) => (x - s.x) * Math.sin(s.yaw) + (z - s.z) * Math.cos(s.yaw) < 0;
       for (const q of A) { const d = Math.hypot(q.x - s.x, q.z - s.z);
         if (q.s === 'off') { if ((q.wait -= dt) > 0 || !day || s.air) continue; q.wait = 3; const L = treesAt(s.x, s.z, 15, 42).filter(t => A.every(o => o === q || !o.tree || o.tree !== t) && (Math.hypot(t[0] - s.x, t[1] - s.z) > 26 || back(t[0], t[1]))); if (!L.length) continue; q.tree = L[Math.floor(Math.random() * L.length)]; const a = rnd(0, 6.28); q.x = q.tree[0] + Math.sin(a) * 2; q.z = q.tree[1] + Math.cos(a) * 2; q.y = H(q.x, q.z); q.a = a; q.s = 'sit'; q.t2 = rnd(1, 3); q.g.visible = true; }
@@ -26,4 +60,5 @@ function makeWild(scene) {
       const d = Math.hypot(q.x - s.x, q.z - s.z); if (d > 130 || !dusk && d > 60) { q.s = 'off'; q.g.visible = false; q.wait = rnd(40, 110); return; }
       const flee = d < 24, want = flee ? 7.5 : (q.stop = (q.stop || 0) - dt) > 0 ? 0 : 1.3; if (q.stop < -9) q.stop = rnd(1.5, 4); q.v = lerp(q.v, want, 1 - Math.exp(-dt * 3)); if (flee) q.a = turn(q.a, Math.atan2(q.x - s.x, q.z - s.z), dt * 4); else q.a += Math.sin(T * .23) * .12 * dt;
       const X = q.x + Math.sin(q.a) * q.v * dt, Z = q.z + Math.cos(q.a) * q.v * dt; if (collide({ x: X + Math.sin(q.a) * .5, z: Z + Math.cos(q.a) * .5 }, .3)) q.a += dt * 5; else { q.x = X; q.z = Z; } q.y = surf(q.x, q.z); q.walk(q.v, dt); at(q); q.g.rotation.x = 0; } };
+  return api;
 }
