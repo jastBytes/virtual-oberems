@@ -14,15 +14,23 @@ man = pg.context.new_cdp_session(pg).send("Page.getAppManifest")
 check("app manifest is read", man["url"].endswith("/manifest.webmanifest") and not man["errors"], man["errors"])
 check("app has the name of the page", E("fetch('manifest.webmanifest').then(r => r.json()).then(m => m.name === document.title && document.title.startsWith($('start').querySelector('h1').textContent))"))
 check("app icons", E("""fetch('manifest.webmanifest').then(r => r.json()).then(m => Promise.all(m.icons.map(async i => { const b = await createImageBitmap(await (await fetch(i.src)).blob()); return i.sizes === b.width + 'x' + b.height; }))).then(a => a.length > 1 && a.every(Boolean))"""))
+# The settings are on the start screen too, without the other pages of the menu. What is picked there holds when the game begins
+SOLO = "!$('menu').classList.contains('off') && [...document.querySelectorAll('.pane:not(.off)')].map(e => e.id).join() === 'mSet' && !$('mTabs').offsetWidth && $('mTit').textContent === 'Einstellungen' && $('bGo').textContent === 'Fertig' && !playing && !paused"
+pg.click("#bSet"); check("start screen: settings open", E(SOLO)); pg.screenshot(path=str(OUT / "start_settings.png"))
+was = E("[zi, tod]"); pg.keyboard.press("t"); pg.keyboard.press("m"); check("start screen: keys do not play while the settings are open", E("[zi, tod]") == was and E(SOLO))
+pg.keyboard.press("Escape"); check("start screen: Escape closes the settings", E("$('menu').classList.contains('off') && !playing"))
+pg.click("#bSet"); pg.select_option("#selT", "4"); pg.select_option("#selW", "schnee"); pg.click("#bGo"); check("start screen: the button closes the settings", E("$('menu').classList.contains('off') && !playing"))
 pg.click("#go")
 pg.wait_for_timeout(500)
 check("mouse is captured", E("locked() && !paused"))
+check("time and weather from the start screen hold", E("!live && zi === 4 && Math.abs(tod - .94) < .01 && snow && !WX.auto"), E("[live, tod, snow]")); E("setTime(0); live = false; setWx(''); WX.auto = false")
 pg.mouse.move(500, 300); pg.mouse.move(520, 300)
 yaw = E("yaw")
 pg.mouse.move(700, 350, steps=5); pg.wait_for_timeout(100)
 check("mouse looks around", E("yaw") < yaw - .1)
 E("document.exitPointerLock()"); pg.wait_for_timeout(200)
 check("freed mouse pauses", E("paused"))
+check("the pause has all pages and begins with the map", E("$('mTit').textContent === 'Pause' && $('bGo').textContent === 'Weiterspielen' && $('mTabs').offsetWidth > 0 && !$('mMap').classList.contains('off') && $('mSet').classList.contains('off')"))
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
 check("shortcuts of the browser do not play", E("""(() => { const k = (t, o) => dispatchEvent(new KeyboardEvent(t, o)); k('keydown', { code: 'KeyA', metaKey: true }); k('keydown', { code: 'KeyF', ctrlKey: true }); const a = !key.KeyA && !key.KeyF && !free && !paused;
@@ -165,6 +173,10 @@ pg.wait_for_function("window.R0 === undefined && !document.getElementById('go').
 check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200) < 25"), E("[P.x, P.z]"))
 
 ph = page(390, 780, phone=True, full=True)
+IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.height >= 40 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })"
+for w, h in ((320, 568), (780, 360), (390, 780)):
+    ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bCred'].every({IN})"))
+    ph.tap("#bSet"); ph.screenshot(path=str(OUT / f"start_settings_{w}.png")); check(f"start screen {w}x{h}: settings fit", ph.evaluate(f"{IN}('bGo') && $('mSet').scrollWidth <= $('mSet').clientWidth && $('mSet').clientHeight > 200")); ph.tap("#bGo")
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
@@ -197,7 +209,6 @@ ph.evaluate("makeFx = FX0; fxs[1] = null; quality(1); tod = .42; $('ui').style.d
 ph.evaluate("[P.x, P.z] = AT; P.y = H(P.x, P.z); sim(1); draw()")
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 # Menu: one page at a time, the way back always in sight, points on the map can be tapped, time and weather are picked directly
-IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.height >= 40 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })"
 for w, h in ((390, 780), (320, 568), (780, 360)):
     ph.set_viewport_size({"width": w, "height": h})
     for t in ("mMis", "mSet", "mHelp", "mMap"):
@@ -289,6 +300,7 @@ pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: 
 got = pg.evaluate("""(() => { const t = T, as = cam.aspect, M = [], ray = new THREE.Raycaster(), d = new THREE.Vector3(); let min = 9; scene.updateMatrixWorld(true); scene.traverse(m => m.isMesh && !m.isInstancedMesh && m.castShadow && M.push(m)); ray.far = 3;
   for (const q of [as, .5]) for (let i = 0; i < 12; i++) { cam.aspect = q; T = i / 12 * 2 * Math.PI / .12; step(1e-4); for (let k = 0; k < 16; k++) { ray.set(camP, d.set(Math.sin(k * Math.PI / 8), 0, Math.cos(k * Math.PI / 8))); const h = ray.intersectObjects(M, false)[0]; if (h) min = Math.min(min, h.distance); } if (camP.x > -4.55) min = -1; } T = t; cam.aspect = as; step(1e-4); return min; })()""")
 check("title picture: the camera keeps away from the garden wall", .35 < got < 3, got)  # the wall stands at x = -4.53; the drift once went through it
+pg.evaluate("$('bSet').click()"); check("title picture: the settings name the real time, not the evening shown", pg.evaluate("$('selT').value === '0' && !$('tNow').textContent")); pg.evaluate("$('bGo').click()")
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
 
