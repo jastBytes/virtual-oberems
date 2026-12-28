@@ -45,7 +45,8 @@ function makeAmbient(C, to) {
     S = s;
     const dt = Math.min(1, now - last); last = now; const set = (g, v) => g.setTargetAtTime(v, now, .5), near = (o, far) => Math.max(0, 1 - Math.hypot(o[0] - s.x, o[1] - s.z, s.up) / far) ** 2, low = Math.max(0, 1 - s.up / 60);
     out.gain.setTargetAtTime(1 - s.shut * .75, now, .3); const dry = 1 - .85 * s.rain, light = Math.max(0, Math.min(1, (s.sun + .1) * 6));
-    set(L.fountain.g, near(s.fountain, 32) * .16); set(L.stream.g, Math.max(0, 1 - Math.hypot(s.stream, s.up) / 24) ** 2 * .13);
+    // water never pauses, so it stays below the voices of the birds
+    set(L.fountain.g, near(s.fountain, 32) * .06); set(L.stream.g, Math.max(0, 1 - Math.hypot(s.stream, s.up) / 24) ** 2 * .048);
     set(L.leaves.g, s.wood * low * (s.sea ? .016 : .006) * (.65 + .35 * Math.sin(now * .37) * Math.sin(now * .23 + 1)));
     const c = s.sea === 2 && !s.snow ? low * dry * (1 - s.wood * .7) * Math.max(0, Math.min(1, (.22 - s.sun) * 5)) : 0; set(L.c1.g, c * .022); set(L.c2.g, c * .017);
     if (s.trees.length && s.up < 60) { bird -= dt * [.3, 1, .75, .45][s.sea] * (s.sun > .02 && s.sun < .25 ? 1.7 : 1) * dry * (s.snow ? .4 : 1) * Math.max(light, s.wood * .1);

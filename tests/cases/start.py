@@ -66,12 +66,12 @@ check("on foot, van and siren can be heard", v[0] > -36 and v[1] > -26 and v[2] 
 E("$('selVol').value = '0'; $('selVol').onchange({ target: $('selVol') })"); q = loud("0", 13); check("sound can be switched off", q < -80 and E("S.vol") == 0, q); E("$('selVol').value = ''; $('selVol').onchange({ target: $('selVol') })"); check("and on again", loud("0") > -45 and E("!('vol' in S)"))
 
 # Surroundings: the fountain is heard close by only, the bell strikes the hour, an owl calls in the forest at night
-E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .02", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
+E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .0075", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
 E("""window.SND = { x: 0, z: 0, yaw: 0, up: 0, shut: 0, sun: .5, sea: 1, rain: 0, snow: false, trees: [], wood: 0, hour: 8.999, fountain: [500, 0], church: [20, 0], sheep: [], stream: 99 }; window.AMT = AC.currentTime;
   window.amb = (n, o) => { Object.assign(SND, o); for (let i = 0; i < n; i++) AMB.update(AMT += .5, SND); return AMB.log; }; AMB.log = {}; amb(1); amb(1, { hour: 9.001 })""")
 check("bell strikes nine", E("AMB.log.bell") == 9); check("bell is quiet when the clock is moved", E("amb(1, { hour: 14.5 }).bell") == 9)
 check("owl at night in the forest", E("amb(300, { sun: -.6, wood: 1, trees: [[9, 9]] }).owl > 0 && !AMB.log.blackbird && !AMB.log.sparrow"), E("AMB.log"))
-E("ambT = 0; P.x += 200; sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value < .01", timeout=30000); check("fountain fades away", True)
+E("ambT = 0; P.x += 200; sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value < .00375", timeout=30000); check("fountain fades away", True)
 E("window.UP = []; window.AU = AMB.update; AMB.update = (n, s) => { UP.push([s.x, s.z, s.yaw, s.up, s.sun, s.hour, s.stream, ...s.church, s.fountain[0], s.fountain[1], ...s.sheep.flat()]); AU(n, s); }; for (const v of VEH) { ride = v; ambT = 0; sim(.1); } ride = null; P.g.visible = true; AMB.update = AU; sim(.1)")
 check("sounds know every vehicle", E("UP.length >= VEH.length && UP.flat().every(Number.isFinite)"), E("UP.length"))
 E("P.x = CHURCH.x + 5; P.z = CHURCH.z; window.TD = tod; window.LV = live; live = false; AMB.log = {}; tod = 9.999 / 24; ambT = 0; sim(.05); tod = 10.001 / 24; ambT = 0; sim(.05); tod = TD; live = LV")
