@@ -32,6 +32,11 @@ pg.reload(); check("report survives a reload", report(pg) == text)
 pg.context.grant_permissions(["clipboard-read", "clipboard-write"]); pg.click("#beGo")
 pg.wait_for_function("document.getElementById('beGo').textContent === 'Kopiert'")
 check("report is copied", pg.evaluate("navigator.clipboard.readText()") == text)
+pg.evaluate("window.open = u => { window.OPENED = u; }; 0"); pg.click("#beI"); OPENED = "[...new URL(OPENED).searchParams]"
+form = dict(pg.evaluate(OPENED)); print("address, encoded twice:", pg.evaluate("encodeURIComponent(OPENED).length"))
+check("report goes into the form", form["template"] == "2_absturz.yml" and form["device"] == "Testgerät m" and (form["report"] == text or "Zwischenablage" in form["report"]), form["report"][:80])
+for n, fits in ((3000, True), (9000, False)):
+    pg.evaluate("n => issue('2_absturz.yml', { report: 'a'.repeat(n) })", n); form = dict(pg.evaluate(OPENED)); check(f"report of {n} letters", (len(form["report"]) == n) == fits and pg.evaluate("encodeURIComponent(OPENED).length < 7000"), len(form["report"]))
 pg.click("#beX")
 pg.wait_for_function("document.getElementById('go') && !document.getElementById('go').disabled && document.getElementById('bench').classList.contains('off')", timeout=180000)
 check("back in the game", pg.evaluate("sessionStorage.getItem('emsbachtal-bench') === null && !LITE"))
