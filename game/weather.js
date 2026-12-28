@@ -15,6 +15,9 @@ const WX = (() => {
   // which days have it by themselves: fog mostly in autumn and spring, thunderstorms for an hour on some summer afternoons
   W.foggy = (d = today()) => hash(d, 1) < [.3, .4, .12, .65][SEA];
   W.stormy = (d = today()) => hash(d, 2) < [0, .06, .2, 0][SEA] ? .63 + .13 * hash(d, 3) : 0;
+  // Which way Frankfurt lands and takes off (planes.js): 25 = to the west, the usual one, up to a tail wind of 5 knots, else 7 = to the east. Without the real wind a throw of the dice per day, about two to one as over the years
+  W.runway = (d = today()) => { const r = W.now(); return (r && Number.isFinite(r.dir) ? -r.wind * Math.cos((r.dir - 250) * Math.PI / 180) > 9.26 : hash(d, 5) > .67) ? 7 : 25; };
+  W.trails = (d = today()) => hash(d, 6) < .55; // days with contrails, invented
   // The real weather. Rain and temperature are measured in Waldems-Reinborn, 3.5 km away. Sight, clouds and wind come from the forecast for this hour: they are only measured on the Kleiner Feldberg, 400 m higher and often in the clouds.
   // Whether snow lies is reckoned from the rain and frost of the last two days. now = null: nothing to go by
   const num = (...v) => v.find(Number.isFinite), HOUR = 36e5; let asked = -1e9, real = null, used = null;
@@ -23,7 +26,7 @@ const WX = (() => {
     const valley = k => { const q = hours.weather.filter(q => Number.isFinite(q[k]) && at(q) < 3 * HOUR && low.has((q.fallback_source_ids || {})[k] ?? q.source_id)).sort((a, b) => at(a) - at(b))[0]; return q && q[k]; };
     let lie = 0; for (const q of hours.weather) if (Date.parse(q.timestamp) <= ms && Number.isFinite(q.temperature)) lie = Math.max(0, lie + (q.temperature <= 1 ? num(q.precipitation, 0) : 0) - Math.max(0, q.temperature) * .15); // about centimetres
     const wet = num(c.precipitation_10, 0) > 0 || num(c.precipitation_30, c.precipitation_60, 0) >= .2, snows = wet && T <= 1, storm = c.condition === 'thunderstorm';
-    return { t, T, storm, rain: wet && !snows, flakes: snows, snow: snows || lie >= 1, fog: num(valley('visibility'), 1e5) < 1000, cloud: num(valley('cloud_cover'), c.cloud_cover, 0) / 100, wind: num(valley('wind_speed'), 10) }; } catch (e) { return null; } };
+    return { t, T, storm, rain: wet && !snows, flakes: snows, snow: snows || lie >= 1, fog: num(valley('visibility'), 1e5) < 1000, cloud: num(valley('cloud_cover'), c.cloud_cover, 0) / 100, wind: num(valley('wind_speed'), 10), dir: valley('wind_direction') }; } catch (e) { return null; } };
   W.set = r => { real = r; wxLabel(); };
   W.now = () => W.auto && SEA === SEA_AUTO && real && Math.abs(Date.now() - real.t) < 3 * HOUR ? real : null;
   W.load = async () => { asked = Date.now(); try {
