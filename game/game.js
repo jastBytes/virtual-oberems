@@ -523,7 +523,8 @@ const mirror = (() => {
   };
 })();
 const paint = () => { shine(); const s = R.shadowMap.needsUpdate; farShadow(); R.shadowMap.needsUpdate = s; mirror(); world.forest.cull(cam); R.info.autoReset = false; R.info.reset(); if (fx) fx(); else { R.render(scene, cam); R.autoClear = false; R.render(late, cam); R.autoClear = true; R.shadowMap.needsUpdate = s; } };
-let last = 0; function loop(t) { requestAnimationFrame(loop); if (window.__hold) return; const ms = t - last, dt = Math.min(.05, ms / 1000 || .016); last = t; if (playing) pad(dt); if (!paused) adapt(ms); if (!paused) { step(dt); if (playing) hud(dt); R.shadowMap.needsUpdate = true; paint(); } else if (free && !card) { freeStep(dt); R.shadowMap.needsUpdate = true; paint(); } }
+// Many phones refresh at 120 Hz while the screen is touched and at 60 Hz otherwise. The game needs more than 8 ms per picture there, so they would come after one refresh, then after two, which stutters. Touch devices therefore wait at least 10 ms: every second refresh at 120 Hz, every one at 60 and 90 Hz
+let last = 0; function loop(t) { requestAnimationFrame(loop); if (window.__hold || touch && t - last < 10) return; const ms = t - last, dt = Math.min(.05, ms / 1000 || .016); last = t; if (playing) pad(dt); if (!paused) adapt(ms); if (!paused) { step(dt); if (playing) hud(dt); R.shadowMap.needsUpdate = true; paint(); } else if (free && !card) { freeStep(dt); R.shadowMap.needsUpdate = true; paint(); } }
 const h = window.claude && window.claude.hot; if (h && h.snapshot) h.snapshot(() => ({ x: P.x, z: P.z, tod: live ? null : tod })); if (h && h.ready) h.ready(d => { if (d && d.x) { P.x = d.x; P.z = d.z; P.y = H(d.x, d.z); if (d.tod != null) { tod = d.tod; live = false; } } });
 requestAnimationFrame(loop);
 // Photo mode: the world stands still, only the camera moves, and time of day and weather can be picked. Leaving it puts everything back, so the game goes on in the same moment.
