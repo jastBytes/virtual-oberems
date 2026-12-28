@@ -80,11 +80,10 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 
 Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefiltert, auf gleiche Lautstärke gebracht und zum Teil zu Schleifen verbunden (`tools/sounds/pack.py`). Keine stammt aus Oberems: Motoren, Glocke, Martinshorn und Tierstimmen klingen dort anders. Die Tiere sind von derselben Art wie im Spiel.
 
-**Von [Freesound](https://freesound.org)**, bezogen über den Datensatz [FSD50K](https://zenodo.org/records/4060432) (E. Fonseca u. a.). Alle CC0 1.0 bis auf das Martinshorn.
+**Von [Freesound](https://freesound.org)**, bezogen über den Datensatz [FSD50K](https://zenodo.org/records/4060432) (E. Fonseca u. a.). Alle CC0 1.0.
 
 | Wofür | Aufnahme (von) |
 |---|---|
-| Martinshorn | „Fire-truck large“ [377125](https://freesound.org/s/377125/) von Sandermotions, **[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.de)**, verändert: Ausschnitt, gefiltert, als Schleife. Ein niederländisches Löschfahrzeug |
 | Eigenes Auto und Verkehr: Motor bei drei Drehzahlen | [401552](https://freesound.org/s/401552/) (GiocoSound), [401555](https://freesound.org/s/401555/) (GiocoSound), [401551](https://freesound.org/s/401551/) (GiocoSound) |
 | Motor von Bus und Löschfahrzeug; Traktor | [268526](https://freesound.org/s/268526/) (Filmscore), [162188](https://freesound.org/s/162188/) (tsidilin) |
 | Reifen auf Asphalt; auf Schotter und Wiese | [280204](https://freesound.org/s/280204/) (memuse), [97605](https://freesound.org/s/97605/) (cognito perceptu) |
@@ -100,7 +99,12 @@ Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefilter
 | Auffliegende Vögel | [240476](https://freesound.org/s/240476/) (Godowan), [414671](https://freesound.org/s/414671/) (zouzmusic) |
 | Kirchenglocke; Glockenspiel der Missionen und Stempel; Alarmglocke | [57070](https://freesound.org/s/57070/) (dADDoiT), [348911](https://freesound.org/s/348911/) (cabled_mess), [14262](https://freesound.org/s/14262/) (xyzr_kx) |
 
-**Von [Wikimedia Commons](https://commons.wikimedia.org).** „Hallo“ zu Fuß: [De-hallo.ogg](https://commons.wikimedia.org/wiki/File:De-hallo.ogg) von Jeuwre, **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)**, verändert: Ausschnitt, gefiltert. Die veränderte Fassung steht unter derselben Lizenz.
+**Von [Wikimedia Commons](https://commons.wikimedia.org)**
+
+| Wofür | Aufnahme |
+|---|---|
+| Martinshorn | [WWS Fireenginesiren.ogg](https://commons.wikimedia.org/wiki/File:WWS_Fireenginesiren.ogg) von Work With Sounds / Konrad Gutkowski, **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)**, verändert: Ausschnitt, gefiltert, als Schleife. Pressluft-Horn aus den 1960er Jahren von einem Löschfahrzeug der Werkfeuerwehr des Bochumer Vereins, heute im Feuerwehrmuseum Hattingen |
+| „Hallo“ zu Fuß | [De-hallo.ogg](https://commons.wikimedia.org/wiki/File:De-hallo.ogg) von Jeuwre, **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)**, verändert: Ausschnitt, gefiltert. Die veränderte Fassung steht unter derselben Lizenz. |
 
 **Von [iNaturalist](https://www.inaturalist.org)**, alle CC0 1.0.
 

@@ -95,8 +95,8 @@ SPDX-License-Identifier = "CC0-1.0"
 [[annotations]]
 path = "game/sounds.bin"
 precedence = "override"
-SPDX-FileCopyrightText = ["Sandermotions (siren: Fire-truck large, https://freesound.org/s/377125/), CC BY 3.0, modified", "Jeuwre (hello: De-hallo.ogg, https://commons.wikimedia.org/wiki/File:De-hallo.ogg), CC BY-SA 4.0, modified", "Contributors of Freesound and iNaturalist (CC0, listed in CREDITS.md)"]
-SPDX-License-Identifier = "CC0-1.0 AND CC-BY-3.0 AND CC-BY-SA-4.0"
+SPDX-FileCopyrightText = ["Work With Sounds / Konrad Gutkowski (siren: WWS Fireenginesiren.ogg, https://commons.wikimedia.org/wiki/File:WWS_Fireenginesiren.ogg), CC BY 4.0, modified", "Jeuwre (hello: De-hallo.ogg, https://commons.wikimedia.org/wiki/File:De-hallo.ogg), CC BY-SA 4.0, modified", "Contributors of Freesound and iNaturalist (CC0, listed in CREDITS.md)"]
+SPDX-License-Identifier = "CC0-1.0 AND CC-BY-4.0 AND CC-BY-SA-4.0"
 
 [[annotations]]
 path = "game/stars.js"
