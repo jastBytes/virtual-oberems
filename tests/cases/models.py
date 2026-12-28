@@ -61,3 +61,9 @@ got = pg.evaluate("""(() => { const box = k => { const g = streetGeo(k); g.compu
   const a = mid('light'), b = mid('oldBulb'), q = lampHead({ x: 0, y: 0, z: 0, r: 0, h: 1 }), p = lampHead({ x: 0, y: 0, z: 0, r: 0, h: 1, old: true }); return { head, button, kerb, light: Math.hypot(q[1] - 5 - a.y, q[2] - a.z), bulb: Math.hypot(p[1] - b.y, p[2] - b.z) }; })()""")
 check("crossing lights: heights and distance to the kerb", got["head"] >= 2.1 and abs(got["button"] - .85) < .01 and len(got["kerb"]) == 2 and min(got["kerb"]) >= .5, got)
 check("the glow of the street lamps sits on the lit part", got["light"] < .05 and got["bulb"] < .02, got)
+
+# Wells and furniture reach into the ground, have a likely height, a simple shape for phones, and the water runs into the basin
+got = pg.evaluate("""Object.fromEntries(['trough', 'well6', 'wellBox', 'ring', 'books', 'post', 'bank', 'hydrant', 'bin', 'bike', 'board'].map(k => { const y = s => { const d = propData(k + s); let lo = 9, hi = -9; for (let i = 1; i < d.p.length; i += 3) { lo = Math.min(lo, d.p[i]); hi = Math.max(hi, d.p[i]); } return [lo, hi, d.n]; }; return [k, [...y(''), ...y('_s')]]; }))""")
+check("wells and furniture stand on the ground, phones get simple shapes", all(a[0] <= 0 and .7 < a[1] < 3.3 and abs(a[1] - a[4]) < .03 and a[5] < a[2] * .6 for a in got.values()), got)
+jet = pg.evaluate("['trough', 'wellBox'].map(k => { const b = g => (g.computeBoundingBox(), g.boundingBox), w = b(streetGeo(k + 'Water')), d = propData(k); let rim = -9; for (let i = 0; i < d.n; i++) if (Math.abs(d.p[i * 3]) > .6 && d.p[i * 3 + 2] > .4) rim = Math.max(rim, d.p[i * 3 + 1]); return [w.min.y, rim, w.max.y]; })")
+check("wells: the water lies below the rim, the jet comes from above", all(lo < rim < hi for lo, rim, hi in jet), jet)

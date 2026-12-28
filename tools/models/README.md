@@ -15,7 +15,7 @@ for m in "crow 000-111/45a169ef98804f06a9b7a4af1a04d6f9" "sparrow 000-159/b41084
 pip install pillow numpy scipy meshoptimizer
 python3 animals.py ani ../../game/animals.bin
 
-# street lamps and crossing lights: built from nothing in Blender, no foreign models
+# street lamps, crossing lights, bus stop signs, wells and street furniture: built from nothing in Blender, no foreign models
 make -C ../.. street                     # BLEND=/tmp/street.blend also saves the scene to look at
 
 # benches, picnic table, rocks, things for the gardens: Poly Haven (CC0)
@@ -44,7 +44,7 @@ python3 tools/models/blender/vehicles.py --look pictures --only hatch --view fro
 
 `cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor and of the fire engine is made in the game (`realTractor` in `game/cars.js`, `realFireEngine` in `fire.js`), only their cabins come from here.
 
-## Street lamps, crossing lights and bus stops
+## Street lamps, crossing lights, bus stops, wells and street furniture
 
 `street.py` builds them in Blender (`bpy`, the Python package) after the measures used in Germany:
 
@@ -61,5 +61,7 @@ python3 tools/models/blender/vehicles.py --look pictures --only hatch --view fro
 The standards themselves cost money and were not read, only what makers and tenders say about them. Invented: the shape of the luminaire and of the old lantern, the mast of the crossing light (114 mm), the size of the chambers (240 mm, fits the screen), the men (our own drawing). Which lamps and lights really stand in Oberems is not known.
 
 The sign of the bus stops (`stop`) follows a photo of the stop “Am Pol” towards the north. The proportions of board, mast and cases are measured in it, the scale is guessed: the timetables are taken as A3, the lower edge of the board as 2.2 m above the ground. Invented: back, clamps, hinges and foot, and that all stops look the same. The game paints the faces (`places.js`), without the logos.
+
+The three wells (`trough`, `well6`, `wellBox`) keep the size, colours and layout they had when they were built by hand after the public-domain photos of Karsten Ratzke. The photos could not be reached again for the models: mouldings, bands and tips of the pillars, the shape of spouts and tap, the fields on the six-sided basin, the coping of the wall and all backs are invented. The furniture (`books`, `post`, `bank`, `hydrant`, `bin`, `bike`, `board`, `ring`) has usual shapes and sizes, not measured in Oberems, without names and emblems. Its colours name a material of the game (`MATNR`).
 
 Not everything marked CC BY on Sketchfab is the uploader's own. The fox and the crow of "alexanders823" and a sparrow of "faiyaz5yaz" look like a commercial pack (same names of bones), so they are not used. Neither is a scanned figurine of a squirrel. The squirrel is a museum specimen of an eastern chipmunk with a red coat and a tail of our own, the woodpecker is the crow painted anew.
