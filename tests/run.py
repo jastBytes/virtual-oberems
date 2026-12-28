@@ -2,7 +2,7 @@
 """Browser tests. Usage: python3 tests/run.py [-j N] [case ...]   (no case = all, -j = so many cases at the same time)
 
 Needs: pip install playwright && playwright install chromium  (or set CHROME=/path/to/chrome)
-Each file in tests/cases runs with: page(width, height, phone=False, season=None, lite=False, full=False, link="") -> loaded game page, check(name, ok, info), OUT (picture folder).
+Each file in tests/cases runs with: page(width, height, phone=False, season=None, lite=False, full=False, link="", lang="de-DE") -> loaded game page, check(name, ok, info), OUT (picture folder).
 The page runs with the saver graphics (no shadows, effects, grass), which is much faster without a graphics card. link is added to the address, for example #Mühlweg-5. full=True keeps what the game picks; use it, or quality(1 or 2), where the picture itself is tested.
 The render loop is held (window.__hold); sim(seconds) advances the game, draw() renders one frame.
 """
@@ -61,8 +61,8 @@ def main():
                 if not ok:
                     failed.append(f"{name}: {what}")
 
-            def page(width=960, height=600, phone=False, season=None, lite=False, full=False, link=""):
-                ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, is_mobile=phone)
+            def page(width=960, height=600, phone=False, season=None, lite=False, full=False, link="", lang="de-DE"):
+                ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, is_mobile=phone, locale=lang)
                 pg = ctx.new_page()
                 pages.append(ctx)
                 pg.on("pageerror", lambda e: check("no script error", False, str(e)[:300]))
@@ -75,7 +75,7 @@ def main():
                 if lite:
                     pg.add_init_script("localStorage.setItem('emsbachtal', JSON.stringify({lite: 1}));")
                 pg.goto(url + link, timeout=120000)
-                pg.wait_for_function("!document.getElementById('go').disabled || /fehl/.test(document.getElementById('go').textContent)", timeout=180000)
+                pg.wait_for_function("!document.getElementById('go').disabled || /fehl|failed/.test(document.getElementById('go').textContent)", timeout=180000)
                 check("game loads", pg.evaluate("!document.getElementById('go').disabled"))
                 pg.wait_for_function("PHOTO.ok")
                 pg.evaluate(HELPERS)

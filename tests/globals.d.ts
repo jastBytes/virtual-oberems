@@ -7,3 +7,6 @@ declare function ver(file: string): string;
 declare function issue(template: string, fields: Record<string, string>): void;
 declare const DIAG: any; // diag.js, only with ?diagnose
 declare const webkitAudioContext: typeof AudioContext; // old Safari
+declare const EN: Record<string, string>, EN_CREDITS: string; // en.js, only in English
+declare let LANG: string;
+declare function tr(text: string, ...values: any[]): string;

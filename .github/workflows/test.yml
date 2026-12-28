@@ -9,7 +9,7 @@ concurrency: # a new push to a pull request stops the run of the old one
   group: test-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
-  names: # syntax, unknown names, wrong numbers of arguments and licences, without running the game
+  names: # syntax, unknown names, wrong numbers of arguments, translation and licences, without running the game
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,7 +31,7 @@ jobs:
           - { name: start, cases: start }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
-          - { name: missions, cases: missions models bench_phone photo address }
+          - { name: missions, cases: missions models bench_phone photo address lang }
     name: test (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7
