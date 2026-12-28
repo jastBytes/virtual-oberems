@@ -20,11 +20,8 @@ for m in "crow 000-111/45a169ef98804f06a9b7a4af1a04d6f9" "sparrow 000-159/b41084
 pip install pillow numpy scipy meshoptimizer
 python3 animals.py ani ../../game/animals.bin
 
-# street lamps and crossing light: "Street Lamp 01" of Poly Haven (CC0), three models from Sketchfab, again from Objaverse (CC BY 4.0)
-mkdir -p str/lantern/textures; for f in 1k/street_lamp_01/street_lamp_01_1k.gltf 8k/street_lamp_01/street_lamp_01.bin; do curl -sLo str/lantern/$(basename ${f/_1k/}) https://dl.polyhaven.org/file/ph-assets/Models/gltf/$f; done
-for t in diff arm nor_gl; do curl -sLo str/lantern/textures/street_lamp_01_${t}_1k.jpg https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_${t}_1k.jpg; done
-for m in "signal 000-073/9fc58f987ce7439eafcecc22fe44f4bd" "led 000-027/dcc7238701624cfc8b2190b7fa09dbf7" "button 000-062/ef73d66a962d4eed804d6e9b0f052ddd"; do set -- $m; curl -sLo str/$1.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/$2.glb; done
-python3 street.py str ../../game/street.bin
+# street lamps and crossing lights: built from nothing in Blender, no foreign models
+make -C ../.. street                     # BLEND=/tmp/street.blend also saves the scene to look at
 
 # benches, picnic table, rocks, things for the gardens: Poly Haven (CC0)
 python3 - <<'EOF'
@@ -43,6 +40,20 @@ The last two people are the turnout gear for „Feueralarm“: two Rocketbox fir
 
 The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.
 
-No free models of German lamps or crossing lights were found (2026), those for sale may not be passed on here. So the crossing light is a general one, brought to German measures, with men of our own drawing.
+## Street lamps and crossing lights
+
+`street.py` builds them in Blender (`bpy`, the Python package) after the measures used in Germany:
+
+| Part | Measure | Source |
+|---|---|---|
+| Fields of the lights | 200 mm | RiLSA, DIN EN 12368 |
+| Lower edge of the heads | 2.25 m, at least 2.10 m above a pavement | RiLSA, quoted in [CDC-LSA](https://download.data.public.lu/resources/cahiers-des-charges/20250307-163852/cdc-lsa.pdf), 2.4.5.1 |
+| Contrast screen | 986 x 450 mm, white rim of 15 mm, corner radius 90 mm | the same, chapter on contrast screens |
+| Push button | 196 x 84 x 62 mm, yellow (RAL 1023), lower edge at 0.85 m, away from the road | DIN 32981, manual of the [Langmatz EK 524](https://anleitungen.langmatz.de/en/get-file/125240960$000_000001_3.pdf) |
+| Distance to the kerb | 0.5 m, mast 0.8 m (`places.js`) | common rule, the text of the RiLSA was not at hand |
+| Mast of the lamps | conical, galvanised, 76 mm at the top, about 129 mm at the bottom end | DIN EN 40, data sheet of a [Siteco mast of 4 m](https://www.siteco.de/asset/de_de/de/PDF/1190523/5NY231740KM00.pdf) |
+| Door of the mast | 85 x 400 mm, its lower edge at 0.6 m | size from a dealer's data sheet, height estimated |
+
+The standards themselves cost money and were not read, only what makers and tenders say about them. Invented: the shape of the luminaire and of the old lantern, the mast of the crossing light (114 mm), the size of the chambers (240 mm, fits the screen), the men (our own drawing). Which lamps and lights really stand in Oberems is not known.
 
 Not everything marked CC BY on Sketchfab is the uploader's own. The fox and the crow of "alexanders823" and a sparrow of "faiyaz5yaz" look like a commercial pack (same names of bones), so they are not used. Neither is a scanned figurine of a squirrel. The squirrel is a museum specimen of an eastern chipmunk with a red coat and a tail of our own, the woodpecker is the crow painted anew.
