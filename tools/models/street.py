@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Street lamps and pedestrian crossing lights, built in Blender -> game/street.bin: vertex colours, no pictures, no foreign models. Sources of the measures are in README.md.
+"""Street lamps, pedestrian crossing lights and bus stop signs, built in Blender -> game/street.bin: vertex colours, no pictures, no foreign models. Sources of the measures are in README.md.
 make street, or: python3 street.py <out file> [file.blend]      needs: pip install bpy numpy scipy meshoptimizer (bpy is Blender as a Python package, 5.3 wants Python 3.13)
 
 Built in the axes of Blender: metres, z up, front = -y. In the game: y up, front = +z, everything stands on y = 0. Names ending in _s have few triangles, for phones. Same file layout as animals.bin.
 foot, pole: mast for about 4 m; footL, poleL: for about 6.5 m. The foot with the door is FOOT high and keeps its size, the pole above has height 1, the game stretches it. head, light: y = 0 is the top of the mast, the light looks to +z.
-signal: cars see +x, people across the road +z, the pavement is at -z."""
+signal: cars see +x, people across the road +z, the pavement is at -z.
+stop: sign of a bus stop, its front looks to +z, the board is at -x. The game puts the printed faces and sheets on it (places.js), stopGlass lies in front of the sheets."""
 import pathlib, sys
 from math import cos, pi, radians, sin
 import bpy, bmesh  # bpy first, it brings the others
@@ -45,12 +46,12 @@ def box(name, colour, size, at, bevel=0, M=None, steps=2, shape=None):
     for v in bm.verts: v.co = Vector(c * s + a for c, s, a in zip(v.co, size, at)); shape and shape(v.co)
     add(name, bm, colour, M, [("BEVEL", dict(width=bevel, segments=1 if low else steps, limit_method="ANGLE"))] if bevel else ())
 
-def plate(name, colour, w, h, r, y, thick, M):
+def plate(name, colour, w, h, r, y, thick, M, bevel=0, n=0):
     """Upright plate with round corners, its front at y"""
-    n = 3 if low else 8; P = [(sx * (w / 2 - r) + r * cos(a), sz * (h / 2 - r) + r * sin(a)) for q, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for i in range(n + 1) for a in [(q + i / n) * pi / 2]]
+    n = n or (3 if low else 8); P = [(sx * (w / 2 - r) + r * cos(a), sz * (h / 2 - r) + r * sin(a)) for q, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for i in range(n + 1) for a in [(q + i / n) * pi / 2]]
     bm = bmesh.new(); A, B = [[bm.verts.new((x, y + d, z)) for x, z in P] for d in (0, thick)]; m = len(P); bm.faces.new(A); bm.faces.new(B[::-1])
     for i in range(m): bm.faces.new((A[i], B[i], B[(i + 1) % m], A[(i + 1) % m]))
-    add(name, bm, colour, M)
+    add(name, bm, colour, M, [("BEVEL", dict(width=bevel, segments=2, limit_method="ANGLE", angle_limit=radians(60)))] if bevel and not low else ())
 
 def rod(name, colour, a, b, r, n=6):
     a, b = Vector(a), Vector(b); lathe(name, colour, [(r, 0), (r, (b - a).length)], n, Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())
@@ -139,8 +140,33 @@ def signal():
     lathe("signal", BLACK, [(.031, -.004), (.031, .002), (.028, .004)], seg(24), B); lathe("signal", "#c9ccca", [(.022, 0), (.022, .006), (.017, .009), (0, .01)], seg(24), B)
     box("signal", BLACK, (.05, .004, .034), (0, y + .062, 1.0), .0015, None, 1); low or box("signal", "#4a1414", (.04, .004, .012), (0, y + .0635, 1.0), 0)
 
+# ---- sign of a bus stop, after a photo from Oberems: blue mast, white board with round ends held at one edge, two upright cases for timetables and one lying below. Proportions measured, the scale is guessed (sheets taken as A3)
+BLUE, ALU, CASE = "#33498f", "#c9cdd0", "#2f4488"
+def stop():
+    n = seg(24); top = 3.17; T = lambda x, y, z: Matrix.Translation((x, y, z))
+    lathe("stop", BLUE, [(.038, -.3), (.038, top - .006), (.034, top)], n); lathe("stop", DARK, [(.0385, top - .004), (.0395, top), (.036, top + .008), (.02, top + .013), (0, top + .014)], n)  # cap
+    lathe("stop", "#74716c", [(.1, -.3), (.1, .008), (.092, .016), (.04, .02)], n)  # concrete around the foot
+    plate("stop", ALU, .47, 1.29, .235, -.011, .022, T(-.311, 0, 2.845), .004, 7 if low else 16)
+    # holder: a rail that grips the edge of the board, on two straps around the mast
+    for s in (-1, 1): box("stop", ALU, (.05, .006, .64), (-.068, s * .0155, 2.845), .0015)
+    box("stop", ALU, (.012, .036, .64), (-.043, 0, 2.845), .001)
+    for z in (2.62, 3.07): lathe("stop", BLUE, [(.0385, z - .02), (.041, z - .018), (.041, z + .018), (.0385, z + .02)], n)
+    if not low:
+        for z in (2.56, 2.845, 3.13):
+            for s in (-1, 1): lathe("stop", DARK, [(.006, 0), (.006, .002), (.003, .004), (0, .004)], 8, T(-.078, s * .0185, z) @ Matrix.Rotation(-s * pi / 2, 4, "X"))
+    # cases: back, raised frame with mitred look, lock in the lower bar, clamps on the mast
+    for x, z, w, h in ((-.1655, 1.545, .33, .47), (.1655, 1.545, .33, .47), (0, 1.083, .46, .365)):
+        b = .03; box("stop", CASE, (w - .004, .02, h - .004), (x, -.052, z), .003)
+        for s in (-1, 1): box("stop", BLUE, (b, .036, h), (x + s * (w - b) / 2, -.062, z), .005); box("stop", BLUE, (w - 2 * b + .004, .034, b), (x, -.062, z + s * (h - b) / 2), .005)
+        if low: continue
+        lathe("stop", ALU, [(.008, 0), (.008, .003), (.006, .004), (0, .004)], 12, T(x, -.079, z - (h - b) / 2) @ FRONT); box("stop", DARK, (.0015, .002, .007), (x, -.0835, z - (h - b) / 2))
+        for s in (-1, 1): box("stop", DARK, (.012, .004, .02), (x + s * w * .3, -.079, z + (h - .004) / 2), .0015, None, 1)  # hinges
+        bm = bmesh.new(); bm.faces.new([bm.verts.new((x + u * (w / 2 - b + .003), -.072, z + v * (h / 2 - b + .003))) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); add("stopGlass", bm, WHITE)
+    for z in (1.7, 1.39, 1.19, .97):
+        box("stop", CASE, (.12, .012, .03), (0, -.04, z), .002); lathe("stop", CASE, [(.0385, z - .015), (.042, z - .013), (.042, z + .013), (.0385, z + .015)], n)
+
 def build():
-    mast("", 4); mast("L", 6.5); head(); old(); signal()
+    mast("", 4); mast("L", 6.5); head(); old(); signal(); stop()
 build(); low = True; build(); MODEL.pop("signalOn_s")  # the lit fields are the same everywhere
 
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
