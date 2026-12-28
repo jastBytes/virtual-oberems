@@ -448,7 +448,7 @@ def signs():
     [panel("signTown", S(1.26, .84), 1.52, .04, (-.42, .42), b) for b in (False, True)]
 # ---- playgrounds: devices after one photo each (website of the municipality), measured from the solved camera and checked with the orthophoto, see README.md. Sides that the photo does not show are guesses
 BLU, RED2, YEL, YOLK, ORANGE, SAIL, WPIPE, DECK, RUBBER, TIMBER, TIMBER2, PINK, COLD, GREEN = "#1f55c4", "#d8301c", "#dca010", "#f2b713", "#cf4a2a", "#3140b4", "#d8cbc8", "#5a5048", "#23262a", "#7d6b58", "#574a3f", "#c9b2a8", "#3c5a72", "#1f4a3c"
-MATNR.update({**dict.fromkeys((BLU, RED2, YEL, YOLK, ORANGE, SAIL, WPIPE, RUBBER, PINK, COLD, GREEN, ZINC, DARK, DECK, TIMBER, TIMBER2, "#a83a48", "#969da1"), 21)})  # the picture of wood shows planks, wrong for logs and narrow boards
+MATNR.update({**dict.fromkeys((BLU, RED2, YEL, YOLK, ORANGE, SAIL, WPIPE, RUBBER, PINK, COLD, GREEN, ZINC, DARK, DECK, TIMBER, TIMBER2, "#a83a48", "#969da1", WEATHERED := "#8f877c"), 21)})  # the picture of wood shows planks, wrong for logs and narrow boards
 RZ = lambda a: Matrix.Rotation(a, 4, "Z")
 def prism(N, colour, P, z0, z1, M=None):
     """Outline P = (x, y) from z0 to z1"""
@@ -623,12 +623,12 @@ def wobble():
     N, L, W = "wobble", 2.0, .86; m = 6 if low else 9
     for s in (-1, 1):
         y = s * W / 2; tube(N, "#969da1", bend([(-L / 2, y, -.4), (-L / 2, y, .94), (L / 2, y, .94), (L / 2, y, -.4)], .2, 3 if low else 8), .029, 8 if low else 14)
-        x = s * (L / 2 + .085); lathe(N, TIMBER, [(0, -.66), (.05, -.655), (.09, -.62), (.1, -.57), (.1, .57), (.09, .62), (.05, .655), (0, .66)], seg(20), AT(x, 0, .3) @ FRONT)
+        x = s * (L / 2 + .085); lathe(N, WEATHERED, [(0, -.66), (.05, -.655), (.09, -.62), (.1, -.57), (.1, .57), (.09, .62), (.05, .655), (0, .66)], seg(20), AT(x, 0, .3) @ FRONT)
         if not low: [lathe(N, "#8a7466", [(.024, 0), (.02, .008), (0, .012)], 10, AT(x + s * .098, y_, .3) @ Matrix.Rotation(s * pi / 2, 4, "Y")) for y_ in (-.48, -.38, 0, .38, .48)]
         sag = lambda u: .3 - .1 * (1 - (2 * u / L) ** 2)
         for i in range(8): u = -L / 2 + .2 + i * (L - .4) / 7; chain(N, (u, y, .91), (u, y * .93, sag(u) + .03), pitch=.075)
         P = [(-L / 2 + .05 + i * (L - .1) / 9, y * .93, sag(-L / 2 + .05 + i * (L - .1) / 9) + .02) for i in range(10)]; [chain(N, a, b, pitch=.075) for a, b in zip(P, P[1:])]
-    for i in range(m if low else 11): u = -L / 2 + .16 + i * (L - .32) / ((m if low else 11) - 1); box(N, TIMBER, (.115, W - .02, .075), (u, 0, sag(u) - .04), .008, steps=1)
+    for i in range(m if low else 11): u = -L / 2 + .16 + i * (L - .32) / ((m if low else 11) - 1); box(N, WEATHERED, (.115, W - .02, .075), (u, 0, sag(u) - .04), .008, steps=1)
 MATNR["#8a7466"] = 21
 def stage():
     """Low box of timber with a ramp of steps, beside it a post with a rope. x = along the box"""
