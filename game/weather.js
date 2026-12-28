@@ -29,7 +29,7 @@ const WX = (() => {
   W.load = async () => { asked = Date.now(); try {
     const get = async q => { const r = await fetch('https://api.brightsky.dev/' + q + 'lat=50.241&lon=8.4', { credentials: 'omit', referrerPolicy: 'no-referrer' }); return r.ok ? r.json() : null; }, iso = h => new Date(Math.floor(asked / HOUR + h) * HOUR).toISOString().slice(0, 16) + 'Z';
     const [c, h] = await Promise.all([get('current_weather?'), get(`weather?date=${iso(-48)}&last_date=${iso(3)}&`)]), r = W.read(c, h, Date.now()); if (r) W.set(r); } catch (e) {} };
-  W.text = () => { const r = W.now(); return !W.auto ? '' : !r ? 'erfunden' : `${r.storm ? 'Gewitter' : r.flakes ? 'Schneefall' : r.rain ? 'Regen' : r.fog ? 'Nebel' : r.cloud > .8 ? 'bedeckt' : r.cloud > .3 ? 'wolkig' : 'klar'}, ${r.T.toFixed(0).replace('-0', '0')} °C (DWD, ${new Date(r.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr)`; };
+  W.text = () => { const r = W.now(); return !W.auto ? '' : !r ? tr('erfunden') : tr('{0}, {1} °C (DWD, {2} Uhr)', tr(r.storm ? 'Gewitter' : r.flakes ? 'Schneefall' : r.rain ? 'Regen' : r.fog ? 'Nebel' : r.cloud > .8 ? 'bedeckt' : r.cloud > .3 ? 'wolkig' : 'klar'), r.T.toFixed(0).replace('-0', '0'), new Date(r.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })); };
   // hands the real weather to the game. The first time it is simply there, later it changes slowly
   function follow(dt) {
     if (W.auto && SEA === SEA_AUTO && Date.now() - asked > 9e5) W.load();

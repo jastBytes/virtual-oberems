@@ -12,19 +12,19 @@ Recurring tasks are in the `Makefile`, `make` lists them. Use it instead of typi
 
 ```bash
 make play                          # play at http://localhost:8000
-make check                         # before every commit: syntax, names (TypeScript as a checker only), licences
+make check                         # before every commit: syntax, names (TypeScript as a checker only), translation, licences
 make test                          # all browser tests, two at a time (JOBS=2), installs what they need into .venv
-make test CASES="start sky"        # start bench bench_phone sky traffic roads missions models view views readme diag photo
+make test CASES="start sky"        # start bench bench_phone sky traffic roads missions models view views readme diag photo lang
 make test CHROME=/path/to/chrome   # use an installed Chrome
 make view X=-203 Z=-1              # pictures of one place, desktop and phone: tests/out/view_*.jpg. Optional LX LZ (look at), EYE, TOD, SEASON
 ```
 
 ## Conventions
 
-- Code, comments, identifiers and commit messages are in English. Everything the player reads is in German.
-- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, world, far, houses, gfx, fields, fx, places, stars, bus, ambient, birds, wild, weather, fire, game, bench`. Do not add modules, a bundler or a framework without asking. Files loaded by hand (`new Image`, `fetch`, `Worker`) go through `ver()`, which adds the checksum on the published page (`tools/stamp.py`); `TextureLoader` does it by itself. Two exceptions: `preview.js` is a worker of its own, started by the loader, and `diag.js` is loaded before the rest, only with `?diagnose`.
+- Code, comments, identifiers and commit messages are in English. Everything the player reads is written in German and goes through `tr('…')` (texts in `index.html` are found by themselves); its English version stands in `game/en.js` under the German text. Join sentences with `{0}`, not with `+`. Names that are also keys, such as stamps in the save, are translated only where they are shown. Painted signs and names of streets, fields and hills stay German. `make lang` and the `lang` test find what is missing.
+- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, world, far, houses, gfx, fields, fx, places, stars, bus, ambient, birds, wild, weather, fire, game, bench`. Do not add modules, a bundler or a framework without asking. Files loaded by hand (`new Image`, `fetch`, `Worker`) go through `ver()`, which adds the checksum on the published page (`tools/stamp.py`); `TextureLoader` does it by itself. Three exceptions: `en.js` is loaded first, only for English, `preview.js` is a worker of its own, started by the loader, and `diag.js` is loaded before the rest, only with `?diagnose`.
 - The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
-- The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`), and the game must work without an answer. Fonts and libraries are in the repo.
+- The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`) and „Privacy“ in `game/en.js`, and the game must work without an answer. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal` (the former name of the game, do not rename it). Old saves must keep working. Reads and writes stay in try/catch.
 - Tests run with the saver graphics, because CI has no graphics card. Use `page(..., full=True)` or `quality(1)` / `quality(2)` only where the picture itself is tested, with a small window. A new case also needs a place in the matrix of `.github/workflows/test.yml`.
 - Release notes are made of the titles and labels of the pull requests (`.github/release.yml`). Give each one a title that says what changes, and one of the labels `enhancement`, `bug` or `documentation`. After publishing, `tools/draft_release.sh` updates the draft of the next release; the maintainer publishes it.
@@ -65,7 +65,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 
 ## Data and licences
 
-- Every new source goes into three places: `CREDITS.md`, the credits page in `game/index.html` (`#credits`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
+- Every new source goes into three places: `CREDITS.md`, the credits page in both languages (`#credits` in `game/index.html`, `EN_CREDITS` in `game/en.js`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
 - `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
 - Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
 - No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.

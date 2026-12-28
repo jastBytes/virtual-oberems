@@ -5,13 +5,13 @@
   let st = null; try { st = JSON.parse(sessionStorage.getItem(K)); } catch (e) {}
   const put = () => { try { sessionStorage.setItem(K, JSON.stringify(st)); return true; } catch (e) { return false; } }, quit = () => { sessionStorage.removeItem(K); location.reload(); };
   const show = (title, text, go, stop) => { $('bench').classList.remove('off'); $('beH').textContent = title; $('beP').textContent = text; $('beGo').classList.toggle('off', !go); $('beGo').textContent = go || ''; $('beX').textContent = stop; };
-  $('bBench').onclick = () => { $('menu').classList.add('off'); $('beDev').classList.remove('off'); show('Leistung messen', 'Dauert drei bis vier Minuten. Das Spiel lädt dabei neu und misst alle Grafikstufen und den Sparmodus. Eine laufende Mission geht verloren, Stempel und Bestzeiten bleiben. Bitte Bildschirm anlassen und nichts anderes öffnen. Der Bericht bleibt auf deinem Gerät, bis du ihn selbst weitergibst.', 'Messen', 'Zurück'); };
+  $('bBench').onclick = () => { $('menu').classList.add('off'); $('beDev').classList.remove('off'); show(tr('Leistung messen'), tr('Dauert drei bis vier Minuten. Das Spiel lädt dabei neu und misst alle Grafikstufen und den Sparmodus. Eine laufende Mission geht verloren, Stempel und Bestzeiten bleiben. Bitte Bildschirm anlassen und nichts anderes öffnen. Der Bericht bleibt auf deinem Gerät, bis du ihn selbst weitergibst.'), tr('Messen'), tr('Zurück')); };
   $('beDev').onkeydown = e => e.stopPropagation(); // otherwise the game takes the letters as commands
   $('beX').onclick = () => { if (st) return quit(); $('bench').classList.add('off'); $('menu').classList.remove('off'); };
   $('beGo').onclick = async () => {
-    if (st) { const a = $('beT'); let ok = true; try { await navigator.clipboard.writeText(a.value); } catch (e) { a.focus(); a.select(); ok = document.execCommand('copy'); } $('beGo').textContent = ok ? 'Kopiert' : 'Bitte von Hand kopieren'; return; }
+    if (st) { const a = $('beT'); let ok = true; try { await navigator.clipboard.writeText(a.value); } catch (e) { a.focus(); a.select(); ok = document.execCommand('copy'); } $('beGo').textContent = tr(ok ? 'Kopiert' : 'Bitte von Hand kopieren'); return; }
     st = { dev: $('beDev').value.trim(), todo: ['full', 'lite'], runs: [], game: `Modus ${LOOK[LITE ? 'lite' : 'full']}, Grafik ${QN[S.eco ? 0 : S.q]}, Effekte ${fxOn ? 'an' : 'aus'}, Auflösung x${+R.getPixelRatio().toFixed(2)}, Sichtweite ${viewDist()} m${S.vd ? ' (fest)' : ''}, ${fa.toFixed(1)} ms/Bild` };
-    if (put()) location.reload(); else { st = null; $('beP').textContent = 'Geht hier nicht: Der Browser erlaubt der Seite keinen Speicher.'; }
+    if (put()) location.reload(); else { st = null; $('beP').textContent = tr('Geht hier nicht: Der Browser erlaubt der Seite keinen Speicher.'); }
   };
 
   // Places: u = seconds since the start of the scene. The path is the same on every device
@@ -46,25 +46,25 @@
 
   const report = info => ['Virtual Oberems Leistungsbericht 4, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + (BUILD || 'lokal') + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, Auflösung und Sichtweite je Stufe fest',
     ...st.runs.flatMap(r => ['', `Modus ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.load2 ? ['Belastungstest: ' + r.load2] : []), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
-  const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show('Messung fertig', 'Bericht kopieren und einfügen, wo du ihn brauchst.', 'Kopieren', 'Zurück zum Spiel'); };
+  const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show(tr('Messung fertig'), tr('Bericht kopieren und einfügen, wo du ihn brauchst.'), tr('Kopieren'), tr('Zurück zum Spiel')); };
 
   async function run() {
     window.__hold = 1; addEventListener('keydown', e => e.stopImmediatePropagation(), true); addEventListener('webglcontextlost', e => e.stopPropagation(), true); /* game.js would save the borrowed stamps; cell() notes the loss */ $('start').classList.add('off'); if (st.text) return finish();
     const next = async r => { st.runs.push(r); delete st.at; st.todo.shift(); if (!st.todo.length) st.text = report(await device()); put(); if (st.todo.length) location.reload(); else finish(); };
     const look = st.todo[0]; if (st.at) return next(Object.assign(st.at, { err: 'Seite neu geladen oder abgestürzt bei ' + st.at.now })); // the page died while measuring: note it and go on with the next look
     if ((look === 'lite') !== LITE) return next({ look, cells: [], err: 'Der Modus startet auf diesem Gerät nicht' });
-    const r = st.at = { look, cells: [], now: 'Vorbereitung', load: +(now() / 1000).toFixed(1) }; put(); $('bench').classList.add('run'); show('Messung läuft', 'Vorbereitung …', '', 'Abbrechen');
+    const r = st.at = { look, cells: [], now: 'Vorbereitung', load: +(now() / 1000).toFixed(1) }; put(); $('bench').classList.add('run'); show(tr('Messung läuft'), tr('Vorbereitung …'), '', tr('Abbrechen'));
     try { await navigator.wakeLock.request('screen'); } catch (e) {}
     try {
       let hid = false; document.addEventListener('visibilitychange', () => { hid = true; }); const w = now(); while (now() - w < 1000 || !PHOTO.ok && now() - w < 15000) await frame(); // shaders and the ground picture come a little later
       const G = []; let a = await frame(); for (let i = 0; i < 30; i++) { const t = await frame(); G.push(t - a); a = t; } G.sort((x, y) => x - y); r.hz = Math.round(1000 / G[15]);
       endTitle(); playing = true; paused = false; live = false; $('ui').classList.remove('off'); R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])) }; delete S.vd; // only in memory: no stamps are collected on the way, the page reloads afterwards
       const top = LITE ? 0 : 2, qs = LITE ? [[0, 0]] : touch ? [[2, 1], [1, 1], [1, 0], [0, 0]] : [[2, 1], [2, 0], [1, 0], [0, 0]], full = 4 * Object.keys(PLACE).length, p0 = PI0, v0 = VI0; let n = st.runs.length * full; // the first level is the most the automatic can reach: finest resolution, widest view
-      for (const [q, most] of qs) { pi = most ? PR.length - 1 : p0; vi = most ? VD.length - 1 : v0; let ready = await shaders(q); quality(q); const name = QN[q] + (most ? ' voll' : '') + (q === 2 && !fxOn ? ' (ohne Effekte)' : '');
-        for (const p in PLACE) { r.now = name + ', ' + p; put(); $('beP').textContent = `${++n} von ${full + Object.keys(PLACE).length}: Modus ${LOOK[look]}, Grafik ${name}, ${p}`; let c; do { hid = false; c = await cell(p); } while (hid); c[11] = Math.max(c[11], Math.round(ready)); ready = 0; r.cells.push([name, ...c]); } }
+      for (const [q, most] of qs) { pi = most ? PR.length - 1 : p0; vi = most ? VD.length - 1 : v0; let ready = await shaders(q); quality(q); const label = t => t(QN[q]) + (most ? t(' voll') : '') + (q === 2 && !fxOn ? t(' (ohne Effekte)') : ''), name = label(s => s); // the report stays German, so that reports can be compared
+        for (const p in PLACE) { r.now = name + ', ' + p; put(); $('beP').textContent = tr('{0} von {1}: Modus {2}, Grafik {3}, {4}', ++n, full + Object.keys(PLACE).length, tr(LOOK[look]), label(tr), tr(p)); let c; do { hid = false; c = await cell(p); } while (hid); c[11] = Math.max(c[11], Math.round(ready)); ready = 0; r.cells.push([name, ...c]); } }
       const goal = window.__benchGoal || .93 * Math.min(60, r.hz), hold = Math.min(60, r.hz), gl = R.getContext(), side = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); pi = PR.length - 1; vi = VD.length - 1; quality(top);
       const gw = $('gl').width, gh = $('gl').height, l = await ramp(async f => { const k = Math.sqrt(f); if (gw * gh * f > 16e6 || Math.max(gw, gh) * k > side) return 0; // more than 16 million pixels could use up the memory
-        r.now = 'Belastungstest x' + f; put(); $('beP').textContent = `Modus ${LOOK[look]}, Belastungstest: ${f}-fache Pixelzahl`; R.setPixelRatio(PR[pi] * k); size(); if (gl.drawingBufferWidth !== $('gl').width || gl.drawingBufferHeight !== $('gl').height) return 0;
+        r.now = 'Belastungstest x' + f; put(); $('beP').textContent = tr('Modus {0}, Belastungstest: {1}-fache Pixelzahl', tr(LOOK[look]), f); R.setPixelRatio(PR[pi] * k); size(); if (gl.drawingBufferWidth !== $('gl').width || gl.drawingBufferHeight !== $('gl').height) return 0;
         let c; do { hid = false; c = await cell('Regen'); } while (hid); r.cells.push(['Last x' + f, ...c]); return c[1]; }, r.cells.find(c => c[1] === 'Regen')[2], goal);
       r.load2 = !l.f ? `schon die höchste Stufe schafft bei Regen keine ${hold} Bilder/s` : `hält ${hold} Bilder/s bis zur ${l.f}-fachen Pixelzahl der höchsten Stufe` + (l.end ? ' (mindestens, mehr Pixel lässt der Test nicht zu)' : '');
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);

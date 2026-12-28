@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping! German is welcome in issues and pull requests. Code, comments and commit messages are in English, everything the player reads is in German.
+Thank you for helping! German is welcome in issues and pull requests. Code, comments and commit messages are in English, everything the player reads is in German, with an English version in `game/en.js` (`make lang` names what is missing).
 
 *Nur etwas melden oder vorschlagen? Dafür gibt es [Formulare auf Deutsch](https://github.com/jastBytes/virtual-oberems/issues/new/choose), programmieren muss man dafür nicht können.*
 
