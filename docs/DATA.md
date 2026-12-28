@@ -87,7 +87,7 @@ python3 ../build.py                # and so on
 
 **Sources looked at without result (December 2026).** No free photos of further houses on Wikimedia Commons or Panoramax, hardly any building tags in OpenStreetMap, no textured 3D mesh, LoD3 or older aerial photos among the open data found for Hesse. The state monument list and KuLaDig (mills at Mühlweg 1 and 16a) could not be read by script.
 
-**Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture.
+**Brunnenplatz.** That the whole square, the lane to the south and the yard on the east side are cobbled is local knowledge. The outline (`COBBLE` in `world.js`) follows the house fronts, the pattern is a stock texture. The signpost "CAROMB 944km" in front of the tree follows a photo by the maintainer: text, shape and place of the posts are measured, size and height above the ground estimated, the back is invented.
 
 **Surface of tracks.** It comes from OpenStreetMap. Where that has none, `LOCAL` in `routes.py` adds local knowledge: the track from the car park on Heuweg along the meadow to Hauptstraße is asphalt.
 
