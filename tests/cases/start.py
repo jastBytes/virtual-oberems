@@ -146,8 +146,10 @@ AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('selQ').value, $('qT').te
 E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
 E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('selQ').value === '1' && $('qT').textContent === 'automatisch gesenkt'"), E(AUTO))
 E("for (let i = 0; i < 4000 && PR[pi] > .7; i++) adapt(40); for (let i = 0; i < 149; i++) adapt(20)"); check("lowest resolution is enough: no saver level", E("ql === 1 && pi === 0 && !S.eco"), E(AUTO))
-E("for (let i = 0; i < 4000; i++) adapt(40); draw()"); check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
-E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
+E("window.SHD = () => new Set(R.info.programs); for (let i = 0; i < 4000; i++) adapt(40)"); check("the change waits for its shaders", E("busy && ql === 1")); pg.wait_for_function("!busy", timeout=60000)
+E("window.P0 = SHD(); draw()"); got = E("R.info.programs.filter(p => !P0.has(p)).length"); check("the first picture after it needs hardly any new shader", got <= 2, got)
+check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
+E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); pg.wait_for_function("!busy", timeout=60000); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
 
 E("quality(0)")
 
@@ -299,3 +301,17 @@ pub.reload(); pub.wait_for_function("!document.getElementById('go').disabled && 
 seen = [u.rsplit("/", 1)[1].partition("?v=") for u in seen if u.startswith("http://127.0.0.1")]; bad = [n for n, _, v in seen if (ROOT / "game" / n).suffix not in (".html", ".woff2", ".ico") and n not in ("three-r188.js", "icon-192.png") and v != hashlib.sha256((ROOT / "game" / n).read_bytes()).hexdigest()[:8]]
 check("published page: names its commit", pub.evaluate("[BUILD, ...[...document.querySelectorAll('.build')].map(e => e.textContent)]") == ["0123456"] * 3)
 check("published page: every file has its checksum in the address", len(seen) > 50 and not bad, [len(seen), bad])
+
+# A new version while the game is open: only another checksum counts, a new commit alone does not. Then the player is asked and comes back to the same place
+off = "['mNew', 'sNew'].map(i => $(i).classList.contains('off'))"; ask = lambda: pub.evaluate("(newT = -1e9, newer())")
+html = stamp(ROOT / "game", "fedcba9876543210"); ask(); check("new version: nothing to load after a commit without changes to the game", pub.evaluate(off) == [True, True])
+html = html.replace('"index.html":"', '"index.html":"x'); pub.evaluate("newer()"); check("new version: not asked again within 5 minutes", pub.evaluate(off) == [True, True])
+pub.evaluate("$('go').click()"); ask(); check("new version: buttons and a message", pub.evaluate(off) == [False, False] and "neue Version" in pub.inner_text("#msg"), pub.inner_text("#msg"))
+pub.evaluate("[P.x, P.z] = spot([-119, 6], .6, .3); menu()")
+for name, w, h in (("desktop", 960, 600), ("tall", 360, 740), ("small", 320, 568), ("low", 568, 320)):
+    pub.set_viewport_size({"width": w, "height": h}); pub.screenshot(path=str(OUT / f"new_{name}.jpg"), type="jpeg")
+    check(f"new version: head and tabs of the menu fit, {name}", pub.evaluate("(() => { const c = $('menu').firstElementChild.getBoundingClientRect(); return [...document.querySelectorAll('#mHead button, #mTabs button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right && r.bottom <= c.bottom && b.scrollWidth <= b.clientWidth + 1; }); })()"))
+at = pub.evaluate("[P.x, P.z]")
+with pub.expect_navigation(timeout=60000): pub.evaluate("$('mNew').click()")
+pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
+check("new version: loaded, at the same place", pub.evaluate("[BUILD, Math.hypot(P.x - %f, P.z - %f) < 2]" % tuple(at)) == ["fedcba9", True], [at, pub.evaluate("[P.x, P.z]")])
