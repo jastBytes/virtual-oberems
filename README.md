@@ -38,6 +38,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
 - Tiere, die rund um Oberems wirklich gesehen wurden: Kraniche auf dem Zug, Buntspecht, Eichhörnchen und in der Dämmerung ein Fuchs
+- Flugzeuge, die in Frankfurt landen oder starten, je nach Wind in die eine oder andere Richtung, mit Lichtern in der Nacht und einem Grollen, das ihnen hinterherhinkt. Hoch oben ab und zu eines mit Kondensstreifen
 - Rauch über den Schornsteinen, wenn es kalt ist
 - Echte Uhrzeit mit Sonne, Mond, Sternen und Planeten am richtigen Platz
 - Jahreszeiten nach Datum, Regen mit nassen, spiegelnden Straßen oder Schnee auf Wunsch
@@ -114,6 +115,7 @@ make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 - Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
 - Der Busfahrplan hat den Stand vom Dezember 2026, mit eigenen Zeiten für Samstage und für Sonn- und Feiertage. Werktags gelten die Zeiten eines Schultags, in den Ferien weichen sie ab. Es fahren höchstens zwei Busse gleichzeitig.
+- Die Flugzeuge sind keine echten Flüge. Dass Frankfurt meist nach Westen startet und landet, bei Ostwind andersherum, und von 23 bis 5 Uhr ruht, stimmt. Wege, Höhen und Zeiten über Oberems sind angenommen, und sie sind größer gezeichnet, als man sie sehen würde.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
 
 ## Fehler melden und mitmachen
