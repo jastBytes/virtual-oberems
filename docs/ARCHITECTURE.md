@@ -32,7 +32,7 @@
 | `cars.bin`, `car_*.bin` | Vehicles without pictures, made by `tools/models/blender/`: from a few metres on and far away; each one close up with its cabin, loaded when needed |
 | `people.bin`, `people0-10.webp` | People, made by `tools/models/` |
 | `animals.bin` | Birds, fox and squirrel with vertex colours, made by `tools/models/animals.py` |
-| `street.bin` | Lantern, lamp on a mast, crossing light, sign of the bus stops, traffic signs, wells and street furniture with vertex colours (`streetGeo` in `models.js`, the last three by way of `prop`, which joins them into few meshes), built in Blender by `tools/models/street.py` (`make street`); phones use the simple ones (`_s`) |
+| `street.bin` | Lantern, lamp on a mast, crossing light, sign of the bus stops, traffic signs, wells, street furniture and the devices of the playgrounds with vertex colours (`streetGeo` in `models.js`, the last four by way of `prop`, which joins them into few meshes), built in Blender by `tools/models/street.py` (`make street`); phones use the simple ones (`_s`) |
 | `props.bin` | Benches, picnic table, eight rocks and things for the gardens with vertex colours (`prop` and `rockIn` in `models.js`), made by `tools/models/props.py`; phones use the simple ones (`_s`) |
 | `map.jpg`, `n*.jpg`, `p*.jpg`, `s*.jpg`, `l*.jpg`, `v.jpg` | Painted ground: overview, four tiles in the north, eight in the middle, four in the south, four at the Limes, detail of the village |
 | `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds. `mat_d_s.webp`, `mat_n_s.webp`: the materials in half size for phones and economy mode |

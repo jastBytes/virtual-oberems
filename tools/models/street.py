@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Street lamps, pedestrian crossing lights, bus stop signs, wells and street furniture, built in Blender -> game/street.bin: vertex colours, no pictures, no foreign models. Sources of the measures are in README.md.
+"""Street lamps, pedestrian crossing lights, bus stop signs, wells, street furniture and playgrounds, built in Blender -> game/street.bin: vertex colours, no pictures, no foreign models. Sources of the measures are in README.md.
 make street, or: python3 street.py <out file> [file.blend]      needs: pip install bpy numpy scipy meshoptimizer (bpy is Blender as a Python package, 5.3 wants Python 3.13)
 
 Built in the axes of Blender: metres, z up, front = -y. In the game: y up, front = +z, everything stands on y = 0. Names ending in _s have few triangles, for phones. Same file layout as animals.bin.
 foot, pole: mast for about 4 m; footL, poleL: for about 6.5 m. The foot with the door is FOOT high and keeps its size, the pole above has height 1, the game stretches it. head, light: y = 0 is the top of the mast, the light looks to +z.
 signal: cars see +x, people across the road +z, the pavement is at -z.
 stop: sign of a bus stop, its front looks to +z, the board is at -x. The game puts the printed faces and sheets on it (places.js), stopGlass lies in front of the sheets.
-sign..: posts with the bare plates of traffic signs. trough, well6, wellBox and the furniture: the game puts them down with prop(), their colours carry the number of the material (MATNR). ..Water and booksGlass are meshes of their own."""
+sign..: posts with the bare plates of traffic signs. trough, well6, wellBox, the furniture and the devices of the playgrounds: the game puts them down with prop(), their colours carry the number of the material (MATNR). ..Water and booksGlass are meshes of their own."""
 import math, pathlib, sys
 from math import cos, pi, radians, sin
 import bpy, bmesh  # bpy first, it brings the others
@@ -446,10 +446,220 @@ def signs():
     tubePost("signZone", 0, 2.86); [panel("signZone", S(.84, .84), 2.42, .04, (0,), b) for b in (False, True)]
     for x in (-.42, .42): tubePost("signTown", x, 1.96)
     [panel("signTown", S(1.26, .84), 1.52, .04, (-.42, .42), b) for b in (False, True)]
+# ---- playgrounds: devices after one photo each (website of the municipality), measured from the solved camera and checked with the orthophoto, see README.md. Sides that the photo does not show are guesses
+BLU, RED2, YEL, YOLK, ORANGE, SAIL, WPIPE, DECK, RUBBER, TIMBER, TIMBER2, PINK, COLD, GREEN = "#1f55c4", "#d8301c", "#dca010", "#f2b713", "#cf4a2a", "#3140b4", "#d8cbc8", "#5a5048", "#23262a", "#7d6b58", "#574a3f", "#c9b2a8", "#3c5a72", "#1f4a3c"
+MATNR.update({**dict.fromkeys((BLU, RED2, YEL, YOLK, ORANGE, SAIL, WPIPE, RUBBER, PINK, COLD, GREEN, ZINC, DARK, DECK, TIMBER, TIMBER2, "#a83a48", "#969da1"), 21)})  # the picture of wood shows planks, wrong for logs and narrow boards
+RZ = lambda a: Matrix.Rotation(a, 4, "Z")
+def prism(N, colour, P, z0, z1, M=None):
+    """Outline P = (x, y) from z0 to z1"""
+    bm = bmesh.new(); A, B = [[bm.verts.new((x, y, z)) for x, y in P] for z in (z0, z1)]; bm.faces.new(A[::-1]); bm.faces.new(B)
+    for i in range(len(P)): bm.faces.new((A[i - 1], A[i], B[i], B[i - 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, colour, M)
+def grid(N, colour, rows, close=True, M=None):
+    """Skin over rows of points, closed around and at both ends"""
+    bm = bmesh.new(); R = [[bm.verts.new(p) for p in r] for r in rows]; n = len(R[0])
+    for a, b in zip(R, R[1:]):
+        for i in range(n if close else n - 1): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    if close: bm.faces.new(R[0][::-1]); bm.faces.new(R[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, colour, M)
+def mast4(N, colour, x, y, top, cap=None):
+    """Square post of 95 mm with a groove along each side"""
+    h, g, d = .0475, .007, .012; P = [(-h, -h), (h, -h), (h, h), (-h, h)] if low else [(c * u - s * v, s * u + c * v) for c, s in ((1, 0), (0, 1), (-1, 0), (0, -1)) for u, v in ((-h, -h), (-g, -h), (-g, d - h), (g, d - h), (g, -h))]
+    prism(N, colour, P, -.6, top, AT(x, y, 0))
+    if cap: box(N, cap, (.106, .106, .022), (x, y, top + .008), .004, None, 1); lathe(N, cap, [(.066, .018), (.03, .036), (.024, .05), (0, .052)], 4, AT(x, y, top))
+def chain(N, a, b, colour=ZINC, pitch=.05, w=.013):
+    """Links by turns lengthways and across, for phones a thin rod"""
+    a, b = Vector(a), Vector(b)
+    if low: return rod(N, colour, a, b, .006, 3)
+    L = (b - a).length; n = max(1, round(L / pitch)); M = AT(*a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4(); r = .0042; bm = bmesh.new(); h = L / n / 2 + r * 1.6
+    for k in range(n):
+        T = AT(0, 0, (k + .5) * L / n) @ RZ(pi / 2 * (k % 2)); rows = []
+        for u, v in ((-w, -h * .55), (0, -h), (w, -h * .55), (w, h * .55), (0, h), (-w, h * .55)):
+            q = Vector((u, 0, v)).normalized(); rows.append([bm.verts.new(T @ Vector((u + q.x * o, y, v + q.z * o))) for o, y in ((r, 0), (-r, r), (-r, -r))])
+        for i in range(6):
+            for j in range(3): bm.faces.new((rows[i][j], rows[i][(j + 1) % 3], rows[i - 1][(j + 1) % 3], rows[i - 1][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, colour, M)
+def pagoda(N, colour, z):
+    """Square roof of plastic, curved like a tent, with grooves that run together at the top. z = eaves"""
+    W, Q = .72, [(.93, -.085), (1, -.02), (.985, .0), (.84, .035), (.7, .075), (.57, .13), (.46, .2), (.36, .285), (.275, .375), (.21, .46), (.175, .53), (.165, .55)]; n = 4 if low else 20
+    if low: Q = Q[:2] + Q[3::2]
+    rows = [[(c * u - s * v, s * u + c * v, z + h) for c, s in ((1, 0), (0, 1), (-1, 0), (0, -1)) for i in range(n) for t in [i / n * 2 - 1] for v in [-w * W + (.011 * min(1, w * 1.6) if not low and i % 4 == 2 and k > 2 else 0)] for u in [t * w * W]] for k, (w, h) in enumerate(Q)]
+    grid(N, colour, rows); lathe(N, colour, [(.045, .54), (.042, .62), (.036, .655), (.02, .675), (0, .68)], seg(14), AT(0, 0, z))
+def roofed(N, colour, x, y, z):
+    n = len(MODEL.get(N + ("_s" if low else ""), ())); pagoda(N, colour, z)
+    for o in MODEL[N + ("_s" if low else "")][n:]: o.matrix_world = AT(x, y, 0) @ o.matrix_world
+def platform(N, colour, x, y, D, g=.94):
+    """Floor of one bay, around it beams between the posts"""
+    box(N, DECK, (g - .02, g - .02, .03), (x, y, D - .015), .004, steps=1)
+    for s in (-1, 1): box(N, colour, (g - .09, .06, .12), (x, y + s * g / 2, D - .09), .006, steps=1); box(N, colour, (.06, g - .09, .12), (x + s * g / 2, y, D - .09), .006, steps=1)
+def screen(N, colour, M, frame_=None):
+    """Plastic board between two posts with five slots. M: middle of the bay at the height of the floor, outside = -y"""
+    w, z0, z1 = .84, .05, .7; S = [(-.3, .3, .5), (-.155, .19, .6), (0, .1, .68), (.155, .19, .6), (.3, .3, .5)]; h = .026
+    if low: box(N, colour, (w, .03, z1 - z0), (0, 0, (z0 + z1) / 2), 0, M)
+    else:
+        x = -w / 2
+        for u, a, b in [*S, (w / 2 + h, 0, 0)]:
+            box(N, colour, (u - h - x, .03, z1 - z0), ((u - h + x) / 2, 0, (z0 + z1) / 2), 0, M); x = u + h
+            if a: box(N, colour, (2 * h, .03, a - z0), (u, 0, (a + z0) / 2), 0, M); box(N, colour, (2 * h, .03, z1 - b), (u, 0, (b + z1) / 2), 0, M)
+    if frame_:
+        for z in (.05, .71):
+            box(N, frame_, (.94, .03, .055), (0, -.055, z), .006, M, 1)
+            if not low: [lathe(N, DARK, [(.014, 0), (.012, .006), (0, .009)], 8, M @ AT(u, -.07, z) @ FRONT) for u in (-.43, -.33, 0, .33, .43)]
+def arch(N, colour, M):
+    """Board with an opening at the top of the slide"""
+    n = 8 if low else 20; out, inn = [], []
+    for i in range(n + 1):
+        t = pi * i / n; out.append((.42 * cos(t) if .25 < i / n < .75 else .42 * (1 if i < n / 2 else -1), .6 + .33 * sin(t))); k = 1 + .25 * (1 - sin(t)); inn.append((.21 * k * cos(t), .52 + .28 * sin(t)))
+    out = [(.42, 0), *out, (-.42, 0)]; inn = [(.31, .0), *inn, (-.31, .0)]; bm = bmesh.new(); F, G = [[[bm.verts.new((x, y, z)) for x, z in L] for y in (-.022, .022)] for L in (out, inn)]
+    for i in range(len(out) - 1):
+        for q in ((F[0][i], F[0][i + 1], G[0][i + 1], G[0][i]), (F[1][i], G[1][i], G[1][i + 1], F[1][i + 1]), (F[0][i], F[1][i], F[1][i + 1], F[0][i + 1]), (G[0][i], G[0][i + 1], G[1][i + 1], G[1][i])): bm.faces.new(q)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, colour, M)
+def slide(N, colour, D, M, L=2.55):
+    """Plastic slide in a wave from the floor D above the ground, runs towards -y"""
+    arch(N, colour, M @ AT(0, 0, D)); K = [(0, 0, .3), (.12, .01, .27), (.3, .1, .22), (.55, .3, .17), (.85, .53, .16), (1.15, .75, .16), (1.4, .93, .16), (1.6, 1.03, .16), (1.85, 1.08, .15), (2.15, 1.11, .13), (2.45, 1.13, .1), (2.55, 1.17, .07)]; k = (D - .27) / 1.11
+    if low: K = K[:1] + K[2::2] + K[-1:]
+    X = [(-.31, -.1), (-.31, .8), (-.295, 1), (-.27, 1), (-.24, .6), (-.2, .12), (-.1, 0), (.1, 0), (.2, .12), (.24, .6), (.27, 1), (.295, 1), (.31, .8), (.31, -.1)]
+    if low: X = [X[i] for i in (0, 2, 5, 8, 11, 13)]
+    grid(N, colour, [[(x, -s * L / 2.55, D - d * k + (h * w if h > 0 else -.07)) for x, h in X] for s, d, w in K], True, M)
+    box(N, colour, (.5, .42, .5), (0, -L + .33, .0), .03, M, 2, lambda p: p.z > 0 and setattr(p, "y", p.y + (.1 if p.y > -L + .33 else -.04)))
+def rungs(N, M, D, w=.94):
+    """Three bars between two posts, held by light clamps"""
+    for z in (.36, .71, 1.07):
+        rod(N, STEEL, M @ Vector((-w / 2 + .05, -.055, D - z)), M @ Vector((w / 2 - .05, -.055, D - z)), .017, 6 if low else 10)
+        for s in (-1, 1): box(N, PINK, (.045, .022, .15), (s * (w / 2 - .01), -.056, D - z), .01, M, 2)
+def hoop(N, M, D):
+    """Steel hoop as a gate between two posts, with a handrail to each"""
+    T = lambda P, r=.019: tube(N, ZINC, [M @ Vector(p) for p in P], r, 6 if low else 10)
+    n = 5 if low else 10; T([(-.17, 0, D - .03), *[(-.17 * cos(pi * i / n), 0, D + .74 + .17 * sin(pi * i / n)) for i in range(n + 1)], (.17, 0, D - .03)])
+    for s in (-1, 1): T([(s * .26, 0, D - .03), (s * .26, 0, D + .69)], .015); T([(s * .45, 0, D + .7), (s * .16, 0, D + .7)], .015)
+def hoist(N, M, D, wheel=None, rails=True):
+    """Two rails above the floor, in their middle the pulley with a chain down to a wheel near the ground"""
+    for z in (.62, .74): box(N, ZINC, (.86, .03, .042), (0, 0, D + z), .004, M, 1)
+    if not rails: return
+    box(N, ZINC, (.12, .07, .19), (-.06, -.01, D + .68), .008, M, 1); box(N, ZINC, (.86, .03, .045), (0, 0, D - .93), .004, M, 1)
+    for s in (-1, 1): chain(N, M @ Vector((-.06 + s * .018, -.03, D + .6)), M @ Vector((-.06 + s * .012, -.03, D - .93)), pitch=.1)
+    chain(N, M @ Vector((-.06, -.03, D - .95)), M @ Vector((-.05, -.03, .02)), pitch=.1)
+    if wheel: lathe(N, wheel, [(.075, 0), (.08, .008), (.08, .02), (.07, .028), (.03, .03), (0, .03)], seg(20), M @ AT(-.1, -.012, D - .93) @ FRONT); low or lathe(N, DARK, [(.02, .03), (.018, .05), (0, .052)], 10, M @ AT(-.1, -.012, D - .93) @ FRONT)
+def towerA():
+    """Frankfurter Straße: nine blue posts, four bays, a roof over the one behind on the right. x = along the front, y = away from it"""
+    N, g, D = "towerA", .94, 1.42; F = lambda x, y, a: AT(x, y, 0) @ RZ(a)  # side whose outside looks to -y turned by a
+    for i in range(3):
+        for j in range(3): roof = i and j; mast4(N, BLU, (i - 1) * g, (j - 1) * g, D + (1.5 if roof else .93), None if roof else YOLK)
+    for x in (-.5, .5):
+        for y in (-.5, .5): platform(N, BLU, x * g, y * g, D)
+    roofed(N, BLU, .5 * g, .5 * g, D + 1.56)
+    hoist(N, F(-.5 * g, -g, 0), D, RED); hoop(N, F(.5 * g, -g, 0), D); rungs(N, F(.5 * g, -g, 0), D)
+    hoist(N, F(-g, -.5 * g, -pi / 2), D, RED); hoop(N, F(-g, .5 * g, -pi / 2), D); rungs(N, F(-g, .5 * g, -pi / 2), D)
+    hoist(N, F(g, -.5 * g, pi / 2), D, YOLK); screen(N, RED2, F(g, .5 * g, pi / 2) @ AT(0, 0, D)); hoist(N, F(-.5 * g, g, pi), D, rails=False)
+    slide(N, RED2, D, F(.5 * g, g, pi))
+    a, b = Vector((-.62, -.4, D - .12)), Vector((-1.2, -.52, .36)); rod(N, WPIPE, a, b, .062, seg(18)); lathe(N, RUBBER, [(.05, 0), (0, 0)], 10, AT(*b) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4() @ AT(0, 0, .002))  # pipe for sand
+    M = AT(.45, -.6, D + .16) @ Matrix.Rotation(.42, 4, "Y"); box(N, DECK, (.62, .16, .02), (0, 0, 0), 0, M); [box(N, DECK, (.62, .018, .1), (0, s * .08, .04), 0, M) for s in (-1, 1)]; box(N, TIMBER, (.2, .14, .12), (.3, -.6, D + .06), .006)  # channel for sand on a block
+    lathe(N, RUBBER, [(.07, D), (.1, D + .17), (.108, D + .175), (.095, D + .175), (.07, D + .05), (0, D + .05)], seg(18), AT(-.62, .25, 0))
+def towerB():
+    """Am Trieb: six yellow posts, two bays one behind the other, a roof over the front one, two slides in opposite directions from the one behind. How to get up is hidden in the photo and left out"""
+    N, g, D = "towerB", .94, 1.5; F = lambda x, y, a: AT(x, y, 0) @ RZ(a)
+    for i in (-.5, .5):
+        for j in range(3): mast4(N, YEL, i * g, (j - 1) * g, D + (1.42 if j < 2 else .92), None if j < 2 else YEL)
+    for y in (-.5, .5): platform(N, YEL, 0, y * g, D)
+    roofed(N, RED, 0, -.5 * g, D + 1.48)
+    for x, y, a in ((0, -g, 0), (.5 * g, -.5 * g, pi / 2), (-.5 * g, -.5 * g, -pi / 2), (0, g, pi)): screen(N, "#c8323a" if y < 0 else RED, F(x, y, a) @ AT(0, 0, D), YEL)
+    slide(N, RED, D, F(.5 * g, .5 * g, pi / 2), 2.4); slide(N, SAIL, D, F(-.5 * g, .5 * g, -pi / 2), 2.4)
+MATNR["#c8323a"] = 21
+def carousel():
+    """Roundabout: floor and seat inside a ring of steel tube"""
+    N = "carousel"; n = 16 if low else 40
+    for r, z, q in ((1, .12, .03), (1, .73, .024)): tube_ring(N, ZINC, r, z, q, n, 5 if low else 8)
+    lathe(N, DECK, [(0, .09), (.97, .09), (.97, .125), (0, .125)], n); lathe(N, "#b9a267", [(.62, .4), (.95, .4), (.95, .43), (.62, .43), (.62, .4)], n)
+    lathe(N, ZINC, [(.08, -.4), (.08, .7), (.07, .715), (0, .72)], seg(20))
+    for i in range(8): a = (i + .3) * pi / 4; rod(N, ZINC, (cos(a), sin(a), .12), (cos(a), sin(a), .73), .018, 6 if low else 10); rod(N, ZINC, (.6 * cos(a), .6 * sin(a), .385), (cos(a), sin(a), .385), .014, 5 if low else 8); low or rod(N, ZINC, (.62 * cos(a), .62 * sin(a), .12), (.62 * cos(a), .62 * sin(a), .4), .014, 8)
+MATNR["#b9a267"] = 21
+def tube_ring(N, colour, r, z, q, n, m):
+    bm = bmesh.new(); R = [[bm.verts.new(((r + q * cos(b)) * cos(a), (r + q * cos(b)) * sin(a), z + q * sin(b))) for b in [k * 2 * pi / m for k in range(m)]] for a in [i * 2 * pi / n for i in range(n)]]
+    for i in range(n):
+        for k in range(m): bm.faces.new((R[i - 1][k], R[i][k], R[i][(k + 1) % m], R[i - 1][(k + 1) % m]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, colour)
+def swing(N, W, S, Z, square):
+    """Two seats under a beam of the length W along x, legs S apart at the ground"""
+    n = 8 if low else 14
+    for x in (-W / 2, W / 2):
+        for s in (-1, 1):
+            a, b = Vector((x, s * S / 2, -.3)), Vector((x, s * .05, Z))
+            if square: M = AT(*a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4(); prism(N, ORANGE, [(u * .045, v * .045) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0, (b - a).length, M)
+            else: rod(N, ORANGE, a, b, .035, n)
+        if square: box(N, ZINC, (.1, .16, .2), (x, 0, Z - .06), .008, steps=1); box(N, RUBBER, (.11, .22, .015), (x, 0, Z + .005))
+        else: rod(N, ORANGE, (x, -S * .4, .42), (x, S * .4, .42), .02, n)
+    rod(N, ZINC if square else ORANGE, (-W / 2 - .02, 0, Z - .05), (W / 2 + .02, 0, Z - .05), .045, n)
+    for m in (-W / 4 + .03, W / 4 - .03):
+        for s in (-1, 1): rod(N, DARK, (m + s * .22, 0, Z - .13), (m + s * .22, 0, Z - .08), .014, 6); chain(N, (m + s * .22, 0, Z - .13), (m + s * .2, 0, .46), pitch=.09)
+        box(N, RUBBER, (.46, .17, .035), (m, 0, .44), .014)
+def coil(N, colour, r, z0, z1, turns, q=.011):
+    n = round(turns * (8 if low else 16)); tube(N, colour, [(r * cos(a), r * sin(a), z0 + (z1 - z0) * i / n) for i in range(n + 1) for a in [i * turns * 2 * pi / n]], q, 4 if low else 7)
+def rocker4():
+    """Four seats around a small table on one spring"""
+    N = "rocker4"; coil(N, COLD, .09, -.03, .33, 4.5, .013); lathe(N, "#74716c", [(.16, -.2), (.16, .0), (.14, .012), (0, .012)], seg(16)); octo = lambda r, z, h, c: lathe(N, c, [(r, z), (r, z + h)], 8)
+    octo(.2, .33, .025, TIMBER2); octo(.2, .375, .02, TIMBER2)
+    for i in range(4):
+        a = i * pi / 2 + .12; M = RZ(a); box(N, DARK, (.5, .05, .02), (.3, 0, .365), 0, M); lathe(N, TIMBER2, [(0, .385), (.13, .385), (.14, .395), (.135, .41), (0, .412)], 8 if low else 14, M @ AT(.46, 0, 0))
+        rod(N, TIMBER, M @ Vector((.12, .05, .39)), M @ Vector((.12, .05, .52)), .012, 5 if low else 8); box(N, "#c9828a", (.03, .055, .075), (.12, 0, .575), .012, M)
+    lathe(N, TIMBER2, [(0, .52), (.2, .52), (.205, .53), (.2, .54), (0, .54)], 8 if low else 18)
+MATNR["#c9828a"] = 21
+def butterfly():
+    """Yellow butterfly on a spring, the rider sits between the wings and looks to +x"""
+    N = "butterfly"; coil(N, YOLK, .085, -.03, .33, 5, .013); lathe(N, "#74716c", [(.15, -.2), (.15, 0), (.13, .012), (0, .012)], seg(16)); box(N, DARK, (.24, .2, .02), (0, 0, .34)); n = 12 if low else 24
+    def lobe(M, a, b, t):  # half a wing: flat, thicker at the rim, with a hollow
+        Q = [(0, .25), (.55, .2), (.72, .55), (.86, .95), (.96, .75), (1, 0)]; Q = [(r, h * t) for r, h in Q]; bm = bmesh.new()
+        for s in (-1, 1):
+            c = bm.verts.new((0, s * Q[0][1], 0)); R = [[bm.verts.new((a * r * cos(q), s * h, b * r * sin(q))) for q in [i * 2 * pi / n for i in range(n)]] for r, h in Q[1:]]
+            for i in range(n): bm.faces.new((c, R[0][i], R[0][i - 1]))
+            for p, q in zip(R, R[1:]):
+                for i in range(n): bm.faces.new((p[i - 1], p[i], q[i], q[i - 1]))
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, YOLK, M)
+    for s in (-1, 1):
+        T = AT(0, s * .15, 0) @ Matrix.Rotation(-s * .14, 4, "X")
+        for u in (-1, 1): lobe(T @ AT(u * .17, 0, .64) @ Matrix.Rotation(-u * .6, 4, "Y"), .2, .125, .03); lobe(T @ AT(u * .16, 0, .38) @ Matrix.Rotation(u * .5, 4, "Y"), .135, .15, .035)
+    box(N, YOLK, (.5, .2, .16), (0, 0, .43), .06, steps=3); box(N, RUBBER, (.26, .2, .03), (-.04, 0, .52), .012); lathe(N, YOLK, [(0, -.1), (.07, -.07), (.09, 0), (.07, .07), (0, .1)], seg(18), AT(.27, 0, .6)); rod(N, RED, (.16, -.24, .66), (.16, .24, .66), .015, 8)
+def wobble():
+    """Hanging bridge of planks between two logs, a rail of steel tube on each side. x = along the bridge"""
+    N, L, W = "wobble", 2.0, .86; m = 6 if low else 9
+    for s in (-1, 1):
+        y = s * W / 2; tube(N, "#969da1", bend([(-L / 2, y, -.4), (-L / 2, y, .94), (L / 2, y, .94), (L / 2, y, -.4)], .2, 3 if low else 8), .029, 8 if low else 14)
+        x = s * (L / 2 + .085); lathe(N, TIMBER, [(0, -.66), (.05, -.655), (.09, -.62), (.1, -.57), (.1, .57), (.09, .62), (.05, .655), (0, .66)], seg(20), AT(x, 0, .3) @ FRONT)
+        if not low: [lathe(N, "#8a7466", [(.024, 0), (.02, .008), (0, .012)], 10, AT(x + s * .098, y_, .3) @ Matrix.Rotation(s * pi / 2, 4, "Y")) for y_ in (-.48, -.38, 0, .38, .48)]
+        sag = lambda u: .3 - .1 * (1 - (2 * u / L) ** 2)
+        for i in range(8): u = -L / 2 + .2 + i * (L - .4) / 7; chain(N, (u, y, .91), (u, y * .93, sag(u) + .03), pitch=.075)
+        P = [(-L / 2 + .05 + i * (L - .1) / 9, y * .93, sag(-L / 2 + .05 + i * (L - .1) / 9) + .02) for i in range(10)]; [chain(N, a, b, pitch=.075) for a, b in zip(P, P[1:])]
+    for i in range(m if low else 11): u = -L / 2 + .16 + i * (L - .32) / ((m if low else 11) - 1); box(N, TIMBER, (.115, W - .02, .075), (u, 0, sag(u) - .04), .008, steps=1)
+MATNR["#8a7466"] = 21
+def stage():
+    """Low box of timber with a ramp of steps, beside it a post with a rope. x = along the box"""
+    N = "stage"; box(N, TIMBER2, (.98, .5, .3), (0, 0, .0), .01, steps=1); box(N, TIMBER, (1.02, .54, .03), (0, 0, .165), .006, steps=1)
+    for i in range(5): t = (i + .5) / 5; box(N, TIMBER2, (.09, .5, .05), (.5 + .4 * t, 0, .15 - .17 * t), .006, steps=1)
+    for s in (-1, 1): slab(N, TIMBER2, [(.49, .15), (.93, -.05), (.93, -.2), (.49, -.2)], s * .22 - .02, s * .22 + .02)
+    mast4(N, YEL, -.02, -.32, 1.05, YEL); P = [(.04, -.27, .93), (.07, -.2, .55), (.12, -.1, .19)]; tube(N, "#a83a48", P, .011, 4 if low else 8)
+def beam():
+    """Beam on a spring"""
+    N = "beam"; coil(N, YOLK, .1, -.03, .27, 4, .014); lathe(N, "#74716c", [(.17, -.2), (.17, 0), (.15, .012), (0, .012)], seg(16)); box(N, DARK, (.3, .2, .02), (0, 0, .275)); box(N, TIMBER2, (1.5, .2, .065), (0, 0, .32), .01, steps=1); box(N, TIMBER, (1.5, .22, .06), (0, 0, .383), .012, steps=1)
+def lattice():
+    """Garden screen, 1.8 m wide: interwoven boards, above them a curved top. x = along, a post at its left end"""
+    N = "lattice"; w = 1.76; top = lambda x: 1.42 + .13 * (1 - (2 * x / w) ** 2); box(N, TIMBER2, (.075, .075, 2.15), (-.95, 0, .85), .008, steps=1)
+    for s in (-1, 1): box(N, TIMBER2, (.045, .045, 1.35), (s * (w / 2 - .02), 0, .84))
+    n = 7 if low else 13
+    for i in range(n):
+        z = .2 + (i + .5) * 1.22 / n
+        for k in range(4 if not low else 1): x0 = -w / 2 + .02 + k * (w - .04) / (4 if not low else 1); q = (w - .04) / (4 if not low else 1); box(N, TIMBER2, (q, .012, 1.22 / n - .006), (x0 + q / 2, .014 * (-1) ** (i + k), z))
+    m = 6 if low else 14
+    for d, h in ((0, .05), (.27, .045)): slab(N, TIMBER2, [(x, top(x) + d) for x in [-w / 2 + w * i / m for i in range(m + 1)]] + [(x, top(x) + d - h) for x in [w / 2 - w * i / m for i in range(m + 1)]], -.025, .025)
+    for i in range(1, 6 if low else 12): x = -w / 2 + w * i / (6 if low else 12); box(N, TIMBER2, (.03, .025, .25), (x, 0, top(x) + .12))
+def rodFence():
+    """Fence of steel rods, 2.5 m wide and 0.8 m high, a post at its left end. x = along"""
+    N = "rodFence"; box(N, GREEN, (.06, .04, 1.35), (-1.25, .03, .22), .004, steps=1); box(N, GREEN, (.066, .046, .02), (-1.25, .03, .9))
+    for z in (.06, .26, .46, .66, .8): rod(N, GREEN, (-1.25, 0, z), (1.25, 0, z), .006 if not low else .008, 3 if low else 4)
+    n = 17 if low else 50; [rod(N, GREEN, (-1.25 + (i + .5) * 2.5 / n, 0, .04), (-1.25 + (i + .5) * 2.5 / n, 0, .83), .003 if not low else .005, 3) for i in range(n)]
+def playgrounds(): towerA(); towerB(); carousel(); swing("swingA", 3.2, 1.5, 2.45, False); swing("swingB", 3.5, 1.55, 2.3, True); rocker4(); butterfly(); wobble(); stage(); beam(); lattice(); rodFence()
 def furniture(): signs(); trough(); well6(); wellBox(); logBench(); slatBin(); ring(); books(); post(); bank(); hydrant(); bin_(); bike(); board()
 
 def build():
-    mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture()
+    mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture(); playgrounds()
 build(); low = True; build(); MODEL.pop("signalOn_s")  # the lit fields are the same everywhere
 
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
