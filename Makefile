@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy three pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy three street pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -65,6 +65,15 @@ readme-copy: ## Copy the pictures of README.md to docs/images, the title also to
 
 three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
+
+BLENDER := tools/models/.venv
+street: $(BLENDER)/ready ## Rebuild street lamps and crossing lights (game/street.bin) in Blender. BLEND=file.blend also saves the scene
+	$(BLENDER)/bin/python tools/models/street.py game/street.bin $(BLEND)
+
+$(BLENDER)/ready: # Blender as a Python package, about 430 MB. bpy 5.3 wants Python 3.13
+	python3.13 -m venv $(BLENDER)
+	$(BLENDER)/bin/pip install -q --disable-pip-version-check bpy==5.3.1 numpy scipy meshoptimizer
+	@touch $@
 
 pipeline: ## Prepare tools/pipeline/work, see docs/DATA.md
 	tools/pipeline/setup.sh
