@@ -30,7 +30,8 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 3 km Umgebung bis zum römischen Limes und Blick auf den Feldberg in der Ferne
 - Felder, auf denen je nach Jahreszeit Getreide oder Raps wächst
-- Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
+- Laufen, Autos, Geländewagen, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
+- Jedes Auto lässt sich fahren, auch parkende und solche, die im Verkehr für dich anhalten. Vom Fahrersitz sieht man Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
 - Navigation während der Missionen: Pfeile auf der Straße, der Weg auf der kleinen Karte und der nächste Abzweig mit Straßennamen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
 - Reisen zu jeder Adresse im Dorf, im Menü oder mit einem Link wie [#Hauptstraße-27c](https://jastbytes.github.io/virtual-oberems/#Hauptstraße-27c). Nach der Reise steht der Link in der Adresszeile
@@ -137,7 +138,7 @@ Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer
 | Weltdaten `game/data.json`, `game/fields.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
 | Gemalte Bodenkarten `game/map.jpg`, `game/l*.jpg`, `game/n*.jpg`, `game/p*.jpg`, `game/s*.jpg`, `game/v.jpg`, Umland `game/far.*`, Tiere `game/animals.bin` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
 | Materialien `game/mat_*.webp`, `game/leaf.webp`, `game/sky.webp` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
-| Autos und Bus `game/cars.*`, `game/bus.webp` | CC0 1.0 und MIT |
+| Fahrzeuge `game/cars.bin`, `game/car_*.bin` | [MIT](LICENSE) |
 | Figuren `game/people*` | [MIT](game/rocketbox-LICENSE.txt) |
 | Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
 

@@ -29,6 +29,6 @@ function makeBus(scene, way, pace) {
   n.clock = (min, kind, live) => { if (!n.idle) return; for (const q of BUST[kind]) { const w = q[0] - min, d = q[4] < 0 ? -1 : 1, l = LEAD[d]; if (!GONE.includes(q) && w < (live ? l : .5) && w > (live ? l - 3 : -4)) { GONE.push(q); if (GONE.length > 9) GONE.shift(); const N = way.length, i = d > 0 ? 1 : N - 2, e = way[i + d]; Object.assign(n, { idle: 0, i: d > 0 ? 1.5 : N - 2.5, d, turn: q[4] === 2, v: 9, k: n.run.findIndex(s => s[1] === d), wait: 0, y: surf(...way[i]), a: Math.atan2(e[0] - way[i][0], e[1] - way[i][1]) }); n.trip = q; g.sign(q[2], q[3]); return; } } };
   // speed limit before the next stop
   n.limit = (dt, top) => { if (n.wait > 0) { n.wait -= dt; return 0; } const s = n.run[n.k]; if (!s || s[1] !== n.d) return top; const d = (s[0] - n.i) * n.d * 3; if (d < -9) { n.k++; return top; } if (d < .6) { n.wait = 7; n.k++; return 0; } return Math.min(top, Math.sqrt(2.6 * d) + .4); };
-  n.light = night => { g.lamp.color.setHex(night > .2 ? 0xfff2cf : 0xc8c8c0); g.wins.visible = night > .3; if (g.lamps) g.lamps.visible = night > .2; };
+  n.light = night => { g.lamp.color.setHex(night > .2 ? 0xfff2cf : 0xc8c8c0); g.wins.lit = night > .3; g.wins.visible = g.wins.lit && g.lv > 0; if (g.lamps) g.lamps.visible = night > .2; };
   return n;
 }

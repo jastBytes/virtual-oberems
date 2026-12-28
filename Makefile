@@ -4,12 +4,14 @@ CASES ?=
 # Test cases at the same time. Without a graphics card each of them keeps about two cores busy
 JOBS ?= 2
 VENV := .venv
+# A Python with Blender as a module
+BPY ?= python3
 PY := $(VENV)/bin/python
 # A browser that is already there is used, otherwise setup downloads one (on GitHub, where CI is set, with its system libraries)
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy three pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -62,6 +64,9 @@ readme: ## Pictures of README.md: tests/out/readme_*.jpg, look at them before re
 readme-copy: ## Copy the pictures of README.md to docs/images, the title also to game/og.jpg (link preview)
 	@for f in tests/out/readme_*.jpg; do cp -v "$$f" "docs/images/$${f#tests/out/readme_}" || exit 1; done
 	cp -v docs/images/title.jpg game/og.jpg
+
+cars: ## Vehicles made with Blender: game/cars.bin, game/car_*.bin (BPY=python with bpy, see tools/models/README.md)
+	$(BPY) tools/models/blender/vehicles.py game
 
 three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
