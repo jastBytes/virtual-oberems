@@ -6,8 +6,8 @@ Built in the axes of Blender: metres, z up, front = -y. In the game: y up, front
 foot, pole: mast for about 4 m; footL, poleL: for about 6.5 m. The foot with the door is FOOT high and keeps its size, the pole above has height 1, the game stretches it. head, light: y = 0 is the top of the mast, the light looks to +z.
 signal: cars see +x, people across the road +z, the pavement is at -z.
 stop: sign of a bus stop, its front looks to +z, the board is at -x. The game puts the printed faces and sheets on it (places.js), stopGlass lies in front of the sheets.
-trough, well6, wellBox and the furniture: the game puts them down with prop(), their colours carry the number of the material (MATNR). ..Water and booksGlass are meshes of their own."""
-import pathlib, sys
+sign..: posts with the bare plates of traffic signs. trough, well6, wellBox and the furniture: the game puts them down with prop(), their colours carry the number of the material (MATNR). ..Water and booksGlass are meshes of their own."""
+import math, pathlib, sys
 from math import cos, pi, radians, sin
 import bpy, bmesh  # bpy first, it brings the others
 import numpy as np
@@ -167,9 +167,9 @@ def stop():
         box("stop", CASE, (.12, .012, .03), (0, -.04, z), .002); lathe("stop", CASE, [(.0385, z - .015), (.042, z - .013), (.042, z + .013), (.0385, z + .015)], n)
 
 # ---- wells and street furniture. Sizes of the wells as they were built by hand after public-domain photos, the rest are usual shapes, see README.md
-TEAL, CAST, GOLD, BASIN, RIM, BOX_, BOXRIM, WALL, PATINA = "#1f6370", "#33424d", "#d1ab55", "#4c535b", "#6c757e", "#767a80", "#565b61", "#9a968b", "#4d6f6a"
+TEAL, CAST, PILLAR, GOLD, CASTIRON, WALL, PATINA, RUST = "#17505a", "#303947", "#27292d", "#c39a4a", "#4b5058", "#8d897f", "#4a6671", "#8a5638"; OLDWOOD, LOG = "#6e6860", "#4a4038"
 SUN, RED, DEEP, POST, BANK, BANK2, BIN, STEEL, OAK, PLANK, CLAY = "#f2c200", "#c8202c", "#a01822", "#ffcc00", "#3f5f4b", "#34503f", "#4d5a50", "#b9c0c5", "#6b4a33", "#8a6240", "#8c5648"
-MATNR = {**dict.fromkeys((TEAL, CAST, GOLD, PATINA, SUN, RED, DEEP, POST, BANK, BANK2, BIN, STEEL), 21), **dict.fromkeys((OAK, PLANK), 2), **dict.fromkeys((BASIN, RIM, BOX_, BOXRIM, WALL), 4)}  # as in MATOF of game/real.js: 21 smooth paint, 2 wood, 4 stone
+MATNR = {**dict.fromkeys((TEAL, CAST, PILLAR, GOLD, CASTIRON, PATINA, RUST, SUN, RED, DEEP, POST, BANK, BANK2, BIN, STEEL, ALU), 21), **dict.fromkeys((OAK, PLANK, OLDWOOD, LOG), 2), **dict.fromkeys((WALL,), 4)}  # as in MATOF of game/real.js: 21 smooth paint, 2 wood, 4 stone
 AT = lambda x, y, z: Matrix.Translation((x, y, z))
 def frame(name, colour, L, W, profile, z=0):
     """Moulding around a rectangle L x W with mitred corners: profile = (outwards, height), closed"""
@@ -191,59 +191,152 @@ def bend(P, r, n):
     P = [Vector(p) for p in P]; o = [P[0]]
     for a, b, c in zip(P, P[1:], P[2:]): s, e = b + (a - b).normalized() * r, b + (c - b).normalized() * r; o += [s * (1 - t) ** 2 + b * 2 * t * (1 - t) + e * t * t for t in [i / n for i in range(n + 1)]]
     return o + [P[-1]]
-def water(name, L, W, z, jet=None, sides=4):
+def water(name, L, W, z, jet=None, sides=4, M=None):
     """Surface, and the jet: (mouth, how far it flies)"""
-    lathe(name, "#2c4348", [(.5, 0), (0, 0)], 4, AT(0, 0, z) @ Matrix.Diagonal((L * 2 ** .5, W * 2 ** .5, 1, 1))) if sides == 4 else lathe(name, "#2c4348", [(L, z), (0, z)], sides)
+    lathe(name, "#2c4348", [(.5, 0), (0, 0)], 4, AT(0, 0, z) @ Matrix.Diagonal((L * 2 ** .5, W * 2 ** .5, 1, 1))) if sides == 4 else lathe(name, "#2c4348", [(L, z), (0, z)], sides, M)
     if jet: (x, y, h), f = jet; n = 4 if low else 8; tube(name, "#c4dbe2", [(x, y - f * t, h - (h - z) * t * t) for t in [i / n for i in range(n + 1)]], [.017 - .005 * i / n for i in range(n + 1)], 6 if low else 8, False); low or [lathe(name, "#6d8a92", [(r, z), (r + .012, z + .007), (r + .024, z)], 20, AT(x, y - f, 0)) for r in (.035, .1, .18)]
-ROUND = lambda w, h, o=0: [(o, 0), (o + w * .7, h * .1), (o + w, h * .35), (o + w, h * .65), (o + w * .7, h * .9), (o, h)]  # moulding with a round edge
+def slab(name, colour, P, y0, y1, M=None):
+    """Outline P = (x, z), between y0 (front) and y1"""
+    bm = bmesh.new(); A, B = [[bm.verts.new((x, y, z)) for x, z in P] for y in (y0, y1)]; bm.faces.new(A); bm.faces.new(B[::-1])
+    for i in range(len(P)): bm.faces.new((A[i - 1], B[i - 1], B[i], A[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(name, bm, colour, M)
+# letters of the inscription, drawn with a broad nib like black letter: lines on a grid, height of the small letters = 1. (width, lines)
+MIN = lambda x: [(x - .1, .86), (x, .97), (x, .1), (x + .12, .03)]
+NIB = {"G": (1, [[(.72, 1.22), (.42, 1.42), (.06, 1.12), (.06, .3), (.38, 0), (.74, .22), (.74, .72), (.45, .74)], [(.4, 1.2), (.4, .3)]]), "O": (1.02, [[(.42, 1.42), (.06, 1.1), (.06, .3), (.42, 0), (.8, .3), (.8, 1.1), (.42, 1.42)], [(.42, 1.15), (.42, .3)]]), "E": (.95, [[(.7, 1.2), (.38, 1.42), (.06, 1.12), (.06, .3), (.38, 0), (.74, .24)], [(.38, 1.2), (.38, .3)], [(.38, .72), (.68, .8)]]),
+       "e": (.6, [[(.06, .45), (.4, .78), (.22, .98), (.02, .8), (.02, .16), (.2, 0), (.42, .16)]]), "m": (1.12, [MIN(.05), MIN(.43), MIN(.81), [(.05, .8), (.33, .97)], [(.43, .8), (.71, .97)]]), "n": (.74, [MIN(.05), MIN(.43), [(.05, .8), (.33, .97)]]), "i": (.36, [MIN(.05), [(.03, 1.28), (.09, 1.34)]]),
+       "d": (.62, [[(.06, 1.42), (.42, .95), (.42, .16), (.22, 0), (.02, .16), (.02, .8), (.24, .97)]]), "b": (.62, [[(.02, 1.45), (.02, .14), (.22, 0), (.42, .16), (.42, .8), (.22, .97), (.02, .8)]]), "r": (.52, [MIN(.05), [(.05, .78), (.22, .97), (.34, .84)]]), "s": (.58, [[(.4, .84), (.22, .98), (.03, .8), (.05, .6), (.4, .4), (.4, .16), (.2, 0), (.02, .14)]]), "=": (.62, [[(.05, .62), (.42, .7)], [(.05, .3), (.42, .38)]]),
+       "1": (.55, [[(.02, 1.1), (.2, 1.3), (.2, 0)], [(.02, 0), (.38, 0)]]), "8": (.72, [[(.27, .7), (.06, .95), (.27, 1.3), (.48, .95), (.27, .7), (.02, .35), (.27, 0), (.52, .35), (.27, .7)]]), "7": (.68, [[(.02, 1.1), (.05, 1.28), (.5, 1.28), (.2, 0)]]), "9": (.66, [[(.5, .85), (.25, .6), (.03, .92), (.25, 1.3), (.5, 1), (.45, .3), (.2, 0), (.04, .16)]])}
+def lettering(name, colour, text, u, z, h, M):
+    """text around (u, z), small letters h high, in relief on y = 0"""
+    x = -sum(NIB[c][0] for c in text) / 2 + .06; bm = bmesh.new(); a, b = .085, .065  # half the nib
+    for c in text:
+        w, L = NIB[c]
+        for P in L:
+            for (x0, z0), (x1, z1) in zip(P, P[1:]):  # each stroke is what the nib covers on its way
+                Q = [(px + sx * a, pz + sz * b) for px, pz in ((x0, z0), (x1, z1)) for sx, sz in ((-1, -1), (1, 1), (-.6, .1), (.6, -.1))]; A = [bm.verts.new((u + (x + qx) * h, -.005, z + (qz - .7) * h)) for qx, qz in Q]
+                g = bmesh.ops.convex_hull(bm, input=A); bmesh.ops.delete(bm, geom=list({v for v in g["geom_interior"] + g["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
+        x += w
+    for f in bm.faces:
+        if f.normal.y > 0: f.normal_flip()
+    add(name, bm, colour, M)
+LEAF = (1, .9, .8, .9, .76, .82, .6)  # edge of a leaf from the tip to the gap between two
+def rosette(name, u, z, M):
+    """Gilded flower of eight acanthus leaves around a button, four long ones and four a little shorter"""
+    n, rings = (32, 2) if low else (96, 4); bm = bmesh.new(); c = bm.verts.new((u, -.02, z)); rows = []
+    for k in range(1, rings + 1):
+        row = []
+        for i in range(n):
+            a = i * 2 * pi / n; t = k / rings; e = i % (n // 8) / (n // 8); e = min(e, 1 - e) * 2; q = 1 - e; R = .137 * (LEAF[round(e * 6)] if not low else 1 - .32 * e)
+            y = .012 + .02 * sin(t * pi * .85) * (.55 + .45 * q) + (0 if low else .0035 * cos(24 * a) * t) - (.008 if k == rings else 0); row.append(bm.verts.new((u + R * t * sin(a), -y, z + R * t * cos(a))))
+        rows.append(row)
+    rows.append([bm.verts.new((v.co.x, 0, v.co.z)) for v in rows[-1]])
+    for i in range(n): bm.faces.new((c, rows[0][i], rows[0][i - 1]))
+    for a, b in zip(rows, rows[1:]):
+        for i in range(n): bm.faces.new((a[i - 1], a[i], b[i], b[i - 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(name, bm, GOLD, M); lathe(name, GOLD, [(.026, .02), (.026, .03), (.018, .036), (.012, .036), (.01, .043), (0, .044)], seg(14), M @ AT(u, 0, z) @ FRONT)
 def trough():
-    """Cast-iron trough 3.1 m long with two fields in front, a gilded star in each, and the pillar behind. The back looks like the front (guess)"""
-    N = "trough"
-    for s in (-1, 1): box(N, TEAL, (3.1, .07, .86), (0, s * .5, .61)); box(N, TEAL, (.07, .95, .86), (s * 1.515, 0, .61))
-    box(N, CAST, (3, .95, .04), (0, 0, .22))
-    frame(N, TEAL, 3.1, 1.07, [(-.05, .1), (.07, .1), (.075, .12), (.075, .17), (.06, .185), (.035, .19), (.025, .215), (0, .235), (-.05, .235)])
-    frame(N, CAST, 3.1, 1.07, [(-.12, 1.0), (.01, .985), (.03, 1.0), (.04, 1.025), (.085, 1.035), (.1, 1.05), (.1, 1.08), (.085, 1.1), (.05, 1.108), (-.1, 1.108), (-.12, 1.095)])
-    for x in (-1.45, 0, 1.45):
-        for s in (-1, 1): box(N, TEAL, (.26, .13, .13), (x, s * .51, .055), .02, shape=lambda p: setattr(p, "x", x + (p.x - x) * (1.15 if p.z < .05 else .85)))
-    for s in (-1, 1):
-        y = lambda d: s * (.535 + d)
-        for x in (-1.5, 0, 1.5): box(N, CAST, (.07, .035, .76), (x, y(.012), .61), .008); low or box(N, CAST, (.1, .045, .05), (x, y(.015), .265), .01); low or box(N, CAST, (.1, .045, .05), (x, y(.015), .955), .01)
-        for x in (-.75, .75):
-            for z in (.29, .93): box(N, CAST, (1.44, .025, .035), (x, y(.008), z), .006)
-            for k in (-1, 1): rod(N, CAST, (x - .7, y(.006), .61 - k * .3), (x + .7, y(.006), .61 + k * .3), .014, 6 if low else 8)
-            bm = bmesh.new(); c = bm.verts.new((x, y(.055), .61)); V = [bm.verts.new((x + q * cos(a), y(.018), .61 + q * sin(a))) for i in range(24) for a, q in [(i * pi / 12, (.2, .085, .15, .085)[i % 4])]]
-            for i in range(24): bm.faces.new((c, V[i], V[(i + 1) % 24])[::s])
-            add(N, bm, GOLD); lathe(N, GOLD, [(.05, 0), (.048, .014), (.03, .028), (0, .034)], seg(16), AT(x, y(.032), .61) @ Matrix.Rotation(-s * pi / 2, 4, "X"))
-        for z in (.29, .93): box(N, CAST, (.025, .9, .035), (s * 1.555, 0, z), .006)
-        for q in (-1, 1): box(N, CAST, (.035, .07, .76), (s * 1.56, q * .48, .61), .008)
-    pillar(N, -.15, .3, 2.52, .1, (1.3, 1.72)); y0 = .3
-    tube(N, CAST, bend([(-.15, y0, 1.5), (-.15, y0 - .27, 1.52), (-.15, y0 - .33, 1.42)], .05, 2 if low else 5), .019, 8 if low else 12); lathe(N, GOLD, [(.05, .085), (.048, .1), (.026, .115)], seg(16), AT(-.15, y0, 1.5) @ FRONT)
-    water(N + "Water", 3, .98, .86, ((-.15, y0 - .335, 1.42), .07))
-def pillar(N, x, y, top, r, bands):
-    """Cast pillar: foot, fluted shaft, bands and a tip like an acorn; top = whole height"""
-    M = AT(x, y, 0); h = top - .42; n = seg(20)
-    lathe(N, CAST, [(r * 1.5, .2), (r * 1.5, .3), (r * 1.25, .34), (r * 1.1, .4), (r * 1.1, .44)], n, M); lathe(N, CAST, [(r, .4), (r * .82, h)], 32 if not low else 12, M, 0 if low else .06)
-    for z in bands: lathe(N, CAST, [(r * .9, z - .03), (r * 1.18, z - .015), (r * 1.18, z + .015), (r * .9, z + .03)], n, M)
-    lathe(N, CAST, [(r * .8, h - .1), (r * 1.1, h - .06), (r * 1.1, h - .03), (r * .85, h), (r * 1.3, h + .04), (r * 1.5, h + .07), (r * 1.5, h + .1), (r * .95, h + .13), (r * 1.05, h + .19), (r * .9, h + .27), (r * .5, h + .35), (r * .22, h + .385), (r * .28, h + .4), (0, h + .42)], n, M)
+    """Cast-iron trough of 1879, after photos of its front and of the end with the inscription (public domain, see README.md). The back and the other end repeat them"""
+    N, X, Y = "trough", 1.425, .52
+    box(N, "#77746e", (2 * X + .16, 2 * Y + .16, .12), (0, 0, -.055))
+    for s in (-1, 1): box(N, TEAL, (2 * X, .03, .82), (0, s * (Y - .015), .62)); box(N, TEAL, (.03, 2 * Y - .06, .82), (s * (X - .015), 0, .62)); box(N, CAST, (2 * X - .06, .015, .8), (0, s * (Y - .037), .66)); box(N, CAST, (.015, 2 * Y - .09, .8), (s * (X - .037), 0, .66))
+    box(N, CAST, (2 * X - .06, 2 * Y - .06, .03), (0, 0, .25)); frame(N, TEAL, 2 * X, 2 * Y, [(-.06, .166), (.05, .166), (.05, .19), (.042, .197), (.03, .2), (.024, .215), (.012, .228), (0, .245), (-.06, .245)])
+    frame(N, CAST, 2 * X, 2 * Y, [(-.045, 1.02), (0, 1.018), (.014, 1.022), (.021, 1.032), (.021, 1.044), (.014, 1.055), (0, 1.06), (-.045, 1.06)])
+    n = 6 if low else 10
+    def side(M, h, bays):
+        """One side in the plane y = 0 of M, h = half its length, bays = (from, to)"""
+        stiles = [u for b in bays for u in b]
+        for z in (.884, .37): rod(N, CAST, M @ Vector((-h - .012, 0, z)), M @ Vector((h + .012, 0, z)), .014, n)
+        for u in stiles: rod(N, CAST, M @ Vector((u, 0, .24)), M @ Vector((u, 0, 1.03)), .016, n)
+        for a, b in bays:
+            m = (a + b) / 2; rosette(N, m, .625, M)
+            for sx in (-1, 1):
+                for sz in (-1, 1): c, e = Vector((sx * ((b - a) / 2 - .02), 0, sz * .245)), None; e = c.normalized() * .14; rod(N, CAST, M @ (Vector((m, -.004, .625)) + c), M @ (Vector((m, -.004, .625)) + e), .013, n)
+        if low: return
+        for u in (stiles[0] - .06, stiles[-1] + .06, *([0] if len(bays) > 1 else [])):
+            for z in (.963, .625, .262): lathe(N, TEAL, [(.011, 0), (.011, .006), (.007, .009), (0, .009)], 6, M @ AT(u, 0, z) @ FRONT)
+        for a, b in bays:
+            for t in (.09, .41, .82): lathe(N, TEAL, [(.011, 0), (.011, .006), (.007, .009), (0, .009)], 6, M @ AT(a + (b - a) * t, 0, .262) @ FRONT)
+    for s in (-1, 1): side(AT(0, s * Y, 0) @ Matrix.Rotation(pi * (s > 0), 4, "Z"), X, ((-X + .135, -.047), (.047, X - .135))); side(AT(s * X, 0, 0) @ Matrix.Rotation(s * pi / 2, 4, "Z"), Y, ((-.4, .4),))
+    W = AT(-X, 0, 0) @ Matrix.Rotation(-pi / 2, 4, "Z")
+    if not low: [lettering(N, GOLD, *q, W) for q in (("Gemeinde", 0, .817, .026), ("Ober=Ems", 0, .43, .027), ("18", -.262, .625, .031), ("79", .262, .625, .031))]
+    for sx in (-1, 1):  # feet: block with a lozenge, brackets both ways
+        for sy in (-1, 1):
+            x, y = sx * (X - .004), sy * (Y - .004); box(N, TEAL, (.108, .108, .118), (x, y, .108), .004, steps=1); box(N, TEAL, (.085, .085, .06), (x, y, .025), .003, steps=1)
+            B = [(.05, .166), (.2, .166), (.21, .15), (.185, .118), (.17, .13), (.14, .115), (.1, .075), (.05, .055)]
+            slab(N, TEAL, [(x - sx * u, z) for u, z in B], y - sy * .02 - .012, y - sy * .02 + .012); slab(N, TEAL, [(-(y - sy * u), z) for u, z in B], x - sx * .02 - .012, x - sx * .02 + .012, Matrix(((0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
+            if not low: L = [(0, .15), (.036, .108), (0, .066), (-.036, .108)]; slab(N, TEAL, L, -.006, .004, AT(x, y + sy * .054, 0)); slab(N, TEAL, L, -.004, .006, AT(x + sx * .054, y, 0) @ Matrix.Rotation(pi / 2, 4, "Z"))
+    for s in (-1, 1):  # foot in the middle
+        y = s * (Y - .004); box(N, TEAL, (.1, .1, .118), (0, y, .108), .004, steps=1); box(N, TEAL, (.08, .08, .06), (0, y, .025), .003, steps=1)
+        for t in (-1, 1): slab(N, TEAL, [(t * u, z) for u, z in B], y - s * .02 - .012, y - s * .02 + .012)
+    P, z = .88, 1.385; pillar(N, 0, P); spout(N, PILLAR, P, z, .155, True); water(N + "Water", 2 * X - .09, 2 * Y - .09, .917, ((0, .152, z - .08), .015))
+def spout(N, C, P, z, y, arm):
+    """Flange on the pillar at P, the head of an animal with its mouth at y, between them an arm or none"""
+    box(N, C, (.07, .05, .17), (0, P - .085, z), .008); box(N, C, (.15, .05, .07), (0, P - .085, z), .008); F = AT(0, P - .1, z) @ FRONT; e = P - .1 - y
+    lathe(N, C, [(.04, 0), (.04, .012), (.03, .02), (.034, .03), (.034, .045), (.022, .055), *([(.022, .27), (.028, .275), (.028, .29), (.02, .295)] if arm else [(.026, e - .05)])], seg(16), F)
+    if arm: lathe(N, C, [(.019, .29), (.026, e - .105), (.03, e - .1), (.03, e - .08), (.022, e - .075)], 16 if low else 24, F, 0 if low else .1)
+    box(N, C, (.058, .11, .055), (0, y + .03, z + .006), .02, steps=3, shape=lambda p: setattr(p, "z", p.z - .012 * (p.y < y + .025)))
+    if not low: [box(N, C, (.014, .035, .03), (s * .02, y + .06, z + .038), .005, steps=1, shape=lambda p: setattr(p, "y", p.y + .02 * (p.z > z + .04))) for s in (-1, 1)]
+    tube(N, C, [(0, y + .01, z), (0, y, z - .03), (0, y - .003, z - .08)], .02, 8 if low else 12)
+def pillar(N, x, y, z=0, C=None):
+    """Cast pillar of 2.75 m, its foot at z: fluted foot, band, smooth shaft, capital and an acorn on top"""
+    C = C or PILLAR; M = AT(x, y, z); n = seg(24); lathe(N, C, [(.081, -.3 - z), (.081, .02), (.077, .93)], 16 if low else 40, M, 0 if low else .07)
+    lathe(N, C, [(.08, .92), (.098, .94), (.1, .955), (.09, .965), (.1, .98), (.098, .995), (.076, 1.01), (.073, 1.02), (.068, 2.02), (.08, 2.03), (.08, 2.05), (.071, 2.06), (.082, 2.075), (.082, 2.095), (.073, 2.105), (.075, 2.12), (.088, 2.13), (.088, 2.15), (.08, 2.165), (.084, 2.23), (.1, 2.285), (.115, 2.3), (.119, 2.31), (.119, 2.345), (.113, 2.352), (.06, 2.36), (.045, 2.385), (.05, 2.41), (.075, 2.425), (.083, 2.44), (.075, 2.455), (.05, 2.472), (.054, 2.49), (.054, 2.507), (.034, 2.52), (.028, 2.54), (.045, 2.565), (.063, 2.6), (.068, 2.612), (.068, 2.622), (.061, 2.63), (.058, 2.66), (.046, 2.71), (.024, 2.745), (0, 2.755)], n, M)
+    if not low:
+        for i in range(16): a = i * pi / 8; box(N, C, (.024, .012, .1), (0, 0, 0), .005, M @ Matrix.Rotation(a, 4, "Z") @ AT(0, -.088, 2.225) @ Matrix.Rotation(.17, 4, "X"), 1)  # leaves of the capital
+def relief(name, colour, w, h, M):
+    """Rococo ornament of the two smaller wells, w x h, on y = 0: scrolls at the corners and along the edges, ribs of a shell, a spray of leaves in the middle. Its layout follows the photos, not every curl"""
+    bm = bmesh.new(); m = 10 if low else 12
+    def band(P, r):  # raised line with a ridge
+        P = [Vector((u * w / 2, 0, z * h / 2)) for u, z in P]; rows = []
+        for i, p in enumerate(P):
+            d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); o = Vector((-d.z, 0, d.x)) * r * (.35 + .65 * sin(pi * (i + .6) / (len(P) + .2))); rows.append([bm.verts.new(v) for v in (p - o, p + Vector((0, -.009, 0)), p + o)])
+        for a, b in zip(rows, rows[1:]):
+            for i in (0, 1): f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])); f.normal_update(); f.normal.y > 0 and f.normal_flip()
+    def curl(u, z, r, a, b, k=.3):  # part of a spiral from angle a to b, radius from r to k r; r in halves of the height
+        band([(u + sin(t) * r * (1 - (1 - k) * i / m) * h / w, z + cos(t) * r * (1 - (1 - k) * i / m)) for i in range(m + 1) for t in [a + (b - a) * i / m]], .0135)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            f = lambda u, z, r, a, b, k=.3: curl(sx * u, sz * z, r, a if sx * sz > 0 else -a, b if sx * sz > 0 else -b, k) if sz > 0 else curl(sx * u, -z, r, pi - a * sx, pi - b * sx, k)
+            f(.8, .62, .36, -.6, 6.2); f(.42, .5, .34, -1.5, 2.6); f(.42, .5, .34, -1.5, -4.6, .2)
+            if low: continue
+            f(.9, .16, .2, -.4, 4.6); f(.62, .86, .15, -2, 3); f(.14, .56, .26, -1.6, 3.4); f(.97, .9, .12, -2.4, 2.4)
+        band([(sx * u, z) for u, z in ((.02, 0), (.16, .06), (.3, .03), (.42, .06))], .024); band([(sx * u, z) for u, z in ((.03, .03), (.09, .22), (.04, .44))], .02); band([(sx * u, z) for u, z in ((.03, -.03), (.09, -.2), (.03, -.46))], .02)
+        if not low: [band([(sx * u, sz * .76), (sx * u * 1.12, sz * .96)], .012) for u in (.03, .09, .15, .21) for sz in (-1, 1)]
+    add(name, bm, colour, M)
 def well6():
-    """Six-sided basin, pillar behind it"""
-    N = "well6"; lathe(N, BASIN, [(1.17, -.4), (1.17, .1), (1.14, .13), (1.19, .93), (1.0, .93), (.98, .6), (0, .6)], 6)
-    lathe(N, RIM, [(1.03, .9), (1.24, .9), (1.32, .94), (1.32, 1.0), (1.3, 1.02), (1.05, 1.02), (1.03, 1.0), (1.03, .9)], 6)
-    for i in range(6):  # raised field on each side
-        M = Matrix.Rotation((i + .5) * pi / 3, 4, "Z") @ AT(0, -1.009, .54) @ Matrix.Rotation(.054, 4, "X"); plate(N, BASIN, .84, .56, .05, -.022, .04, M, .012, 3)
-    pillar(N, 0, 1.0, 3.2, .11, (1.5, 2.5))
-    tube(N, CAST, bend([(0, .95, 1.95), (0, .66, 1.97), (0, .6, 1.87)], .05, 2 if low else 5), .024, 8 if low else 12); water(N + "Water", 1.02, 0, .93, sides=6)
+    """Six-sided basin of cast iron, a pillar like that of the trough behind it. After a photo (CC0, see README.md)"""
+    N, F = "well6", Matrix.Rotation(pi / 6, 4, "Z"); lathe(N, CASTIRON, [(1.09, -.4), (1.09, .735), (1.1, .75), (1.152, .772), (1.157, .8), (1.03, .8), (1.02, .78), (1.02, .45), (0, .45)], 6, F)
+    for i in range(6):
+        if i != 3: relief(N, CASTIRON, .78, .45, Matrix.Rotation(i * pi / 3, 4, "Z") @ AT(0, -1.09 * cos(pi / 6) - .001, .43))
+        if not low: rod(N, CASTIRON, F @ Matrix.Rotation(i * pi / 3, 4, "Z") @ Vector((0, -1.09, -.3)), F @ Matrix.Rotation(i * pi / 3, 4, "Z") @ Vector((0, -1.09, .74)), .012, 6)
+    pillar(N, 0, 1.085, .39, CASTIRON); spout(N, PILLAR, 1.085, 1.7, .72, False); water(N + "Water", 1.02, 0, .71, ((0, .717, 1.62), .01), 6, F)
 def wellBox():
-    """Stone trough in front of a wall, with a tap"""
-    N = "wellBox"
-    for s in (-1, 1): box(N, BOX_, (1.7, .17, 1.2), (0, s * .54, .2), .012); box(N, BOX_, (.17, .92, 1.2), (s * .765, 0, .2), .012)
-    box(N, BOX_, (1.4, .95, .1), (0, 0, .4)); frame(N, BOXRIM, 1.7, 1.25, [(-.2, .79), (.07, .79), (.1, .81), (.1, .86), (.085, .88), (-.18, .88), (-.2, .86)])
-    plate(N, BOXRIM, 1.2, .52, .04, -.638, .03, AT(0, 0, .42), .01, 3); plate(N, BOX_, 1.08, .4, .03, -.652, .03, AT(0, 0, .42), .012, 3)
-    box(N, WALL, (4.4, .3, 2.24), (.4, .95, .52)); box(N, BOXRIM, (4.5, .4, .08), (.4, .95, 1.68), .02)
-    lathe(N, PATINA, [(.06, 0), (.06, .02), (.035, .035), (.032, .3)], seg(18), AT(-.2, .8, 1.42) @ FRONT)
-    tube(N, PATINA, bend([(-.2, .52, 1.42), (-.2, .4, 1.42), (-.2, .38, 1.3)], .06, 2 if low else 5), .028, 8 if low else 12); lathe(N, PATINA, [(.04, 1.4), (.042, 1.46), (.03, 1.49), (.014, 1.5), (.014, 1.56), (0, 1.565)], seg(14), AT(-.2, .58, 0))
-    for a in (0, pi / 2): rod(N, CAST, (-.2 - .09 * cos(a), .58 - .09 * sin(a), 1.545), (-.2 + .09 * cos(a), .58 + .09 * sin(a), 1.545), .011, 8)
-    water(N + "Water", 1.4, .95, .84, ((-.2, .378, 1.3), .02))
+    """Square basin of cast iron in the corner of a retaining wall, a pipe out of the wall above it. After a photo (CC0, see README.md)"""
+    N, X, Y = "wellBox", .55, .51
+    for s in (-1, 1): box(N, CASTIRON, (2 * X, .04, 1.15), (0, s * (Y - .02), .175)); box(N, CASTIRON, (.04, 2 * Y, 1.15), (s * (X - .02), 0, .175))
+    box(N, CASTIRON, (2 * X - .04, 2 * Y - .04, .04), (0, 0, .4)); frame(N, CASTIRON, 2 * X, 2 * Y, [(-.02, -.4), (.02, -.4), (.02, .07), (.008, .1), (-.02, .1)]); frame(N, CASTIRON, 2 * X, 2 * Y, [(-.02, .735), (.005, .74), (.035, .765), (.042, .772), (.042, .8), (-.09, .8), (-.09, .75), (-.02, .75)])
+    relief(N, CASTIRON, .82, .46, AT(0, -Y - .001, .42)); relief(N, CASTIRON, .76, .46, AT(X + .001, 0, .42) @ Matrix.Rotation(pi / 2, 4, "Z"))
+    for a, b, c, d, h in ((-.92, -.72, -.95, 0, 1.6), (-1.04, -.84, 0, .9, 1.74), (-1.04, 2.3, .68, .88, 1.7), (-2.3, -.72, -.95, -.75, 1.6)): box(N, WALL, (b - a, d - c, h + .6), ((a + b) / 2, (c + d) / 2, h / 2 - .3), .012, steps=1)
+    x, y, z = -.72, -.05, 1.27; box(N, CAST, (.012, .3, .075), (x + .006, y - .04, z)); P = [(x, y, z), (x + .12, y, z), (x + .26, y, z - .03), (x + .33, y, z - .08), (x + .34, y, z - .17)]
+    lathe(N, PATINA, [(.06, 0), (.06, .02), (.046, .03)], seg(16), AT(x + .01, y, z) @ Matrix.Rotation(pi / 2, 4, "Y")); tube(N, PATINA, bend(P, .06, 2 if low else 4), .044, 10 if low else 16); lathe(N, RUST, [(.045, 0), (.049, .004), (.049, .05), (.045, .054)], seg(16), AT(x + .34, y, z - .175))
+    if not low:  # wrought iron above the pipe, the tap below it
+        for s in (-1, 1):
+            for v, w, k in ((.1, .06, .045), (.075, .2, .04)): tube(N, CAST, [(x + .015, y + s * (v - k * sin(t) * (1 - .45 * t / 5)), z + .06 + w - k * cos(t) * (1 - .45 * t / 5)) for t in [i * 5 / 11 for i in range(12)]], .006, 6)
+            tube(N, CAST, bend([(x + .015, y + s * .1, z + .075), (x + .015, y + s * .012, z + .17), (x + .015, y + s * .01, z + .29), (x + .02, y + s * .04, z + .33)], .05, 3), .007, 6)
+        rod(N, GREY, (x + .06, y - .02, z - .05), (x + .05, y - .08, z - .3), .02, 10); lathe(N, GREY, [(.03, -.12), (.034, -.11), (.034, -.07), (.03, -.06)], 6, AT(x + .057, y - .03, z)); rod(N, GREY, (x + .05, y - .08, z - .29), (x + .05, y - .22, z - .29), .018, 10); rod(N, GREY, (x + .05, y - .19, z - .29), (x + .05, y - .19, z - .23), .012, 8)
+    a = Matrix.Rotation(pi / 2, 4, "Z"); water(N + "Water", 2 * X - .08, 2 * Y - .08, .72); low or [lathe(N + "Water", "#8fa9b0", [(r, .72), (r + .012, .73), (r + .03, .72)], 20, AT(x + .36, y, 0)) for r in (.03, .08, .15)]
+    n = 4 if low else 8; tube(N + "Water", "#c4dbe2", [(x + .34 + .02 * i / n, y, z - .17 - (z - .17 - .72) * (i / n) ** 2) for i in range(n + 1)], [.032 - .008 * i / n for i in range(n + 1)], 6 if low else 8, False)
+def logBench():
+    """Bench of weathered planks on two pieces of a trunk, as it stands at the trough. Sizes estimated"""
+    N = "logBench"
+    for s in (-1, 1): lathe(N, LOG, [(0, -.27), (.17, -.27), (.2, -.255), (.2, .255), (.17, .27), (0, .27)], seg(18), AT(s * .78, 0, .17) @ FRONT); box(N, LOG, (.09, .05, .62), (0, 0, 0), .008, AT(s * .7, .3, .66) @ Matrix.Rotation(-.2, 4, "X"), 1)
+    for y in (-.19, -.01, .17): box(N, OLDWOOD, (2.2, .165, .055), (0, y, .415), .012, steps=1)
+    for z, y in ((.68, .27), (.87, .31)): box(N, OLDWOOD, (2.2, .045, .15), (0, 0, 0), .012, AT(0, y, z) @ Matrix.Rotation(-.2, 4, "X"), 1)
+def slatBin():
+    """Basket with slats of wood around it, wider at the top"""
+    N = "slatBin"; n = 12 if low else 17
+    for i in range(n): box(N, LOG, (.075, .022, .76), (0, 0, 0), .004, Matrix.Rotation(i * 2 * pi / n, 4, "Z") @ AT(0, -.245, .31 + .015 * (i % 3)) @ Matrix.Rotation(.13, 4, "X"), 1)
+    lathe(N, DARK, [(.19, .06), (.27, .66), (.255, .66), (.18, .1), (0, .1)], seg(18))
 def ring():  # round planter of concrete, red like clay
     lathe("ring", CLAY, [(.27, -.4), (.27, .76), (.26, .8), (.225, .8), (.215, .78), (.21, .7), (0, .72)], seg(20))
 def books():
@@ -318,7 +411,42 @@ def board():
     for z in (.83, 1.82): box(N, OAK, (1.39, .1, .07), (0, 0, z), .01)
     for k in range(2 if low else 5):  # boards of the roof, each over the next
         n = 2 if low else 5; w = .62 / n; t = (k + .5) / n; box(N, OAK, (1.92, w + .03, .022), (0, 0, 0), .004, AT(0, -.36 + .56 * t, 1.985 + .24 * t) @ Matrix.Rotation(.405 - .06, 4, "X"))
-def furniture(): trough(); well6(); wellBox(); ring(); books(); post(); bank(); hydrant(); bin_(); bike(); board()
+# ---- traffic signs: aluminium with a profile around the edge, two rails on the back, clamps on a steel tube of 60 mm. The game paints the faces, they lie on z = SIGNZ. Sizes from a maker's catalogue, see README.md
+SIGNZ = .064
+def panel(N, P, z, r, posts, back=False):
+    """Plate with the corners P around (0, z), rounded by r: turned to the front, back = to the other side"""
+    n = 3 if low else 7; out = []
+    for i, b in enumerate(P):
+        a, c, b = Vector(P[i - 1]), Vector(P[(i + 1) % len(P)]), Vector(b); u, v = (a - b).normalized(), (c - b).normalized(); h = u.angle(v) / 2; m = b + (u + v).normalized() * (r / sin(h)); A = (b + u * r / math.tan(h)) - m; B = (b + v * r / math.tan(h)) - m; t = A.angle_signed(B)
+        out += [m + Matrix.Rotation(-t * k / n, 2) @ A for k in range(n + 1)]
+    ring_(N, out, z, back, posts)
+def ring_(N, out, z, back, posts):
+    M = AT(0, 0, z) @ (Matrix.Rotation(pi, 4, "Z") if back else Matrix()); m = len(out); bm = bmesh.new()
+    inner = [p - p.normalized() * .012 for p in out]; F = -SIGNZ  # rim: front edge, outside, back edge, inside, then the plate
+    R = [[bm.verts.new((p.x, y, p.y)) for p in L] for L, y in ((inner, F + .001), (inner, F - .002), (out, F), (out, F + .022), (inner, F + .022), (inner, F + .004))]
+    for a, b in zip(R, R[1:]):
+        for i in range(m): bm.faces.new((a[i], a[(i + 1) % m], b[(i + 1) % m], b[i]))
+    bm.faces.new(R[0]); bm.faces.new(R[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(N, bm, ALU, M)
+    hi = max(p.y for p in out)
+    for q in (-.49, .46) if hi < .4 else (-.55, .5):
+        zz = q * hi; X = [p.x + (b.x - p.x) * (zz - p.y) / (b.y - p.y) for p, b in zip(out, out[1:] + out[:1]) if (p.y - zz) * (b.y - zz) < 0]; w = max(X) - min(X) - .03
+        box(N, ALU, (w, .012, .03), (0, F + .014, zz), .003, M, 1)
+        for x in posts:
+            lathe(N, STEEL, [(.0305, zz - .014), (.034, zz - .012), (.034, zz + .012), (.0305, zz + .014)], seg(18), M @ AT(x, 0, 0)); box(N, STEEL, (.05, .024, .026), (x, F + .03, zz), .003, M, 1)
+            low or lathe(N, DARK, [(.007, 0), (.007, .006), (0, .006)], 6, M @ AT(x + .018, .033, zz) @ Matrix.Rotation(-pi / 2, 4, "X"))
+def tubePost(N, x, top):
+    M = AT(x, 0, 0); n = seg(18); lathe(N, ZINC, [(.03, -.3), (.03, top)], n, M); lathe(N, DARK, [(.031, top - .02), (.032, top), (.024, top + .01), (0, top + .013)], n, M); low or lathe(N, "#74716c", [(.09, -.3), (.09, .004), (.075, .014), (.03, .018)], n, M)
+def signs():
+    """One for each shape, z = middle of the face: the lower edge is 2 m above the ground, of the big place name sign 1.1 m (guess)"""
+    S = lambda w, h: [(w / 2, h / 2), (-w / 2, h / 2), (-w / 2, -h / 2), (w / 2, -h / 2)]
+    tubePost("signRound", 0, 2.62); ring_("signRound", [Vector((.3 * cos(a), .3 * sin(a))) for i in range(24 if low else 48) for a in [i * 2 * pi / (24 if low else 48)]], 2.3, False, (0,))
+    tubePost("signTri", 0, 2.8); panel("signTri", [(.45, .39), (-.45, .39), (0, -.39)], 2.39, .035, (0,))
+    tubePost("signOct", 0, 2.92); panel("signOct", [(.45 / cos(pi / 8) * cos(a), .45 / cos(pi / 8) * sin(a)) for i in range(8) for a in [(i + .5) * pi / 4]], 2.45, .02, (0,))
+    tubePost("signDia", 0, 2.85); panel("signDia", [(0, .424), (-.424, 0), (0, -.424), (.424, 0)], 2.424, .035, (0,))
+    tubePost("signZone", 0, 2.86); [panel("signZone", S(.84, .84), 2.42, .04, (0,), b) for b in (False, True)]
+    for x in (-.42, .42): tubePost("signTown", x, 1.96)
+    [panel("signTown", S(1.26, .84), 1.52, .04, (-.42, .42), b) for b in (False, True)]
+def furniture(): signs(); trough(); well6(); wellBox(); logBench(); slatBin(); ring(); books(); post(); bank(); hydrant(); bin_(); bike(); board()
 
 def build():
     mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture()

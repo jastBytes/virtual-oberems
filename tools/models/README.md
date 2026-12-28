@@ -15,7 +15,7 @@ for m in "crow 000-111/45a169ef98804f06a9b7a4af1a04d6f9" "sparrow 000-159/b41084
 pip install pillow numpy scipy meshoptimizer
 python3 animals.py ani ../../game/animals.bin
 
-# street lamps, crossing lights, bus stop signs, wells and street furniture: built from nothing in Blender, no foreign models
+# street lamps, crossing lights, bus stop signs, traffic signs, wells and street furniture: built from nothing in Blender, no foreign models
 make -C ../.. street                     # BLEND=/tmp/street.blend also saves the scene to look at
 
 # benches, picnic table, rocks, things for the gardens: Poly Haven (CC0)
@@ -44,7 +44,7 @@ python3 tools/models/blender/vehicles.py --look pictures --only hatch --view fro
 
 `cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor and of the fire engine is made in the game (`realTractor` in `game/cars.js`, `realFireEngine` in `fire.js`), only their cabins come from here.
 
-## Street lamps, crossing lights, bus stops, wells and street furniture
+## Street lamps, crossing lights, bus stops, traffic signs, wells and street furniture
 
 `street.py` builds them in Blender (`bpy`, the Python package) after the measures used in Germany:
 
@@ -62,6 +62,18 @@ The standards themselves cost money and were not read, only what makers and tend
 
 The sign of the bus stops (`stop`) follows a photo of the stop “Am Pol” towards the north. The proportions of board, mast and cases are measured in it, the scale is guessed: the timetables are taken as A3, the lower edge of the board as 2.2 m above the ground. Invented: back, clamps, hinges and foot, and that all stops look the same. The game paints the faces (`places.js`), without the logos.
 
-The three wells (`trough`, `well6`, `wellBox`) keep the size, colours and layout they had when they were built by hand after the public-domain photos of Karsten Ratzke. The photos could not be reached again for the models: mouldings, bands and tips of the pillars, the shape of spouts and tap, the fields on the six-sided basin, the coping of the wall and all backs are invented. The furniture (`books`, `post`, `bank`, `hydrant`, `bin`, `bike`, `board`, `ring`) has usual shapes and sizes, not measured in Oberems, without names and emblems. Its colours name a material of the game (`MATNR`).
+Traffic signs (`signRound`, `signTri`, `signOct`, `signDia`, `signZone`, `signTown`) are posts with bare plates, the game paints the faces (`sign` in `places.js`), drawn by ourselves. The sizes are from the [catalogue of Swarco Dambach](https://swarco.com/sites/default/files/public/documents/2021-06/03%20Dambach-Katalog%202021_StVO-Verkehrzeichen.pdf): speed limit 600 mm, give way 900 mm, stop 900 mm, priority road 600 x 600 mm on its corner, zone 840 x 840 mm, place name 1260 x 840 mm. So is the profile around the edge. The lower edge at 2 m, the distance to the road and the tube of 60 mm are common practice, the rule itself was not read. Invented: the clamps, the height and the two posts of the place name, how the real signs in Oberems are fixed. The back of the place name only shows the name struck out, the next place that belongs above it is left out.
+
+The three wells follow photos of Karsten Ratzke (Karsten11) on Wikimedia Commons, taken in 2010 and later. No part of them is used.
+
+| Model | Photos | Measured, from the solved camera | Taken as given |
+|---|---|---|---|
+| `trough`, `logBench`, `slatBin` | [front](https://commons.wikimedia.org/wiki/File:Oberems,_Brunnen,_Front.JPG), [side](https://commons.wikimedia.org/wiki/File:Oberems,_Brunnen,_Seite.JPG) (public domain) | length to height 2.7, width to height 1.0, bars, feet, inscription, pillar and arm | rim 1.06 m high |
+| `well6` | [Frankfurter Straße](https://commons.wikimedia.org/wiki/File:Oberems,_Frankfurter_Straße,_Brunnen.JPG) (CC0) | width, height of the basin, the pillar stands 0.39 m higher | the pillar is the one at the trough |
+| `wellBox` | [Hauptstraße](https://commons.wikimedia.org/wiki/File:Oberems,_Hauptstraße,_Brunnen.JPG) (CC0) | basin 1.18 x 1.1 m at the rim | rim 0.8 m high |
+
+Simplified or invented: the ornament on the two iron basins shows the layout of the real one, not each curl; the lettering is drawn with a broad nib; the far sides of all three; the length of the wall. Heights of pipe and wall are estimated in the picture. The benches and the basket are only measured by eye.
+
+The furniture (`books`, `post`, `bank`, `hydrant`, `bin`, `bike`, `board`, `ring`) has usual shapes and sizes, not measured in Oberems, without names and emblems. Its colours name a material of the game (`MATNR`).
 
 Not everything marked CC BY on Sketchfab is the uploader's own. The fox and the crow of "alexanders823" and a sparrow of "faiyaz5yaz" look like a commercial pack (same names of bones), so they are not used. Neither is a scanned figurine of a squirrel. The squirrel is a museum specimen of an eastern chipmunk with a red coat and a tail of our own, the woodpecker is the crow painted anew.

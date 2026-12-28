@@ -23,7 +23,7 @@ Diese Liste und die Seite „Quellen, Lizenzen und Datenschutz“ im Spiel (`gam
 
 | Ort | Vorlage |
 |---|---|
-| Altes Rathaus, Brunnen | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons |
+| Altes Rathaus, Brunnen | Gemeinfreie Fotos (Public Domain, CC0) von Karsten Ratzke (Karsten11), Wikimedia Commons |
 | Kirche und Baudenkmäler | Beschreibungen in [DenkXweb](https://denkxweb.denkmalpflege-hessen.de), Landesamt für Denkmalpflege Hessen |
 | Feuerwehrhaus | Gemeinfreie Fotos von Karsten Ratzke (Karsten11), Wikimedia Commons, und Außenaufnahmen auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026); Größe und Dach nach Vermessung und Luftbild. Vereinfacht nachgebaut, die Rückseite ist erfunden |
 | Löschfahrzeug, Halle und Mission „Feueralarm“ | Fahrzeug nach Fotos des LF 10 auf der Website der [Feuerwehr Oberems](https://www.feuerwehr-oberems.de) (abgerufen Dezember 2026), Maße daraus geschätzt. Einsatzkleidung nach Fotos auf der Website der [Feuerwehr Glashütten](https://feuerwehr-glashuetten.com) (abgerufen Dezember 2026). Ohne Wappen, Herstellerlogos und Kennzeichen. Halle innen bis auf das rote Band erfunden. Alle Einsätze sind erfunden, das brennende Haus wird ausgelost |
