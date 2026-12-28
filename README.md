@@ -33,6 +33,8 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Laufen, Autos, Traktor und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
 - Navigation während der Missionen: Pfeile auf der Straße, der Weg auf der kleinen Karte und der nächste Abzweig mit Straßennamen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
+- Reisen zu jeder Adresse im Dorf, im Menü oder mit einem Link wie [#Hauptstraße-27c](https://jastbytes.github.io/virtual-oberems/#Hauptstraße-27c). Nach der Reise steht der Link in der Adresszeile
+- Eigene Startposition: „Hier starten“ im Menü merkt sich Ort und Blick für jeden weiteren Start auf diesem Gerät
 - Geräusche je nach Ort, Jahreszeit und Wetter: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
 - Tiere, die rund um Oberems wirklich gesehen wurden: Kraniche auf dem Zug, Buntspecht, Eichhörnchen und in der Dämmerung ein Fuchs
@@ -76,7 +78,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen, hinreisen, Wanderwege oder Flurnamen einblenden), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
+Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
 
