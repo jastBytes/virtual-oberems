@@ -28,6 +28,10 @@ E("setWx('regen'); menu()")
 for t in ("mMap", "mMis", "mSet", "mHelp"):
     pg.click(f"[data-t={t}]"); left = E(LEFT); check(f"no German text left: {t}", left == [], left); pg.screenshot(path=str(OUT / f"lang_{t}.png"))
 
+# Report of a bug: the page is English, what goes into the German form is German
+E("window.open = u => { window.OPENED = u; }; 0"); pg.click("#bRep"); pg.wait_for_selector("#rep:not(.off)", timeout=30000); left = E(LEFT); check("no German text left: report", left == [], left); pg.screenshot(path=str(OUT / "lang_report.png")); pg.click("#reG")
+form = E("Object.fromEntries(new URL(OPENED).searchParams)"); check("the form gets German details", "Wetter: Regen (selbst" in form["world"] and "Blick nach " in form["where"] and "Sprache: en" in form["more"] and E("LANG") == "en", form); pg.click("#reX")
+
 # The choice in the menu wins over the browser. Stamps are kept under their German names, whatever the language is
 E("S.st = { Kirche: 1, 'Altes Rathaus': 1 }; S.best = { shp: 77 }; save(); [P.x, P.z] = spot([-119, 6], .6, .3)"); pg.click("[data-t=mSet]"); pick(pg, "de")
 check("picked German", E("LANG === 'de' && document.documentElement.lang === 'de' && typeof EN === 'undefined' && $('go').textContent === 'Losspielen' && $('selLang').value === 'de'"))
@@ -36,7 +40,7 @@ pg.click("#go"); E("menu()"); pg.click("[data-t=mSet]"); pick(pg, ""); check("au
 pg.click("#go"); E("menu(); [...$('mIn').querySelectorAll('.pin.got')][0].click()"); check("stamp found in German counts in English", E("$('mIn').querySelectorAll('.pin.got').length") == 2 and "Stamp found" in pg.inner_text("#mInfo"), pg.inner_text("#mInfo"))
 
 # Phone, another language. Labels must fit
-ph = page(360, 740, phone=True, lang="fr-FR"); check("other language: English", ph.evaluate("LANG") == "en"); ph.screenshot(path=str(OUT / "lang_phone_start.png")); ph.evaluate("$('go').click(); sim(.2); draw()"); ph.screenshot(path=str(OUT / "lang_phone.png")); ph.evaluate("freeze(); draw()"); ph.screenshot(path=str(OUT / "lang_phone_photo.png")); ph.evaluate("photo()"); ph.wait_for_function("card && card.url && $('phI').complete"); ph.screenshot(path=str(OUT / "lang_phone_card.png")); ph.evaluate("photoEnd(); freeEnd(); menu()")
+ph = page(360, 740, phone=True, lang="fr-FR"); check("other language: English", ph.evaluate("LANG") == "en"); ph.screenshot(path=str(OUT / "lang_phone_start.png")); ph.evaluate("$('go').click(); sim(.2); draw()"); ph.screenshot(path=str(OUT / "lang_phone.png")); ph.evaluate("freeze(); draw()"); ph.screenshot(path=str(OUT / "lang_phone_photo.png")); ph.evaluate("photo()"); ph.wait_for_function("card && card.url && $('phI').complete"); ph.screenshot(path=str(OUT / "lang_phone_card.png")); ph.tap("#phR"); ph.wait_for_selector("#rep:not(.off)", timeout=30000); ph.screenshot(path=str(OUT / "lang_phone_report.png")); ph.evaluate("repEnd(); photoEnd(); freeEnd(); menu()")
 for w, h in ((360, 740), (320, 568)):
     ph.set_viewport_size({"width": w, "height": h})
     for t in ("mMap", "mMis", "mSet", "mHelp"):

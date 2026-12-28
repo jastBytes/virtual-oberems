@@ -31,7 +31,7 @@ jobs:
           - { name: start, cases: start }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
-          - { name: missions, cases: missions models bench_phone photo lang }
+          - { name: missions, cases: missions models bench_phone photo address lang }
     name: test (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7

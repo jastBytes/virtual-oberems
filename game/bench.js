@@ -8,8 +8,10 @@
   $('bBench').onclick = () => { $('menu').classList.add('off'); $('beDev').classList.remove('off'); show(tr('Leistung messen'), tr('Dauert drei bis vier Minuten. Das Spiel lädt dabei neu und misst alle Grafikstufen und den Sparmodus. Eine laufende Mission geht verloren, Stempel und Bestzeiten bleiben. Bitte Bildschirm anlassen und nichts anderes öffnen. Der Bericht bleibt auf deinem Gerät, bis du ihn selbst weitergibst.'), tr('Messen'), tr('Zurück')); };
   $('beDev').onkeydown = e => e.stopPropagation(); // otherwise the game takes the letters as commands
   $('beX').onclick = () => { if (st) return quit(); $('bench').classList.add('off'); $('menu').classList.remove('off'); };
+  const copy = async () => { const a = $('beT'); try { await navigator.clipboard.writeText(a.value); return true; } catch (e) { a.focus(); a.select(); return document.execCommand('copy'); } };
+  $('beI').onclick = () => { copy(); issue('2_absturz.yml', { kind: 'Es ruckelt oder ist zu langsam', device: st.dev || navigator.userAgent, report: st.text }); };
   $('beGo').onclick = async () => {
-    if (st) { const a = $('beT'); let ok = true; try { await navigator.clipboard.writeText(a.value); } catch (e) { a.focus(); a.select(); ok = document.execCommand('copy'); } $('beGo').textContent = tr(ok ? 'Kopiert' : 'Bitte von Hand kopieren'); return; }
+    if (st) { $('beGo').textContent = tr(await copy() ? 'Kopiert' : 'Bitte von Hand kopieren'); return; }
     st = { dev: $('beDev').value.trim(), todo: ['full', 'lite'], runs: [], game: `Modus ${LOOK[LITE ? 'lite' : 'full']}, Grafik ${QN[S.eco ? 0 : S.q]}, Effekte ${fxOn ? 'an' : 'aus'}, Auflösung x${+R.getPixelRatio().toFixed(2)}, Sichtweite ${viewDist()} m${S.vd ? ' (fest)' : ''}, ${fa.toFixed(1)} ms/Bild` };
     if (put()) location.reload(); else { st = null; $('beP').textContent = tr('Geht hier nicht: Der Browser erlaubt der Seite keinen Speicher.'); }
   };
@@ -46,7 +48,7 @@
 
   const report = info => ['Virtual Oberems Leistungsbericht 4, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + (BUILD || 'lokal') + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Szene: ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + ', 12 Uhr, Auflösung und Sichtweite je Stufe fest',
     ...st.runs.flatMap(r => ['', `Modus ${LOOK[r.look]}` + (r.load ? `: geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '') : ''), ...(r.load2 ? ['Belastungstest: ' + r.load2] : []), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []), ...(r.cells.length ? ['Grafik | Ort | Bilder/s | ms Mittel | ms 95% | ms max | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler beim Umschalten', ...r.cells.map(c => c.join(' | '))] : [])])].join('\n');
-  const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('bench').classList.remove('run'); show(tr('Messung fertig'), tr('Bericht kopieren und einfügen, wo du ihn brauchst.'), tr('Kopieren'), tr('Zurück zum Spiel')); };
+  const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('beI').classList.remove('off'); $('bench').classList.remove('run'); show(tr('Messung fertig'), tr('Bericht kopieren und einfügen, wo du ihn brauchst, oder direkt melden. Bei GitHub ist er öffentlich, und du brauchst dort ein Konto.'), tr('Kopieren'), tr('Zurück zum Spiel')); };
 
   async function run() {
     window.__hold = 1; addEventListener('keydown', e => e.stopImmediatePropagation(), true); addEventListener('webglcontextlost', e => e.stopPropagation(), true); /* game.js would save the borrowed stamps; cell() notes the loss */ $('start').classList.add('off'); if (st.text) return finish();

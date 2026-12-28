@@ -212,7 +212,7 @@ function buildCliffs() {
 }
 
 function buildWorld(scene) {
-  const out = { lamps: [], houses: [], uSnow: GU.uSnow };
+  const out = { lamps: [], houses: [], front: {} /* houses with an address: middle of the front door side and its direction, x, z, nx, nz */, uSnow: GU.uSnow };
   // terrain: 4 x 2 photo tiles of 768 m (p) north of them 4 of 768 x 576 m (n), south 4 of 768 x 384 m (s) and 4 of 768 x 576 m (l), cut into smaller meshes for culling
   const STRIPS = [0, 144, 336, 528, 624, NZ]; // first row of cells of each picture: n, p with two rows, s, l
   const ld = new THREE.TextureLoader();

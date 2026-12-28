@@ -36,6 +36,23 @@ pg.keyboard.press("KeyF"); pg.wait_for_selector("#photo:not(.off)", timeout=3000
 pg.keyboard.press("Escape"); check("time, weather and view are as before", E("SKYN()") == before[1], [E("SKYN()"), before[1]]); check("game goes on", E("!free && !paused && $('free').classList.contains('off') && $('menu').classList.contains('off')")); E("sim(.1)"); check("signs are back", E("MARKS.filter(m => m.g.visible).length + STAMPS.filter(s => s.r.visible).length") == signs)
 pg.wait_for_timeout(300); E("paused && menu(); camMode = 2; sim(.2); freeze()"); check("the player is seen from outside", E("P.g.visible")); E("freeEnd(); sim(.1)"); check("and hidden again in first person", E("!P.g.visible")); E("camMode = 0; sim(.1)")
 
+# report of a bug, from the menu and from the postcard: form with place, time and version, picture to paste
+OPEN = "window.open = u => { window.OPENED = u; }; 0"; FORM = "[...new URL(OPENED).searchParams]"
+pg.context.grant_permissions(["clipboard-read", "clipboard-write"]); E(OPEN); E("[P.x, P.z] = [-14, -60]; P.y = H(P.x, P.z); tod = .5; setWx('klar'); sim(1); document.exitPointerLock()"); E("paused || menu()"); state = E("[WORLD(), SKYN()]")
+pg.click("[data-t=mHelp]"); pg.click("#bRep"); pg.wait_for_selector("#rep:not(.off)", timeout=30000); pg.wait_for_function("$('reI').naturalWidth > 0", timeout=30000)
+check("the picture shows the game", E("""(() => { const i = $('reI'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 64; c.height = 48; g.drawImage(i, 0, 0, i.naturalWidth, $('gl').height, 0, 0, 64, 48); const d = g.getImageData(0, 0, 64, 48).data, s = new Set(); for (let k = 0; k < d.length; k += 4) s.add(d[k] >> 4 << 8 | d[k + 1] >> 4 << 4 | d[k + 2] >> 4); return i.naturalHeight > $('gl').height && s.size > 40; })()"""))
+pg.screenshot(path=str(OUT / "report_menu.png")); pg.click("#reG"); form = dict(E(FORM)); print(form)
+check("form knows place, device and world", E("OPENED.startsWith('https://github.com/jastBytes/virtual-oberems/issues/new?')") and form["template"] == "1_fehler.yml" and form["where"].startswith(E("placeAt(camP.x, camP.z)") + ", x ") and "Spiel lokal, Grafik " in form["device"] and form["world"].startswith("12:01 Uhr, Wetter: klar (selbst gewählt), ") and "zu Fuß" in form["more"], form)
+check("fields of the form exist", all(f"id: {k}\n" in (ROOT / ".github/ISSUE_TEMPLATE/1_fehler.yml").read_text() for k in form if k != "template"))
+pg.click("#reC"); pg.wait_for_function("$('reC').textContent === 'Kopiert'"); check("picture is copied", E("navigator.clipboard.read().then(c => c[0].types.includes('image/png'))"))
+E("navigator.clipboard.write = () => Promise.reject(new Error('no')); 0")
+with pg.expect_download() as dl: pg.click("#reC")
+check("without a clipboard it is saved", dl.value.suggested_filename == "oberems-fehler.png")
+pg.keyboard.press("Escape"); check("back to the menu, nothing changed", E("!rep && paused && !$('menu').classList.contains('off') && $('rep').classList.contains('off')") and E("[WORLD(), SKYN()]") == state)
+E("menu(); document.exitPointerLock()"); E("paused && menu(); freeze(); setWx('regen'); tod = .75; camP.set(300, H(300, 350) + 3, 350); yaw = Math.PI / 2; pitch = 0; free30(.1); photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000); pg.click("#phR"); pg.wait_for_selector("#rep:not(.off)", timeout=30000); pg.click("#reG"); form = dict(E(FORM))
+check("form knows the camera, time and weather of the photo mode", "x 300, z 350, Kamera 3,0 m" in form["where"] and "Blick nach Osten (90°)" in form["where"] and form["world"].startswith("18:00 Uhr, Wetter: Regen"), form)
+pg.keyboard.press("Escape"); check("back to the postcard", E("!rep && !!card && !!free")); pg.keyboard.press("Escape"); pg.keyboard.press("Escape"); check("and to the game", E("!card && !free && !paused"))
+
 # phone: everything fits, buttons lift the camera
 ph = page(390, 780, phone=True); ph.evaluate(SHOT); ph.tap("#go"); ph.evaluate("sim(.2)"); ph.tap("#bF"); ph.evaluate("free30(.1)")
 for w, h in ((390, 780), (320, 568), (780, 360)):
@@ -43,6 +60,13 @@ for w, h in ((390, 780), (320, 568), (780, 360)):
     check(f"photo mode fits {w}x{h}", ph.evaluate("""(() => { const L = ['frT', 'frS', 'frV', 'stick'].map(i => $(i).getBoundingClientRect()); return L.every(r => r.width && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && L.every((a, i) => L.every((b, k) => i >= k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)); })()"""))
     ph.evaluate("R.shadowMap.needsUpdate = true; paint()"); ph.screenshot(path=str(OUT / f"photo_{w}.png"))
 y = ph.evaluate("camP.y"); ph.evaluate("$('frU').onpointerdown(); free30(1); $('frU').onpointerup()"); check("button lifts the camera", ph.evaluate("camP.y") > y + 3); ph.tap("#frX"); check("phone: game goes on", ph.evaluate("!free && !paused"))
+ph.evaluate("freeze(); free30(.1); photo()"); ph.wait_for_selector("#photo:not(.off)", timeout=30000)
+for sheet in ("photo", "rep"):
+    if sheet == "rep": ph.tap("#phR"); ph.wait_for_selector("#rep:not(.off)", timeout=30000)
+    for w, h in ((390, 780), (320, 568), (780, 360)):
+        ph.set_viewport_size({"width": w, "height": h}); ph.wait_for_timeout(100); ph.screenshot(path=str(OUT / f"{sheet}_card_{w}.png"))
+        check(f"buttons of {sheet} fit {w}x{h}", ph.evaluate("""s => [...$(s).querySelectorAll('button:not(.off)')].every(b => { b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; })""", sheet))
+check("phone saves the picture", ph.evaluate("$('reC').classList.contains('off') && !$('reS').classList.contains('off')"))
 
 # pictures for looking at. A small window, and readPixels waits until the pictures are drawn: without a graphics card a queue of them makes the screenshot time out
 DONE = "R.getContext().readPixels(0, 0, 1, 1, 6408, 5121, new Uint8Array(4));"
