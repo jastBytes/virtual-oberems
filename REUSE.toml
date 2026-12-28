@@ -91,12 +91,12 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Poly Haven (11 models, CC0, listed in CREDITS.md)", "2026 Jan Steffen and contributors"]
 SPDX-License-Identifier = "CC0-1.0"
 
-# Recordings from Freesound (by way of FSD50K) and iNaturalist, listed in CREDITS.md. All CC0 but the siren
+# Recordings from Freesound (by way of FSD50K), iNaturalist and Wikimedia Commons, listed in CREDITS.md. All CC0 but the siren and the hello
 [[annotations]]
 path = "game/sounds.bin"
 precedence = "override"
-SPDX-FileCopyrightText = ["Sandermotions (siren: Fire-truck large, https://freesound.org/s/377125/), CC BY 3.0, modified", "Contributors of Freesound and iNaturalist (CC0, listed in CREDITS.md)"]
-SPDX-License-Identifier = "CC0-1.0 AND CC-BY-3.0"
+SPDX-FileCopyrightText = ["Sandermotions (siren: Fire-truck large, https://freesound.org/s/377125/), CC BY 3.0, modified", "Jeuwre (hello: De-hallo.ogg, https://commons.wikimedia.org/wiki/File:De-hallo.ogg), CC BY-SA 4.0, modified", "Contributors of Freesound and iNaturalist (CC0, listed in CREDITS.md)"]
+SPDX-License-Identifier = "CC0-1.0 AND CC-BY-3.0 AND CC-BY-SA-4.0"
 
 [[annotations]]
 path = "game/stars.js"

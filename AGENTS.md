@@ -66,7 +66,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 ## Data and licences
 
 - Every new source goes into three places: `CREDITS.md`, the credits page in both languages (`#credits` in `game/index.html`, `EN_CREDITS` in `game/en.js`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
-- `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the recordings are CC0 but for the siren (CC BY 3.0); the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
+- `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the recordings are CC0 but for the siren (CC BY 3.0) and the hello (CC BY-SA 4.0); the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
 - Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
 - No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
 - Say what is invented. Do not present guesses as facts (bus times, facades).

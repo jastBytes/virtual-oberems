@@ -4,7 +4,7 @@ E = pg.evaluate
 pg.click("#bCred")
 check("credits open", E("!$('credits').classList.contains('off')"))
 text = E("$('credits').textContent")
-for source in ("Hessische Verwaltung", "GeoBasis-DE", "OpenStreetMap", "Copernicus", "Poly Haven", "ambientCG", "Three.js", "d3-celestial", "Sandermotions", "iNaturalist", "Baloo 2"):
+for source in ("Hessische Verwaltung", "GeoBasis-DE", "OpenStreetMap", "Copernicus", "Poly Haven", "ambientCG", "Three.js", "d3-celestial", "Sandermotions", "Jeuwre", "iNaturalist", "Baloo 2"):
     check("credits name " + source, source in text)
 pg.screenshot(path=str(OUT / "credits.png"))
 pg.keyboard.press("Escape")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds game/sounds.bin from free recordings: downloads them into tools/sounds/raw, cuts, cleans and levels them. Usage: make sounds
 
-Sources: Freesound by way of the data set FSD50K (f + number of the sound at freesound.org) and iNaturalist (i + number of the sound, with its ending).
+Sources: Freesound by way of the data set FSD50K (f + number of the sound at freesound.org), iNaturalist (i + number of the sound, with its ending) and Wikimedia Commons (w + name of the file).
 Who recorded what stands in CREDITS.md, a new source has to be added there, in game/index.html, game/en.js and REUSE.toml. Needs ffmpeg, numpy and scipy.
 
 sounds.bin: uint32 length of the header, header as JSON { name: [[start, bytes, seconds of the loop or 0], ...] }, then one MP3 after the other.
@@ -15,6 +15,7 @@ from scipy.signal import butter, istft, sosfiltfilt, stft
 
 HERE = pathlib.Path(__file__).parent; RAW = HERE / "raw"; RATE = 32000
 FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{}/{}.wav"
+COMMONS = {"wDe-hallo.ogg": "https://upload.wikimedia.org/wikipedia/commons/8/87/De-hallo.ogg"}
 EVAL = {"f97605", "f276279", "f240476"}  # these are in the second part of FSD50K
 
 # name: (from Hz, to Hz, options, (source, from s, to s), ...). Options: L = loop, C = clean the background noise, S = keep the course of the loudness in a loop. A fourth number is the length of the loop, for a rhythm that must not stumble
@@ -66,7 +67,7 @@ SOUNDS = {
     "meow": (250, 11000, "C", ("f110010", 0, .8), ("f97892", .55, 1.75), ("f97892", 5.9, 7)),
     "purr": (20, 6000, "", ("f401825", 1.5, 5.8)),
     "wings": (200, 11000, "", ("f240476", 0, .75), ("f414671", 0, 1.3)),
-    "hello": (120, 9000, "", ("f238819", 2.55, 3.4)),
+    "hello": (80, 10000, "", ("wDe-hallo.ogg", .42, 1.1)),
     # bells and signals
     "bell": (180, 3300, "", ("f57070", 1, 8.5)),
     "note": (800, 12000, "", ("f348911", 0, 1.8)),  # glockenspiel, C7 = 2095 Hz
@@ -77,7 +78,7 @@ SOUNDS = {
 def fetch(src):
     f = RAW / src
     if not f.exists():
-        url = FSD.format("eval" if src in EVAL else "dev", src[1:]) if src[0] == "f" else f"https://static.inaturalist.org/sounds/{src[1:]}"
+        url = COMMONS.get(src) or (FSD.format("eval" if src in EVAL else "dev", src[1:]) if src[0] == "f" else f"https://static.inaturalist.org/sounds/{src[1:]}")
         subprocess.run(["curl", "-sSLf", "--retry", "5", "--retry-delay", "4", "-m", "90", "-o", f"{f}.part", url], check=True); pathlib.Path(f"{f}.part").rename(f)
     raw = subprocess.run(["ffmpeg", "-v", "fatal", "-nostdin", "-t", "60", "-i", str(f), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return src, np.frombuffer(raw, "<f4").astype(float)

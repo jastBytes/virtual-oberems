@@ -98,8 +98,9 @@ Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefilter
 | Schafe | [362283](https://freesound.org/s/362283/) (zaem), [266687](https://freesound.org/s/266687/) (EduFigg) |
 | Hunde; Katzen, Schnurren | [418155](https://freesound.org/s/418155/) (14FPanskaZummer_Jakub), [418156](https://freesound.org/s/418156/) (14FPanskaZummer_Jakub), [110010](https://freesound.org/s/110010/) (tuberatanka), [97892](https://freesound.org/s/97892/) (sagetyrtle), [401825](https://freesound.org/s/401825/) (jochen1988) |
 | Auffliegende Vögel | [240476](https://freesound.org/s/240476/) (Godowan), [414671](https://freesound.org/s/414671/) (zouzmusic) |
-| „Hello“ zu Fuß | [238819](https://freesound.org/s/238819/) (TheAtomicBrain) |
 | Kirchenglocke; Glockenspiel der Missionen und Stempel; Alarmglocke | [57070](https://freesound.org/s/57070/) (dADDoiT), [348911](https://freesound.org/s/348911/) (cabled_mess), [14262](https://freesound.org/s/14262/) (xyzr_kx) |
+
+**Von [Wikimedia Commons](https://commons.wikimedia.org).** „Hallo“ zu Fuß: [De-hallo.ogg](https://commons.wikimedia.org/wiki/File:De-hallo.ogg) von Jeuwre, **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)**, verändert: Ausschnitt, gefiltert. Die veränderte Fassung steht unter derselben Lizenz.
 
 **Von [iNaturalist](https://www.inaturalist.org)**, alle CC0 1.0.
 
