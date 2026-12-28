@@ -45,12 +45,13 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Nebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
-- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren
+- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren oder Melden
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
 - Fotomodus: Die Welt steht still, die Kamera fliegt frei, Uhrzeit, Wetter und Zoom sind wählbar. Danach geht das Spiel im selben Moment weiter
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
+- Fehler melden aus dem Menü oder dem Fotomodus: öffnet das Formular bei GitHub mit Ort, Gerät und Einstellungen und legt ein Bild dazu bereit
 
 ## Starten
 
@@ -116,12 +117,14 @@ make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 
 ## Fehler melden und mitmachen
 
+Am einfachsten geht es aus dem Spiel: Menü → Hilfe → „Fehler melden“, oder im Fotomodus nach dem Auslösen. Ort, Gerät, Version und Einstellungen stehen dann schon im Formular, das Bild fügst du dort ein.
+
 Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? [Hier melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen durch die nötigen Angaben. Am meisten helfen:
 
 1. **Ein Bild:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
 2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
-4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“.
+4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“. Beide haben am Ende den Knopf „An GitHub melden“.
 
 Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer selbst etwas ändern will, findet den Einstieg in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte nicht öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
 

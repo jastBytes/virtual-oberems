@@ -21,6 +21,7 @@ for w, h in ((390, 780), (320, 568), (780, 360)):
 li = page(480, 300, link="#hauptstrasse-27C"); li.click("#go"); check("link: the game begins at the house", li.evaluate(f"{AT}('Hauptstraße 27c') && $('msg').textContent.startsWith('Hauptstraße 27c. ')"))
 li.evaluate("document.exitPointerLock(); paused || menu(); location.hash = '#Brunnenplatz-4'"); li.wait_for_timeout(300); check("link: changed while the menu is open", li.evaluate(f"!paused && {AT}('Brunnenplatz 4')"))
 li.evaluate("freeze(); location.hash = '#Mühlweg-5'"); li.wait_for_timeout(300); check("link: changed in the photo mode", li.evaluate(f"!free && {AT}('Mühlweg 5')"))
+li.evaluate("menu(); report()"); li.wait_for_selector("#rep:not(.off)", timeout=60000); li.evaluate("location.hash = '#Heuweg-7'"); li.wait_for_timeout(300); check("link: changed while a bug is reported", li.evaluate(f"!rep && !paused && {AT}('Heuweg 7')"))
 at = li.evaluate("[P.x, P.z]"); li.evaluate("location.hash = '#Nirgendwo-1'"); li.wait_for_timeout(300); check("link: no such address", li.evaluate("[P.x, P.z]") == at and "gibt es" in li.inner_text("#msg"))
 
 # Own start position: saved with the view, kept after loading again, a link goes first
