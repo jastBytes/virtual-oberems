@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy three street pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three street pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -67,6 +67,9 @@ three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
 
 BLENDER := tools/models/.venv
+cars: $(BLENDER)/ready ## Rebuild the vehicles (game/cars.bin, game/car_*.bin) in Blender
+	$(BLENDER)/bin/python tools/models/blender/vehicles.py game
+
 street: $(BLENDER)/ready ## Rebuild street lamps and crossing lights (game/street.bin) in Blender. BLEND=file.blend also saves the scene
 	$(BLENDER)/bin/python tools/models/street.py game/street.bin $(BLEND)
 

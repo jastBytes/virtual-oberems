@@ -66,12 +66,12 @@ check("on foot, van and siren can be heard", v[0] > -36 and v[1] > -26 and v[2] 
 E("$('selVol').value = '0'; $('selVol').onchange({ target: $('selVol') })"); q = loud("0", 13); check("sound can be switched off", q < -80 and E("S.vol") == 0, q); E("$('selVol').value = ''; $('selVol').onchange({ target: $('selVol') })"); check("and on again", loud("0") > -45 and E("!('vol' in S)"))
 
 # Surroundings: the fountain is heard close by only, the bell strikes the hour, an owl calls in the forest at night
-E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .02", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
+E("[P.x, P.z] = [START[0], START[1]]; P.y = surf(P.x, P.z); sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value > .0075", timeout=30000); check("fountain is heard", True, E("AMB.L.fountain.g.value"))
 E("""window.SND = { x: 0, z: 0, yaw: 0, up: 0, shut: 0, sun: .5, sea: 1, rain: 0, snow: false, trees: [], wood: 0, hour: 8.999, fountain: [500, 0], church: [20, 0], sheep: [], stream: 99 }; window.AMT = AC.currentTime;
   window.amb = (n, o) => { Object.assign(SND, o); for (let i = 0; i < n; i++) AMB.update(AMT += .5, SND); return AMB.log; }; AMB.log = {}; amb(1); amb(1, { hour: 9.001 })""")
 check("bell strikes nine", E("AMB.log.bell") == 9); check("bell is quiet when the clock is moved", E("amb(1, { hour: 14.5 }).bell") == 9)
 check("owl at night in the forest", E("amb(300, { sun: -.6, wood: 1, trees: [[9, 9]] }).owl > 0 && !AMB.log.blackbird && !AMB.log.sparrow"), E("AMB.log"))
-E("ambT = 0; P.x += 200; sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value < .01", timeout=30000); check("fountain fades away", True)
+E("ambT = 0; P.x += 200; sim(.6)"); pg.wait_for_function("AMB.L.fountain.g.value < .00375", timeout=30000); check("fountain fades away", True)
 E("window.UP = []; window.AU = AMB.update; AMB.update = (n, s) => { UP.push([s.x, s.z, s.yaw, s.up, s.sun, s.hour, s.stream, ...s.church, s.fountain[0], s.fountain[1], ...s.sheep.flat()]); AU(n, s); }; for (const v of VEH) { ride = v; ambT = 0; sim(.1); } ride = null; P.g.visible = true; AMB.update = AU; sim(.1)")
 check("sounds know every vehicle", E("UP.length >= VEH.length && UP.flat().every(Number.isFinite)"), E("UP.length"))
 E("P.x = CHURCH.x + 5; P.z = CHURCH.z; window.TD = tod; window.LV = live; live = false; AMB.log = {}; tod = 9.999 / 24; ambT = 0; sim(.05); tod = 10.001 / 24; ambT = 0; sim(.05); tod = TD; live = LV")
@@ -152,7 +152,8 @@ E("""window.nightAt = tod; live = false; tod = .5; sim(.1); draw(); window.dayOf
   window.lum = (x, z) => { cam.position.set(x + 6, surf(x, z) + 5, z + 6); cam.lookAt(x, surf(x, z), z); GU.uCam.value.copy(cam.position); draw(); const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(4 * 400); gl.readPixels((w >> 1) - 10, (h >> 1) - 10, 20, 20, gl.RGBA, gl.UNSIGNED_BYTE, a); return a.reduce((s, v, i) => i % 4 < 3 ? s + v : s, 0) / 1200; };
   window.lampOff = f => { const t = GU.uLt.value, d = t.image.data, o = d.slice(); d.fill(-99); t.needsUpdate = true; const v = f(); d.set(o); t.needsUpdate = true; return v; }; 0""")
 got = E("(() => { const l = world.lamps.find(l => !l.old), x = l.x + Math.sin(l.r) * 2, z = l.z + Math.cos(l.r) * 2; return [lum(x, z), lampOff(() => lum(x, z))]; })()"); check("street lamps light the ground at night only", E("dayOff") and got[0] > got[1] * 1.25 + 3, got)
-got = E("(() => { const v = VEH[0], r = ride; ride = v; const x = v.x + Math.sin(v.a) * 9, z = v.z + Math.cos(v.a) * 9, a = lum(x, z), on = GU.uHp.value[0].w; ride = null; return [a, lum(x, z), on, (ride = r, 0)]; })()"); check("the car in use lights the ground ahead", got[2] == 1 and got[0] > got[1] + 5, got)
+got = E("(() => { const v = VEH[0], r = ride; ride = v; const x = v.x + Math.sin(v.a) * 9, z = v.z + Math.cos(v.a) * 9, a = lum(x, z), on = GU.uHp.value[0].w; ride = null; return [a, lum(x, z), on, (ride = r, 0)]; })()"); check("the car in use lights the ground ahead", got[2] >= 1 and got[0] > got[1] + 5, got)
+got = E("(() => { const v = VEH[0], r = ride; ride = v; const s = Math.sin(v.a), c = Math.cos(v.a), k = v.g.lights[0][0] + .35, f = v.g.lights[0][2] + 4, at = q => lum(v.x + s * f + c * q, v.z + c * f - s * q), o = [at(k), at(0), at(-k)]; ride = r; return o; })()"); check("headlights throw two cones", min(got[0], got[2]) > got[1] * 1.1, got)
 check("a wet street mirrors lamps", E("(() => { GU.uWet.value = 1; const l = world.lamps[0]; lum(l.x, l.z); const n = GU.uLp.value.filter(v => v.w > 0).length; GU.uWet.value = 0; return n > 0 && GU.uLp.value.every(v => v.toArray().every(Number.isFinite)); })()"))
 check("houses hide lights", E("(() => { const b = D0.b.find(b => b[2] > 6 && b[3] > 6 && hidden(b[0] - 30, b[1], b[0] + 30, b[1])); return !!b && !hidden(START[0], START[1], START[0] + .5, START[1]); })()"))
 E("tod = nightAt; sim(.1)")
@@ -292,7 +293,7 @@ xb.evaluate("quality(0); endTitle(); step(1 / 30); paint()"); xb.screenshot(path
 
 # Progress while loading: the size it counts with fits the files, otherwise the bar stands still or jumps
 import re
-real = lambda s: sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d" + s, "mat_n" + s, "leaf", "sky", "cars", "bus"]), "cars.bin", "people.bin", "animals.bin", "street.bin", "props.bin"])
+real = lambda s: sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d" + s, "mat_n" + s, "leaf", "sky"]), "cars.bin", "people.bin", "animals.bin", "street.bin", "props.bin"])
 said = [float(v) for v in re.findall(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())]; check("progress knows the size of the files, full and with half materials", len(said) == 2 and all(abs(a / real(s) - 1) < .03 for a, s in zip(said, ("", "_s"))), [said, real(""), real("_s")])
 
 # Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away

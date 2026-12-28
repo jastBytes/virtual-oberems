@@ -1,6 +1,6 @@
-# Realistic cars, people, animals and street lamps
+# Vehicles, people, animals and street lamps
 
-Makes `game/cars.bin`, `game/cars.webp`, `game/bus.webp`, `game/people.bin`, `game/people0.webp` to `people10.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` reads the files, only in the realistic look.
+Makes `game/cars.bin`, `game/car_*.bin`, `game/people.bin`, `game/people0.webp` to `people10.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` and `game/cars.js` read the files.
 
 ```bash
 # people: Microsoft Rocketbox (MIT), about 5200 triangles each, one picture and one shared skeleton without face bones
@@ -8,11 +8,6 @@ git clone --depth 1 https://github.com/microsoft/Microsoft-Rocketbox rocketbox
 npm i three@0.170 meshoptimizer          # in this folder, do not commit
 node people.mjs rocketbox ../../game/people.bin
 python3 people_tex.py rocketbox ../../game
-
-# cars: Open Robotics on Gazebo Fuel (CC0). Hatchback, "Hatchback red" (only to find the painted areas) and Prius Hybrid
-for m in "hatch OpenRobotics/models/Hatchback" "red OpenRobotics/models/Hatchback%20red" "prius kvitlich/models/Prius%20Hybrid"; do set -- $m; curl -sLo $1.zip https://fuel.gazebosim.org/1.0/$2.zip; unzip -qo $1.zip -d cars/$1; done
-pip install pillow numpy scipy
-python3 cars.py cars ../../game
 
 # animals: Khronos sample "Fox" and five models from Sketchfab, taken from the public Objaverse copy (all CC BY 4.0, authors in CREDITS.md)
 curl -sL --create-dirs -o ani/fox.glb https://github.com/KhronosGroup/glTF-Sample-Assets/raw/main/Models/Fox/glTF-Binary/Fox.glb
@@ -38,7 +33,16 @@ The dog and the cat are the fox with another head, tail and legs (`pet` in `anim
 
 The last two people are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used.
 
-The estate is the hatchback made longer. The panel van, the line bus and the tractor (`realTractor` in `game/models.js`) are our own. Makers' badges are painted over.
+## Vehicles
+
+`blender/` makes all of them in a few seconds with [Blender as a Python module](https://pypi.org/project/bpy/), without any model from elsewhere and not after a certain make:
+
+```bash
+make cars   # writes game/cars.bin and game/car_*.bin, installs Blender when it is missing
+python3 tools/models/blender/vehicles.py --look pictures --only hatch --view front,seat   # pictures for judging the shapes
+```
+
+`cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor and of the fire engine is made in the game (`realTractor` in `game/cars.js`, `realFireEngine` in `fire.js`), only their cabins come from here.
 
 ## Street lamps and crossing lights
 

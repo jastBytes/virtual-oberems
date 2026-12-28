@@ -1,4 +1,4 @@
-// Cars, people, sheep, fox, squirrel and the glider. Cars, people, animals (also those of birds.js) street lamps, benches and rocks come from files made by tools/models/, loaded in index.html (REALM)
+// People, sheep, fox, squirrel and the glider, for the cars see cars.js. Cars, people, animals (also those of birds.js) street lamps, benches and rocks come from files made by tools/models/, loaded in index.html (REALM)
 'use strict';
 const RM = (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
@@ -8,7 +8,7 @@ const RM = (() => {
   // Pictures of the people come when somebody gets near (FOLK in step), the one of the player before the start. Until then the texture has no image and the person must stay hidden. After a failure the next try is 10 s later
   const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
     drop = n => { const t = manT[n]; if (n === PLAYER || !t.image) return; t.dispose(); t.image.close(); t.image = null; on[n] = 0; }; // far away again: gives the memory back
-  return { C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), T: open(REALM.props), carT: tex(REALM.carT), busT: tex(REALM.busT), manT, man, drop, geo };
+  return { open, C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), T: open(REALM.props), manT, man, drop, geo };
 })();
 
 // Lamps and crossing lights (street.bin, vertex colours). Phones take the simple shapes (_s) where there are some
@@ -20,58 +20,6 @@ const PROPS = new Map(), prop = (k, x, y, z, r, s = 1) => { const d = propData(k
 const propsDone = (scene, mat, near) => { for (const G of PROPS.values()) { const m = new THREE.Mesh(packGeo(G.v, G.n, G.c, G.h, G.m), mat); m.castShadow = !LOWEND; m.receiveShadow = true; scene.add(m); near(m); } PROPS.clear(); PROPD.clear(); };
 // One of eight rocks, stretched to rx, ry, rz and turned by a, added to a Soft without normals (n = null): the picture of the rock lies along the faces, so they must be flat. lod: 0 near, 1 medium, 2 few triangles
 const rockIn = (S, x, y, z, rx, ry, rz, a, k, lod, col) => { const d = propData('rock' + k % 8 + ['', '_m', '_s'][lod]), C = LC(col), u = Math.cos(a), w = Math.sin(a); for (let i = 0; i < d.n; i++) { const X = d.p[i * 3] * rx, Z = d.p[i * 3 + 2] * rz; S.v.push(x + X * u + Z * w, y + d.p[i * 3 + 1] * ry, z - X * w + Z * u); S.c.push(C.r, C.g, C.b); } };
-
-// ---- cars: hatch | estate | hybrid | van | bus (own picture). Alpha of the picture: 1 = paint in the vertex colour, .5 = glass, 0 = anything else
-const RCAR = {}, CARM = {}, carMat = (k = 'carT') => CARM[k] = CARM[k] || shiny(patch(new THREE.MeshPhysicalMaterial({ map: RM[k], vertexColors: true, roughness: .4, metalness: .1, clearcoat: .9, clearcoatRoughness: .06 }), 'rcar', {
-  fc: 'vec4 ct=texture2D(map,vMapUv);float pm=smoothstep(.72,.95,ct.a),gl=1.-smoothstep(.12,.24,abs(ct.a-.5));diffuseColor=vec4(ct.rgb*mix(vec3(1.),vColor.rgb*(.55+.45*vColor.rgb),pm),1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),uSnow*.55*pm*smoothstep(.75,.97,normalize(vWn).y));',
-  fr: 'roughnessFactor=mix(mix(.62,.4,pm),.06,gl);', fl: 'material.clearcoat*=max(pm,gl*.6);float dl=mix(.3,1.,max(pm,gl));material.specularColor*=dl;material.specularColorBlended*=dl;material.specularF90*=dl;',
-  // paint and glass mirror the surroundings: the cube picture near the player, elsewhere (and on weak devices) sky and dark ground. The pictures are finished ones, cM turns them back into light
-  fh: 'uniform samplerCube uCa,uCb;uniform float uCw;uniform vec4 uCx;vec3 cM(vec3 c){c=pow(clamp(c,0.,.98),vec3(2.2));return c/(1.12-c);}',
-  fo: 'float mi=max(pm,gl)*(1.-uSnow*.5*pm);if(mi>.02){vec3 V=normalize(vWp-uCam),N=normalize(vWn);if(dot(V,N)>0.)N=-N;vec3 r=reflect(V,N),e=mix(vec3(.05,.05,.045),skyR(r),smoothstep(-.06,.05,r.y))*max(uDay,.02);float k=uCx.w*smoothstep(70.,30.,distance(vWp,uCx.xyz));if(k>0.)e=mix(e,cM(mix(textureLod(uCa,r,0.).rgb,textureLod(uCb,r,0.).rgb,uCw)),k);float F=(mix(.055,.1,gl)+.9*pow(1.-max(dot(-V,N),0.),4.5))*mi;gl_FragColor.rgb=mix(gl_FragColor.rgb,e,min(F,1.));if(uLg.w>0.)gl_FragColor.rgb+=lampS(vWp,r)*(.12+F)*mi;}' }));
-// The blurred sky light no longer counts for the clear coat, the sharp mirror replaces it
-function shiny(m) { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old(s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nclearcoatRadiance*=0.;'); }; return m; }
-// Middle of the left head lamp and of the left rear light of each model, measured on the model: x, y, z (the other side mirrors x); see shine() in game.js
-const CARLAMP = { hatch: [[.61, .76, 1.79], [.69, 1.02, -1.79]], estate: [[.61, .77, 2.05], [.69, 1.02, -1.94]], hybrid: [[.56, .76, 2.09], [.82, 1.03, -2.16]], van: [[.76, .85, 2.67], [.92, 1, -2.68]], bus: [[.82, .625, 4.7], [1.06, .88, -4.7]] };
-const realKind = col => ['hatch', 'estate', 'hybrid'][parseInt(col.slice(1), 16) % 3];
-function realParts(kind, col) { const m = RM.C.h.cars[kind], key = kind + col; if (!RCAR[key]) { const c = LC(col), G = k => { const b = RCAR[kind + k] = RCAR[kind + k] || RM.geo(RM.C, m[k]), g = b.clone(), n = b.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }; RCAR[key] = { body: G('body'), wheel: G('wheel'), m }; } return RCAR[key]; }
-function realCar(kind, col) {
-  const { body, wheel, m } = realParts(kind, col), g = new THREE.Group(), add = q => { const o = new THREE.Mesh(q, carMat(kind === 'bus' ? 'busT' : 'carT')); o.castShadow = true; g.add(o); return o; }; add(body); g.W = []; g.lights = CARLAMP[kind];
-  for (const [x, y, z] of m.w) { const w = new THREE.Group(), o = add(wheel); if (x < 0) o.rotation.y = Math.PI; w.add(o); w.position.set(x, y, z); w.rotation.order = 'YXZ'; g.add(w); g.W.push(w); } return g;
-}
-// Line bus with everything bus.js moves: lamps, lit windows and destination displays
-function realBus() {
-  const g = realCar('bus', '#ffffff'), L = 4.7, lamps = new THREE.Group(), lg = new THREE.CircleGeometry(.075, 16); g.lamp = new THREE.MeshBasicMaterial({ color: 0xffffff }); for (const x of [-.92, -.71, .71, .92]) { const o = new THREE.Mesh(lg, g.lamp); o.position.set(x, .625, L + .012); lamps.add(o); } g.add(lamps); g.lamps = lamps;
-  // passenger room at night: ceiling lights, poles and seat backs; invented and empty
-  const c = document.createElement('canvas'); c.width = 256; c.height = 192; const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 192); gr.addColorStop(0, '#fff3d2'); gr.addColorStop(.14, '#d9bf8d'); gr.addColorStop(.7, '#a58a60'); gr.addColorStop(1, '#5a4a36'); q.fillStyle = gr; q.fillRect(0, 0, 256, 192); q.fillStyle = '#fffbe9'; q.fillRect(0, 10, 256, 7); q.fillStyle = '#20414a'; for (const x of [18, 100, 182]) { q.beginPath(); q.roundRect(x, 108, 50, 100, 12); q.fill(); } q.fillStyle = '#e2aa3c'; q.fillRect(84, 14, 5, 178); q.fillRect(0, 34, 256, 4); q.fillStyle = 'rgba(20,18,14,.85)'; q.fillRect(0, 60, 256, 3);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; g.win = new THREE.MeshBasicMaterial({ map: t }); g.wins = new THREE.Group(); const P = RM.C.h.cars.bus.panes;
-  for (const [k, S] of [[1, P.left], [-1, P.right]]) for (const [a, b] of S) { const p = new THREE.PlaneGeometry(b - a - .06, 1.1), u = p.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, u.getX(i) * (b - a) / 1.45); const o = new THREE.Mesh(p, g.win); o.position.set(k * 1.222, 1.86, (a + b) / 2); o.rotation.order = 'YXZ'; o.rotation.set(-.033, k * Math.PI / 2, 0); g.wins.add(o); }
-  g.add(g.wins); g.at = [[0, 2.54, L - .106, -.09, 0], [-1.217, 2.33, 2.525, -.033, -Math.PI / 2, .74]]; return g;
-}
-// car and wheels in one geometry (parked cars)
-function realStatic(kind, col) {
-  const g = realCar(kind, col), A = { position: [], normal: [], uv: [], color: [] }, I = [], v = new THREE.Vector3(); g.updateMatrixWorld(true); let n = 0;
-  g.traverse(o => { if (!o.isMesh) return; const G = o.geometry.attributes, c = G.position.count; for (let i = 0; i < c; i++) { A.position.push(...v.fromBufferAttribute(G.position, i).applyMatrix4(o.matrixWorld)); A.normal.push(...v.fromBufferAttribute(G.normal, i).transformDirection(o.matrixWorld)); A.uv.push(G.uv.getX(i), G.uv.getY(i)); A.color.push(G.color.getX(i), G.color.getY(i), G.color.getZ(i)); } for (const i of o.geometry.index.array) I.push(i + n); n += c; });
-  const q = new THREE.BufferGeometry(); for (const k in A) q.setAttribute(k, new THREE.BufferAttribute(new Float32Array(A[k]), k === 'uv' ? 2 : 3)); q.setIndex(I); return q;
-}
-
-// Our own tractor: bonnet, glass cab, tyres with lugs. Plain vertex colours in the PAINT material
-const RTYRE = {};
-function realTractor(col) {
-  const g = new THREE.Group(), S = new Soft(), G = new Geo(), blk = '#17191b', dark = '#25282b', glass = '#0b0f12', rim = '#c9c6b4';
-  S.hull([[.12, 1.27, .3, .37], [.2, 1.27, .33, .4], [1.2, 1.24, .31, .38], [1.72, 1.19, .28, .35], [1.86, 1.15, .22, .3], [1.92, 1.1, .14, .24]], 6, col, 28);
-  S.hull([[-1.45, .84, .14, .3], [-1.4, .84, .22, .34], [.2, .84, .2, .3], [1.55, .82, .16, .2], [1.62, .82, .1, .16]], 5, dark); G.box(0, .5, 1.25, 1.2, .14, .16, dark); G.box(0, .68, -.9, 1.3, .24, .24, dark); // engine and axles
-  G.box(0, .92, 1.88, .44, .3, .06, blk); for (let i = 0; i < 4; i++) G.box(0, .97 + i * .07, 1.915, .4, .015, .01, '#4a4e52'); G.box(0, .62, 1.78, .5, .28, .3, dark); for (const k of [-1, 1]) { G.box(k * .385, 1.12, .95, .012, .26, .8, blk); for (let i = 0; i < 6; i++) G.box(k * .392, 1.14, .6 + i * .13, .01, .22, .03, '#3c4043'); G.box(k * .19, 1.27, 1.885, .13, .08, .05, '#eef1f2'); }
-  // cab: glass inside a slim frame, doors reach down to the step
-  S.hull([[-1.42, 1.76, .5, .56], [-1.38, 1.76, .54, .6], [.06, 1.74, .56, .6], [.1, 1.74, .52, .56]], 12, glass, 28); for (const k of [-1, 1]) { for (const z of [-1.42, -.62, .1]) G.box(k * .6, 1.16, z, .06, 1.16, .06, blk); G.box(k * .6, 1.14, -.66, .05, .06, 1.5, blk); G.box(k * .6, .52, -.02, .34, .05, .34, blk); G.box(k * .6, .74, -.02, .3, .04, .3, blk); G.box(k * .5, .8, -.05, .3, .38, .4, dark); G.box(k * .82, 1.72, .2, .16, .28, .05, blk); G.box(k * .7, 1.96, .16, .24, .03, .03, blk); }
-  S.hull([[-1.56, 2.37, .05, .6], [-1.5, 2.38, .1, .68], [.18, 2.38, .1, .68], [.27, 2.36, .05, .6]], 7, col, 28); for (const k of [-1, 1]) { G.box(k * .5, 2.3, .26, .16, .08, .05, '#eef1f2'); G.box(k * .95, 1.55, -1.52, .16, .09, .04, '#a3160f'); }
-  S.tube(.46, 1.3, 2.35, .62, .045, .04, '#33373a', 10); G.box(0, 1.1, -1.5, .5, .1, .05, '#e9e9e4');
-  // mudguards
-  for (const k of [-1, 1]) for (let i = 0; i < 12; i++) { const P = (t, x) => { const a = .25 + t / 12 * 2.3; return [k * x, .8 + Math.sin(a) * .9, -.9 + Math.cos(a) * .9]; }; G.quad(P(i, .62), P(i, 1.12), P(i + 1, 1.12), P(i + 1, .62), col); const q = [P(i, .62), P(i + 1, .62)]; G.quad(q[0], q[1], [k * .62, .85, -.9], [k * .62, .85, -.9], dark); }
-  const tyre = (r, w) => { const T = new Geo(), n = 40, P = (i, x, q) => { const a = i / n * 6.28319; return [x, Math.sin(a) * q, Math.cos(a) * q]; }, pr = [[-.5, .62], [-.52, .72], [-.5, .88], [-.4, .95], [.4, .95], [.5, .88], [.52, .72], [.5, .62]]; for (let i = 0; i < n; i++) { for (let j = 0; j < 7; j++) T.quad(P(i, pr[j][0] * w, pr[j][1] * r), P(i, pr[j + 1][0] * w, pr[j + 1][1] * r), P(i + 1, pr[j + 1][0] * w, pr[j + 1][1] * r), P(i + 1, pr[j][0] * w, pr[j][1] * r), '#1b1c1d'); for (const s of [-1, 1]) for (const [x0, r0, x1, r1, c] of [[.5, .62, .42, .6, rim], [.42, .6, .2, .5, rim], [.2, .5, .16, .2, rim], [.16, .2, .3, .17, rim], [.3, .17, .3, .001, dark]]) T.quad(P(i, s * x0 * w, r0 * r), P(i + 1, s * x0 * w, r0 * r), P(i + 1, s * x1 * w, r1 * r), P(i, s * x1 * w, r1 * r), c); }
-    for (let i = 0; i < 20; i++) for (const s of [-1, 1]) { const a = i * 2 + (s > 0 ? 1 : 0), L = [P(a, s * .5 * w, r * .93), P(a + .55, s * .5 * w, r * .93), P(a + 1.5, s * .02 * w, r), P(a + .95, s * .02 * w, r)], U = L.map((p, q) => { const f = (q < 2 ? .985 : 1) * r / Math.hypot(p[1], p[2]); return [p[0], p[1] * f, p[2] * f]; }), B = L.map(p => [p[0], p[1] * .92, p[2] * .92]); T.quad(...U, '#232425'); for (let q = 0; q < 4; q++) T.quad(B[q], B[(q + 1) % 4], U[(q + 1) % 4], U[q], '#151617'); } return T.make(); };
-  g.lights = [[.19, 1.31, 1.91], [.95, 1.6, -1.54]]; g.W = []; for (const [k, z] of [[1, 1.25], [-1, 1.25], [1, -.9], [-1, -.9]]) { const r = z < 0 ? .8 : .52, w = new THREE.Mesh(RTYRE[r] = RTYRE[r] || tyre(r, z < 0 ? .46 : .32), RTYRE.m = RTYRE.m || LMat({ vertexColors: true, side: THREE.DoubleSide, roughness: .7 })); w.castShadow = true; w.rotation.order = 'YXZ'; w.position.set(k * (z < 0 ? .87 : .72), r, z); g.add(w); g.W.push(w); }
-  S.add(G); const m = new THREE.Mesh(S.make(), PAINT); m.castShadow = true; g.add(m); return g;
-}
 
 // ---- people: one skeleton for all, each with own proportions; the movements belong to men and women
 const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.filter(w => !w.suit).length); // the uniforms at the end of the list are for fire.js
