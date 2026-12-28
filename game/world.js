@@ -109,15 +109,16 @@ function fitGround() {
     const y = roadY(X + o[4] * .1, Z + o[5] * .1, -1e9); if (y > -1e8) FH[q] = lerp(y - .005, FH[q], sstep(.3, 3.3, d)); };
   for (const [q, x, z] of FREE) { const h = FH[q]; fit(q, x, z); if (NEARWALL.has(x * 10000 + z) && roadY(x, z) > 1e8) FH[q] = clamp(FH[q], h - (roadAt(x, z, r => r.k !== 'p').d < 1.5 ? .5 : .09), h + .09); } // the ground at the houses stays, unless it is paved over or right at the asphalt
 }
-// Most fine cells are smoother than their mesh: where nodes every 4 or 2 m come within UP above and DOWN below (metres), or stay below the paving, those are drawn (THIN: nodes per step). The nodes in between move onto the coarser mesh, also in the
+// Most fine cells are smoother than their mesh: where nodes every 4 or 2 m come within a few centimetres, or stay below the paving, those are drawn (THIN: nodes per step). The nodes in between move onto the coarser mesh, also in the
 // neighbour that shares the edge, so nothing gapes and H() stays what is drawn. Not on rocks and at the water
-const THIN = new Map(), [UP, DOWN] = LOWEND ? [.03, .07] : [.01, .025];
+const THIN = new Map();
 function thinGround() {
+  const [above, below] = LOWEND ? [.03, .07] : [.01, .025];
   const mid = (o, s) => { for (let v = 0; v < 5; v++) for (let u = 0; u < 5; u++) { const i = Math.min(4 - s, u - u % s), j = Math.min(4 - s, v - v % s), f = (u - i) / s, g = (v - j) / s, a = FH[o + j * 5 + i], b = FH[o + j * 5 + i + s], c = FH[o + (j + s) * 5 + i], d = FH[o + (j + s) * 5 + i + s]; OUT[v * 5 + u] = f + g < 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d); } }, OUT = new Float32Array(25);
   const lay = (c, s) => { const o = FC[c] * 25; mid(o, s); for (let v = 0; v < 5; v++) for (let u = 0; u < 5; u++) { const y = OUT[v * 5 + u]; FH[o + v * 5 + u] = y; for (const [a, b] of [[u ? u === 4 ? 1 : 0 : -1, 0], [0, v ? v === 4 ? 1 : 0 : -1]]) if (a || b) { const n = FC[c + a + b * NX]; if (n) FH[n * 25 + (v - b * 4) * 5 + u - a * 4] = y; } } };
   const clear = (x, z, s) => { for (let v = .25; v < 4; v += .5) for (let u = .25; u < 4; u += .5) { const t = roadY(x + u, z + v, -1e9); if (t < -1e8) continue; const i = u - u % s, j = v - v % s, f = (u - i) / s, g = (v - j) / s, n = (a, b) => OUT[(j + b * s) * 5 + i + a * s], y = f + g < 1 ? n(0, 0) * (1 - f - g) + f * n(1, 0) + g * n(0, 1) : n(1, 1) * (f + g - 1) + (1 - f) * n(0, 1) + (1 - g) * n(1, 0); if (y > t - .01) return false; } return true; }; // no ground through the paving
   const L = { 4: [], 2: [] }; for (let c = 0; c < FC.length; c++) { if (!FC[c] || ROCKS.has(c)) continue; const x = BX0 + c % NX * CELL, z = BZ0 + (c / NX | 0) * CELL, o = FC[c] * 25; if ([0, 4].some(a => [0, 4].some(b => { const w = brook(x + a, z + b); return w && w.d < w.w + 6; }))) continue;
-    const T = Array.from(OUT, (_, i) => roadY(x + i % 5, z + (i / 5 | 0), -1e9)); for (const s of [4, 2]) { mid(o, s); if (OUT.every((y, i) => T[i] > -1e8 ? y < T[i] - .03 && y > T[i] - .6 : y < FH[o + i] + UP && y > FH[o + i] - DOWN) && (!T.some(y => y > -1e8) || clear(x, z, s))) { L[s].push(c); THIN.set(c, s); break; } } }
+    const T = Array.from(OUT, (_, i) => roadY(x + i % 5, z + (i / 5 | 0), -1e9)); for (const s of [4, 2]) { mid(o, s); if (OUT.every((y, i) => T[i] > -1e8 ? y < T[i] - .03 && y > T[i] - .6 : y < FH[o + i] + above && y > FH[o + i] - below) && (!T.some(y => y > -1e8) || clear(x, z, s))) { L[s].push(c); THIN.set(c, s); break; } } }
   for (const s of [2, 4, 2]) L[s].forEach(c => lay(c, s));
 }
 // The hand-built house Hauptstraße 27c (buildHome in houses.js).
