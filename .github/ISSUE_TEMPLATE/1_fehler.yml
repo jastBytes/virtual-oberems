@@ -8,6 +8,8 @@ body:
       value: |
         Danke fürs Melden! Ein Fehler lässt sich beheben, wenn man ihn **wiederfindet**. Am meisten helfen: **ein Bild, der genaue Ort und die Schritte dorthin.**
 
+        **Am einfachsten aus dem Spiel:** Menü → Hilfe → „Fehler melden“ füllt Ort, Gerät und Einstellungen hier schon aus.
+
         Bitte ein Fehler pro Meldung. Lade die Seite vorher einmal neu: Vielleicht ist er schon behoben.
         Stürzt das Spiel ab, startet es nicht oder ruckelt es? Dann nimm bitte das Formular [„Absturz, Ladefehler oder Ruckeln“](https://github.com/jastBytes/virtual-oberems/issues/new?template=2_absturz.yml).
   - type: textarea
@@ -63,7 +65,8 @@ body:
     attributes:
       label: Bild oder kurzes Video
       description: |
-        Einfach hier hineinziehen oder einfügen, am Handy auf das Feld tippen und die Datei anhängen.
+        Kommst du über „Fehler melden“ aus dem Spiel? Dann füge das kopierte Bild hier ein (Strg+V, am Mac Cmd+V) oder hänge das gespeicherte an.
+        Sonst: einfach hier hineinziehen oder einfügen, am Handy auf das Feld tippen und die Datei anhängen.
 
         - **Etwas in der Welt sieht falsch aus:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort, Datum und Uhrzeit des Spiels schon drauf.
         - **Anzeige, Knöpfe oder Menü:** ein normaler Screenshot, sie fehlen auf der Postkarte.
