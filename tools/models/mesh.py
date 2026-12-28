@@ -48,9 +48,9 @@ def put(a, T):
     global blob
     a = np.ascontiguousarray(np.asarray(a).astype(T)); blob += b"\0" * (-len(blob) % 4); r = [len(blob), a.size]; blob += a.tobytes(); return r
 def save(name, *parts):
-    """parts: (corners, colour) or (corners, colour, number of the material as in MATOF of game/real.js). Such a picture lies along the faces, they stay flat"""
+    """parts: (corners, colour) or (corners, colour, number of the material as in MATOF of game/real.js). Such a picture lies along the faces, they stay flat; numbers from 20 on are paint without a picture"""
     solid = lambda v: np.linalg.norm(np.diff(np.round(v[:, [0, 1, 2, 0]] / 1e-5), axis=1), axis=2).min(1) > 0  # no triangles without area
-    A = [(*shade(v[solid(v)], 1 if m else 42), np.broadcast_to(c, v.shape)[solid(v)], np.full((solid(v).sum(), 3, 1), m[0] if m else 0)) for v, c, *m in parts if len(v)]; V, N, C, M = [np.concatenate([a[i] for a in A]).reshape(-1, k) for i, k in enumerate((3, 3, 3, 1))]; q = float(np.abs(V).max() / 32767)
+    A = [(*shade(v[solid(v)], 1 if m and m[0] < 20 else 42), np.broadcast_to(c, v.shape)[solid(v)], np.full((solid(v).sum(), 3, 1), m[0] if m else 0)) for v, c, *m in parts if len(v)]; V, N, C, M = [np.concatenate([a[i] for a in A]).reshape(-1, k) for i, k in enumerate((3, 3, 3, 1))]; q = float(np.abs(V).max() / 32767)
     R = np.c_[np.round(V / q), np.round(N * 127), np.round(C * 255), M].astype(np.int32); R, I = np.unique(R, axis=0, return_inverse=True); I = I.ravel(); assert len(R) < 65536; Z = np.zeros((len(R), 1))
     head[name] = {"n": len(R), "q": q, "pos": put(R[:, :3], "<i2"), "nrm": put(np.c_[R[:, 3:6], Z], "i1"), "col": put(R[:, 6:], "u1"), "i": put(I, "<u2")}; print(f"{name:10} {len(I) // 3:5} triangles {len(R):5} points", V.min(0).round(3), V.max(0).round(3))
 def write(out):
