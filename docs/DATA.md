@@ -18,8 +18,9 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 | `A`, `X` | House numbers and cadastral building parts |
 | `r` | Roads: name, kind (`b` federal, `l` main, `s` village street, `p` track), width, centre line |
 | `main`, `bund` | Routes of the traffic |
-| `wk` | Pavements along the village streets: width and kind on the left (0 none, 1 asphalt, 2 paving), the same on the right, then the piece of axis they belong to |
-| `jn` | Widened mouths, turning places and lay-bys: triangles of asphalt, then outer edges with width and kind of the pavement along them |
+| `wk` | Pavements along the village streets: width and kind on the left (0 none, 1 asphalt, 2 paving), the same on the right, then the piece of axis they belong to. The game levels the ground by them, it draws `kb` |
+| `jn` | Widened mouths, turning places and lay-bys: triangles of asphalt |
+| `kb` | Edge of all asphalt in the village as one line, evened out over about 3 m, corners rounded with about 2.5 m (a guess where the photo shows no widened mouth), asphalt on the left: kind of the pavement along it (0 only a pale strip, 1 asphalt, 2 paving), then x, z and width of the pavement for each point |
 | `mk`, `ar` | Road markings: width of the line, then its points; arrows: kind, x, z, heading |
 | `lp` | Street lamps seen in the photo: x, z, height (0 = usual) |
 | `ps`, `pk`, `lot` | Rows of parking places (both ends, direction, number, 1 = painted lines), single places where cars stand in yards, asphalt of the car parks |
@@ -74,7 +75,7 @@ python3 ../build.py                # and so on
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
 | 7g | `strip.py north land`, `strip.py north paint`, the same with `south`, then with `limes` | The strips z -1424 to -848, z 688 to 1072 and z 1072 to 1648, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg`, `s0`-`s3.jpg` and `l0`-`l3.jpg`, top and bottom of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`, in the south with 688, for `limes` with 1072) is at the top of the script |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
-| 8a | `streets.py` | Axes, widths, pavements, mouths, markings and lamps read in the photo (`stages/streets.json`) -> `r`, `main`, `bund`, `wk`, `jn`, `mk`, `ar`, `lp`, signs. Starts from `stages/before_streets.json.gz`, so it can be repeated |
+| 8a | `streets.py` | Axes, widths, pavements, mouths, markings and lamps read in the photo (`stages/streets.json`) -> `r`, `main`, `bund`, `wk`, `jn`, `kb`, `mk`, `ar`, `lp`, signs. Starts from `stages/before_streets.json.gz`, so it can be repeated |
 | 8b | `bounds.py` | Openings in the fences, heights of hedges, walls (`stages/bounds.json`) -> `fv`, `hg`, `W`. After `streets.py` |
 | 8c | `houses.py` | New, changed and lost houses, roof shapes, dormers and annexes (`stages/houses.json.gz`) -> `B`, `R`, `Y`, `gone`. Runs once on the state after `fix.py`, needs `stream.py` before and after |
 | 8c2 | `ages.py` | Building period of the houses with an address from the census 2022 -> `age`. Fetches its source itself (22 MB), can be repeated; after changes to the houses |
