@@ -19,6 +19,7 @@ check("sources and privacy are English", all(t in text for t in ("Privacy", "IP 
 names = E("[...MIS.flatMap(m => [m.n, m.d, m.word, ...(m.pts || []).map(p => p.say)]), ...STAMPS.map(s => s.n), ...VIEWS.map(v => v.n), ...VEH.map(v => v.n), ...SAY].filter(t => t && EN[t] === undefined)")
 check("missions, stamps, views, vehicles and talk have a translation", names == [], names)
 check("things to read are English", E("READ.length > 20 && READ.every(r => !/ansehen|lesen|Umsehen/.test(r.t) && !/ (der|die|das|und|ist) /.test(r.s))"), E("READ.filter(r => / (der|die|das|und|ist) /.test(r.s)).map(r => r.s)"))
+pg.click("#bSet"); left = E(LEFT); check("settings on the start screen are English", left == [] and pg.inner_text("#mTit") == "Settings" and pg.inner_text("#bGo") == "Done", left); pg.screenshot(path=str(OUT / "lang_start_settings.png")); pg.click("#bGo")
 pg.click("#go"); check("greeting", "Welcome" in pg.inner_text("#msg"), pg.inner_text("#msg"))
 E("[P.x, P.z] = [MIS[4].at[0], MIS[4].at[1]]; P.y = H(P.x, P.z); sim(.2); draw()"); check("mission is offered", pg.inner_text("#hint") == "E · Start mission: Herding sheep", pg.inner_text("#hint"))
 E("act(); sim(.2); draw()"); check("mission is running", "sheep in the pen" in pg.inner_text("#goal"), pg.inner_text("#goal")); pg.screenshot(path=str(OUT / "lang_mission.png")); E("finish(false)")

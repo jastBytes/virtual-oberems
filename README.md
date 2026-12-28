@@ -80,7 +80,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe.
+Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
 
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
 
