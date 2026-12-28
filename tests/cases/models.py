@@ -47,3 +47,11 @@ small = lite.evaluate("[LITE && LOWEND, RM.manT[PLAYER].image.width, RTEX.uDa.va
 check("economy mode has small pictures", small == [True, 256, 256, 128], small)
 lite.evaluate("quality(2)")
 check("economy mode stays at the lowest quality", lite.evaluate("S.q === 2 && S.eco === 1 && !fxOn && !fx && !sun.castShadow && $('selQ').value === 'lite'"))
+
+# Street lamps and crossing lights keep to the measures of the rules: heads at least 2.10 m above the pavement and 0.5 m clear of the kerb, push button at 0.85 m, the glow sits on the lit part of each lamp
+got = pg.evaluate("""(() => { const box = k => { const g = streetGeo(k); g.computeBoundingBox(); return g.boundingBox; }, mid = k => box(k).getCenter(new THREE.Vector3()), P = streetGeo('signal').attributes.position, C = streetGeo('signal').attributes.color; let head = 9, button = 9, front = 0;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (C.getX(i) > .5 && C.getZ(i) < .05) button = Math.min(button, y); if (y > 1.2 && Math.hypot(x, z) > .1) head = Math.min(head, y); if (y > 1.2) front = Math.max(front, z); }
+  const kerb = []; scene.traverse(o => { if (o.isMesh && o.castShadow && o.geometry.attributes.position.count === P.count && o.geometry.attributes.color) { const r = roadAt(o.position.x, o.position.z); kerb.push(r.d - front); } });
+  const a = mid('light'), b = mid('oldBulb'), q = lampHead({ x: 0, y: 0, z: 0, r: 0, h: 1 }), p = lampHead({ x: 0, y: 0, z: 0, r: 0, h: 1, old: true }); return { head, button, kerb, light: Math.hypot(q[1] - 5 - a.y, q[2] - a.z), bulb: Math.hypot(p[1] - b.y, p[2] - b.z) }; })()""")
+check("crossing lights: heights and distance to the kerb", got["head"] >= 2.1 and abs(got["button"] - .85) < .01 and len(got["kerb"]) == 2 and min(got["kerb"]) >= .5, got)
+check("the glow of the street lamps sits on the lit part", got["light"] < .05 and got["bulb"] < .02, got)

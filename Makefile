@@ -4,14 +4,12 @@ CASES ?=
 # Test cases at the same time. Without a graphics card each of them keeps about two cores busy
 JOBS ?= 2
 VENV := .venv
-# A Python with Blender as a module
-BPY ?= python3
 PY := $(VENV)/bin/python
 # A browser that is already there is used, otherwise setup downloads one (on GitHub, where CI is set, with its system libraries)
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three street pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -65,11 +63,20 @@ readme-copy: ## Copy the pictures of README.md to docs/images, the title also to
 	@for f in tests/out/readme_*.jpg; do cp -v "$$f" "docs/images/$${f#tests/out/readme_}" || exit 1; done
 	cp -v docs/images/title.jpg game/og.jpg
 
-cars: ## Vehicles made with Blender: game/cars.bin, game/car_*.bin (BPY=python with bpy, see tools/models/README.md)
-	$(BPY) tools/models/blender/vehicles.py game
-
 three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
+
+BLENDER := tools/models/.venv
+cars: $(BLENDER)/ready ## Rebuild the vehicles (game/cars.bin, game/car_*.bin) in Blender
+	$(BLENDER)/bin/python tools/models/blender/vehicles.py game
+
+street: $(BLENDER)/ready ## Rebuild street lamps and crossing lights (game/street.bin) in Blender. BLEND=file.blend also saves the scene
+	$(BLENDER)/bin/python tools/models/street.py game/street.bin $(BLEND)
+
+$(BLENDER)/ready: # Blender as a Python package, about 430 MB. bpy 5.3 wants Python 3.13
+	python3.13 -m venv $(BLENDER)
+	$(BLENDER)/bin/pip install -q --disable-pip-version-check bpy==5.3.1 numpy scipy meshoptimizer
+	@touch $@
 
 pipeline: ## Prepare tools/pipeline/work, see docs/DATA.md
 	tools/pipeline/setup.sh

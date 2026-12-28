@@ -2,7 +2,7 @@
 """Vehicles with cabins, made with Blender -> game/cars.bin (medium and far) and game/car_*.bin (near, with cabin)
 
 pip install bpy scipy        # Blender as a Python module, needs exactly the Python version it was made for (see README.md)
-python3 vehicles.py ../../../game                       # or: make cars BPY=...
+python3 vehicles.py ../../../game                       # or: make cars
 python3 vehicles.py --look folder [--only hatch]        # pictures of the models instead of the files"""
 import argparse, json, math, os, pathlib, struct, sys, time
 import numpy as np
