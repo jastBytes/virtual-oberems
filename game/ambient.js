@@ -13,7 +13,7 @@ function makeAmbient(C, to) {
   const HIGH = { bell: 18, buzzard: 80, kite: 80, crane: 120, sheep: 1, bark: .6, meow: .3, purr: .3, wings: 2 };
   // one place in the world: volume, direction and dullness by distance
   const spot = (o, s, vol, far, high = 7) => { const dx = o[0] - s.x, dz = o[1] - s.z, d = Math.hypot(dx, dz, s.up || 0); if (d >= far) return null; const g = C.createGain(), f = C.createBiquadFilter(), p = SOUND.place(out).at(o[0], H(o[0], o[1]) + high, o[1]); g.gain.value = vol * (1 - d / far) / (1 + d / (far * .3)); f.type = 'lowpass'; f.frequency.value = 9000 / (1 + d / far * 2.5); g.connect(f).connect(p.n); return g; };
-  const play = (kind, o, s, vol, far, t) => { const n = spot(o, s, vol, far, HIGH[kind]); if (n) { SOUND.play(kind, n, { t, vol: kind === 'drum' ? .8 : kind === 'wings' || kind === 'purr' ? 1.4 : 2.5, rate: kind === 'bell' ? 1 : rnd(.96, 1.04) }); A.log[kind] = (A.log[kind] || 0) + 1; } return !!n; };
+  const play = (kind, o, s, vol, far, t) => { const n = spot(o, s, vol, far, HIGH[kind]); if (n) { SOUND.play(kind, n, { t, vol: kind === 'drum' ? .5 : 1.4, rate: kind === 'bell' ? 1 : rnd(.96, 1.04) }); A.log[kind] = (A.log[kind] || 0) + 1; } return !!n; };
   let bird = 1, bleat = 3, hour = -1, last = 0;
   // Call now and then (twice a second is enough). s: x, z, yaw, up = height above ground, shut = 0..1 how much a car keeps out, sun = sine of its height, sea, rain, snow, trees = [[x, z], ...] close by, wood = 0..1, hour = clock in hours, fountain, church, sheep = places, stream = distance, brook = [x, z] of the nearest water
   let S = null; const A = { out, log: {}, L, call(kind, o, vol, far) { if (S) play(kind, o, S, vol, far, C.currentTime + .03); }, update(now, s) {
