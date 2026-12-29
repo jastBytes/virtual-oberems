@@ -18,12 +18,17 @@ const VFOGU = ['uFog', 'uFogE', 'uFogC'], VFOG = 'uniform vec4 uFog,uFogE;unifor
 // The same for materials that air() does not know, at the corners only. Light that is added gets weaker instead of white
 function vfogOn(m) { const add = m.blending === THREE.AdditiveBlending, old = m.onBeforeCompile, k = m.customProgramCacheKey() + 'vf' + add; m.customProgramCacheKey = () => k; m.onBeforeCompile = (s, r) => { old.call(m, s, r); for (const u of VFOGU) s.uniforms[u] = GU[u]; s.vertexShader = s.vertexShader.replace('void main() {', VFOG + 'varying vec4 vVf;void main() {').replace('#include <fog_vertex>', '#include <fog_vertex>\nvVf=vfog((vec4(mvPosition.xyz,0.)*viewMatrix).xyz,vec3(0.,1.,0.),vec3(0.));'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec4 vVf;void main() {').replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb=' + (add ? 'gl_FragColor.rgb*(1.-vVf.a);' : 'mix(gl_FragColor.rgb,vVf.rgb,vVf.a);')); }; }
 // Light of the street lamps and of headlights at night, for all materials with air(). uLt = for each cell of the village the nearest lamps (place of the light, w = where it points, 9 = lantern that shines all around), uLg = corner, size of a cell, strength.
-// uHp = middle and strength of a pair of headlights, uHd = where they point, w = how far each lamp is from the middle: two cones that run into each other further ahead. There are no shadows: a lamp behind a house lights the ground on both sides. By day it costs one comparison
+// uHp = middle and strength of a pair of headlights, uHd = where they point, w = how far each lamp is from the middle: two cones that run into each other further ahead. Headlights have no shadows: they light the ground behind a wall, too. Street lamps have some on desktops at the highest level, see makeLampShadows. By day it costs one comparison
 const LK = LITE ? 2 : 4, HN = LOWEND ? 2 : 3, vec4s = n => ({ value: Array.from({ length: n }, () => new THREE.Vector4()) });
 Object.assign(GU, { uLt: { value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType) }, uLg: { value: new THREE.Vector4(0, 0, 16, 0) }, uHp: vec4s(HN), uHd: vec4s(HN) }); GU.uLt.value.needsUpdate = true;
-const LAMPU = ['uLt', 'uLg', 'uHp', 'uHd'], LAMPF = `uniform highp sampler2D uLt;uniform vec4 uLg,uHp[${HN}],uHd[${HN}];
+if (!LOWEND) Object.assign(GU, { uLs: vec4s(4), uLm: { value: Array.from({ length: 4 }, () => new THREE.Matrix4()) }, uLk: { value: null } }), GU.uLs.value[0].w = -1;
+// uLs = the lamps that throw shadows (same place as in uLt) and how strong these are, uLs[0].w < 0 = none, uLm = from the world into their part of the map uLk
+const SN = 4, LAMPU = ['uLt', 'uLg', 'uHp', 'uHd', ...LOWEND ? [] : ['uLs', 'uLm', 'uLk']], LAMPF = `uniform highp sampler2D uLt;uniform vec4 uLg,uHp[${HN}],uHd[${HN}];` + (LOWEND ? '' : `
+uniform vec4 uLs[${SN}];uniform mat4 uLm[${SN}];uniform highp sampler2DShadow uLk;
+float lampK(vec3 l,vec3 p,vec3 n){for(int i=0;i<${SN};i++){vec3 e=l-uLs[i].xyz;if(dot(e,e)>.01)continue;if(uLs[i].w<=0.)return 1.;vec4 q=uLm[i]*vec4(p+n*.07,1.);if(q.w<.7)return 1.;vec3 c=q.xyz/q.w;vec2 a=abs(c.xy-vec2(i&1,i>>1)*.5-.25)*4.;float m=max(a.x,a.y),s=0.;if(m>.98)return 1.;
+  for(int j=0;j<4;j++)s+=texture(uLk,vec3(c.xy+vec2(j<2?-.0006:.0006,(j&1)==0?-.0006:.0006),c.z-.0002));return mix(1.,s*.25,uLs[i].w*smoothstep(.98,.85,m));}return 1.;}`) + `
 vec3 lampL(vec3 p,vec3 n){vec3 s=vec3(0.);ivec2 c=ivec2(floor((p.xz-uLg.xy)/uLg.z)),z=textureSize(uLt,0);
-  if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),k=smoothstep(21.,7.,d);if(k<=0.)continue;v/=d;
+  if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),k=smoothstep(21.,7.,d);if(k<=0.)continue;v/=d;${LOWEND ? '' : 'if(uLs[0].w>=0.)k*=lampK(l.xyz,p,n);'}
     if(l.w<8.)k*=mix(.22,1.,smoothstep(-.35,.45,-dot(v.xz,vec2(sin(l.w),cos(l.w)))+.25*v.y))*smoothstep(-.12,.22,v.y);s+=vec3(1.,.56,.2)*k*(1.+1.6*max(n.y,0.))*max(dot(n,v)*.88+.12,0.)*(l.w>8.?9.:15.)/(1.+d*d*.09);}
   for(int i=0;i<${HN};i++){if(uHp[i].w<=0.)continue;vec3 v=p-uHp[i].xyz;float f=dot(v,uHd[i].xyz);if(f<.1||f>60.)continue;float d=length(v),l=abs(dot(v.xz,vec2(uHd[i].z,-uHd[i].x))),x=abs(l-uHd[i].w-f*.085)/(f+1.2),o=(l+uHd[i].w+f*.085)/(f+1.2),y=v.y/f-uHd[i].y;
     s+=vec3(1.,.88,.68)*uHp[i].w*1.25*(smoothstep(.19,.03,x)+smoothstep(.19,.03,o)+.13*smoothstep(.65,.15,l/(f+1.5)))*smoothstep(.05,-.035,y)*smoothstep(0.,3.,f)*smoothstep(60.,18.,f)*max(dot(n,-v/d)*.3+.2,0.)*24./(1.+f*f*.014);}
@@ -170,6 +175,16 @@ function makeLampGlow(late, lamps, add) {
     fragmentShader: LATE + 'uniform vec4 uLg;varying vec4 vC;varying float vR;void main(){' + LATED + 'vec2 q=gl_PointCoord*2.-1.;float r=length(q),e=max(1.-r,0.);float k=exp(-r*r*120.)+exp(-r*7.)*.6+e*(.16+.14*vR);gl_FragColor=vec4(mix(vC.rgb,vec3(1.,.95,.86),exp(-r*r*120.)*.7),vC.a*k*e*uLg.w);}' });
   const Q = new THREE.Points(g, m); Q.frustumCulled = false; late.add(Q);
   return { on(k) { Q.visible = k > 0; GU.uLg.value.w = k; m.uniforms.uH.value = $('gl').height / 2; }, put(i, x, y, z, c, s) { P.set([x, y, z], (n + i) * 3); K.set([c[0], c[1], c[2], s], (n + i) * 4); }, done() { g.attributes.position.needsUpdate = g.attributes.aC.needsUpdate = true; } };
+}
+// Shadows of the street lamps nearest to the player: each lamp looks straight down into its quarter of one map, so the ground gets the same detail everywhere and what is higher than the lamp stays lit.
+// light = never in the scene, it only carries the map for R.shadowMap.render in game.js. pick() returns true when the lamps have changed; the furthest one is always faded out, so none jumps in
+function makeLampShadows(lamps) {
+  const light = new THREE.SpotLight(), sh = light.shadow, L = lamps.map(l => { const h = lampHead(l); return [h[0], h[1] - .12, h[2]]; }), C = [], F = [], U = GU.uLs.value; let now = [];
+  sh.mapSize.set(1024, 1024); sh._frameExtents.set(2, 2); sh._viewportCount = SN; sh._viewports = []; for (let i = 0; i < SN; i++) { const c = new THREE.PerspectiveCamera(150, 1, .7, 30); c.rotation.x = -Math.PI / 2; C.push(c); F.push(new THREE.Frustum()); sh._viewports.push(new THREE.Vector4(i & 1, i >> 1, 1, 1)); }
+  sh.updateMatrices = () => {}; sh.getCamera = i => C[i]; sh.getFrustum = i => F[i];
+  return { light, pick(on, x, z) { if (!on || L.length <= SN) { U[0].w = -1; return false; } const d = L.map((l, i) => [Math.hypot(l[0] - x, l[2] - z), i]).sort((a, b) => a[0] - b[0]), R0 = d[SN][0], N = d.slice(0, SN).map(q => q[1]), fresh = N.some(i => !now.includes(i));
+    if (fresh) { now = N; N.forEach((k, i) => { const l = L[k], c = C[i]; c.position.set(...l); c.fov = 2 * Math.atan(clamp(21 / (l[1] - H(l[0], l[2])), 2, 5.7)) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); sh._updateMatrix(c, GU.uLm.value[i], F[i], sh._viewports[i]); }); }
+    now.forEach((k, i) => { const l = L[k]; U[i].set(...l, on * sstep(R0, R0 * .75, Math.hypot(l[0] - x, l[2] - z))); }); return fresh; } };
 }
 // The two cones of light in the air ahead of each pair of headlights (the nearest cars): thin in clear air, thick in rain and valley fog. They fade where one looks along them, so that they never cover the road from the driver's seat
 function makeBeams(late) {
