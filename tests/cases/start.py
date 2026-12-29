@@ -330,7 +330,8 @@ check("published page: every file has its checksum in the address", len(seen) > 
 off = "['mNew', 'sNew'].map(i => $(i).classList.contains('off'))"; ask = lambda: pub.evaluate("(newT = -1e9, newer())")
 html = stamp(ROOT / "game", "fedcba9876543210"); ask(); check("new version: nothing to load after a commit without changes to the game", pub.evaluate(off) == [True, True])
 html = html.replace('"index.html":"', '"index.html":"x'); pub.evaluate("newer()"); check("new version: not asked again within 5 minutes", pub.evaluate(off) == [True, True])
-pub.evaluate("$('go').click()"); ask(); check("new version: buttons and a message", pub.evaluate(off) == [False, False] and "neue Version" in pub.inner_text("#msg"), pub.inner_text("#msg"))
+pub.evaluate("$('go').click()"); ask(); check("new version: buttons, the message waits for the greeting", pub.evaluate(off) == [False, False] and "Willkommen" in pub.inner_text("#msg"), pub.inner_text("#msg"))
+pub.evaluate("for (let i = 0; i < 240; i++) step(1 / 30)"); check("new version: then the message", "neue Version" in pub.inner_text("#msg"), pub.inner_text("#msg"))
 pub.evaluate("[P.x, P.z] = spot([-119, 6], .6, .3); menu()")
 for name, w, h in (("desktop", 960, 600), ("tall", 360, 740), ("small", 320, 568), ("low", 568, 320)):
     pub.set_viewport_size({"width": w, "height": h}); pub.screenshot(path=str(OUT / f"new_{name}.jpg"), type="jpeg")
