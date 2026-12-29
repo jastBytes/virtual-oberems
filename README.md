@@ -83,7 +83,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen oder sich hinführen lassen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
+Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen oder sich hinführen lassen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen (hinreisen, hinführen lassen, die laufende abbrechen oder neu starten), Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
 
 Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
 
