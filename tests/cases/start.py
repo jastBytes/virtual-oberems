@@ -190,6 +190,9 @@ IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.he
 for w, h in ((320, 568), (780, 360), (390, 780)):
     ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bCred'].every({IN})"))
     ph.tap("#bSet"); ph.screenshot(path=str(OUT / f"start_settings_{w}.png")); check(f"start screen {w}x{h}: settings fit", ph.evaluate(f"{IN}('bGo') && $('mSet').scrollWidth <= $('mSet').clientWidth && $('mSet').clientHeight > 200")); ph.tap("#bGo")
+for new in (True, False):
+    ph.set_viewport_size({"width": 568, "height": 320}); low = ph.evaluate("n => { $('sNew').classList.toggle('off', !n); return [$('start').querySelector('small').getBoundingClientRect().bottom, innerHeight]; }", new); check(f"phone 568x320: the sources are in sight, new version: {new}", low[0] <= low[1], low)
+ph.set_viewport_size({"width": 390, "height": 780})
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
@@ -223,8 +226,8 @@ off = [max(abs(x - y) for x, y in zip(shots[i], shots[i + 2])) for i in (0, 1)]
 check("phone: no stripes from the occlusion", ph.evaluate("makeFx.toString().includes('define max mx') && fxOn && !!fx") and max(off) < 1.5, [round(v, 2) for v in off])
 ph.evaluate("makeFx = FX0; fxs[1] = null; quality(1); tod = .42; $('ui').style.display = $('msg').style.display = ''"); ph.set_viewport_size({"width": 390, "height": 780})
 ph.evaluate("[P.x, P.z] = AT; P.y = H(P.x, P.z); sim(1); draw()")
-for w, h in ((390, 780), (320, 568), (780, 360)):
-    ph.set_viewport_size({"width": w, "height": h}); over = ph.evaluate("(() => { cur = MIS[4]; begin(cur); hudT = 0; hud(1); say('Schafe hüten: ' + cur.d, 5); const q = ['mini', 'place', 'goal', 'inf', 'bM', 'bF', 'msg', 'pad'].map(i => [i, $(i).getBoundingClientRect()]), o = []; q.forEach(([i, a], n) => q.slice(n + 1).forEach(([k, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom && o.push(i + '/' + k))); finish(false); return o; })()"); check(f"phone {w}x{h}: nothing on the screen lies on something else", over == [], over)
+for w, h, n in ((390, 780, 4), (320, 568, 4), (780, 360, 4), (667, 375, 7)):  # 7 has a long title and a direction
+    ph.set_viewport_size({"width": w, "height": h}); over = ph.evaluate(f"begin(MIS[{n}]); cur === MIS[{n}]") and ph.evaluate("(() => { hudT = 0; hud(1); const q = ['mini', 'place', 'goal', 'inf', 'bM', 'bF', 'msg', 'pad'].map(i => [i, $(i).getBoundingClientRect()]), o = []; q.forEach(([i, a], n) => q.slice(n + 1).forEach(([k, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom && o.push(i + '/' + k))); finish(false); return o; })()"); check(f"phone {w}x{h}: nothing on the screen lies on something else", over == [], over)
 ph.set_viewport_size({"width": 390, "height": 780})
 ph.tap("#bM"); check("phone: menu pauses", ph.evaluate("paused"))
 # Menu: one page at a time, the way back always in sight, points on the map can be tapped, time and weather are picked directly
