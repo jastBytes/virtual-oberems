@@ -29,6 +29,7 @@ jobs:
       matrix:
         include:
           - { name: start, cases: start sound hud }
+          - { name: devices, cases: devices }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
           - { name: missions, cases: missions models cars bench_phone lang }
