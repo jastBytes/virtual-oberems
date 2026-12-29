@@ -119,13 +119,13 @@ const eyeOf = v => v.t === 'glider' ? [0, 1.1, 1.2] : CARH[v.k || v.t].in.eye;
 function cockpit(v, fp, dt) {
   const K = COCK, car = v && v.t !== 'glider' ? v : null, n = car && carNear(car.k || car.t); if (K.v && K.v !== car) { shell(K.v, false, true); sit(null); } if (!car) return;
   if (n && K.v !== car) sit(car); if (n && !car.g.kind) inner(car); shell(car, fp, !!n); if (!n) return;
-  const a = -(car.st || 0) * 1.7; car.g.steer.rotation.z = -a; K.who.hold(-a); if (car.t !== 'fire') K.who.visible = !fp || Math.cos(yaw - car.a) > -.1; /* looking back over the shoulder */ if (K.who.headless !== fp) { K.who.headless = fp; K.who.head.scale.setScalar(fp ? .001 : 1); }
+  const a = -(car.st || 0) * 1.7; car.g.steer.rotation.z = -a; K.who.hold(-a); K.who.visible = !fp || Math.cos(yaw - car.a) > -.1; /* looking back over the shoulder */ if (K.who.headless !== fp) { K.who.headless = fp; K.who.head.scale.setScalar(fp ? .001 : 1); }
   const night = NIGHT_ > .3, s = Math.round(Math.abs(car.v) * 7.2) + (night ? 1e3 : 0) + (car.v < -.2 ? 2e3 : 0) + (car.brake ? 4e3 : 0); if (s !== K.V && K.dial) { K.V = s; DIAL.draw(car.v, car.max, car.brake, night); K.dialM.map.needsUpdate = true; } K.dialM.color.setScalar(night ? .4 : 1); if (K.map) { K.mapM.color.setScalar(night ? .17 : .95); if ((K.t -= dt) < 0) { K.t = .1; K.mapM.map.needsUpdate = true; } }
 }
-// Fire engine and tractor have a body of their own (fire.js, below), only the cabin comes from the file
-function inner(v) { const g = v.g, k = v.t, n = CNEAR[k]; if (g.cab) return; g.cab = new THREE.Mesh(n.b, carMat(k === 'fire' ? '#b9141c' : v.col)); g.cab.castShadow = false; const o = g.pane; cabin(g, k); if (o) g.pane = o; g.add(g.cab); }
-// What is seen of the vehicle: fp = from the driver's seat. The body of the fire engine has painted panes, so from inside only its cabin is there
-function shell(v, fp, there) { const g = v.g; if (g.kind) { g.body.visible = there || !fp; for (const w of g.W) w.visible = there || !fp; return; } if (g.cab) g.cab.visible = g.steer.visible = v.t === 'tractor' || fp; const hide = fp && (v.t === 'fire' || !there); g.children.forEach(o => { if (o === g.cab || o === g.steer || o === COCK.who || o === COCK.dial || o === COCK.map || o.isSprite || o === g.pool || o === g.pane) return; o.visible = !hide; }); if (v.t === 'fire') { if (g.pane) g.pane.visible = false; if (COCK.who) COCK.who.visible = fp && Math.cos(yaw - v.a) > -.1; if (COCK.dial) COCK.dial.visible = fp; if (COCK.map) COCK.map.visible = fp; } }
+// The tractor has a body of its own (realTractor), only the cabin comes from the file
+function inner(v) { const g = v.g, k = v.t, n = CNEAR[k]; if (g.cab) return; g.cab = new THREE.Mesh(n.b, carMat(v.col)); g.cab.castShadow = false; const o = g.pane; cabin(g, k); if (o) g.pane = o; g.add(g.cab); }
+// What is seen of the vehicle: fp = from the driver's seat
+function shell(v, fp, there) { const g = v.g; if (g.kind) { g.body.visible = there || !fp; for (const w of g.W) w.visible = there || !fp; return; } const hide = fp && !there; g.children.forEach(o => { if (o === g.cab || o === g.steer || o === COCK.who || o === COCK.dial || o === COCK.map || o.isSprite || o === g.pool || o === g.pane) return; o.visible = !hide; }); }
 
 // ---- every car can be driven ---------------------------------------------------------
 // PARKED = cars beside the road and in the driveways: { m: mesh, k, col, c: what one bumps into, x, z }. One that is borrowed leaves this list and becomes one of VEH, with loan = where it goes back to

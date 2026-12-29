@@ -49,7 +49,7 @@ const VEH = [
 const GL = VEH[5]; { const [a, b] = RUNWAY; GL.x = GL.hx = a[0]; GL.z = GL.hz = a[1]; GL.a = Math.atan2(b[0] - a[0], b[1] - a[1]); GL.ha = GL.a; }
 // Park each car on a free roadside spot with room for the camera behind it.
 VEH.forEach(v => { if (v.t !== 'glider') { let best = 1e9; const x0 = v.x, z0 = v.z; for (let r = 0; r < 60; r += 3) for (let k = 0; k < 16; k++) { const x = x0 + Math.sin(k * .3927) * r, z = z0 + Math.cos(k * .3927) * r, q = roadAt(x, z); if (r > best || q.d < (q.r.k === 's' ? 1.2 : 2.6) /* cars on the main road would wait behind it */ || q.d > 7 || streamDist(x, z).d < 5 || Math.hypot(x - START[0], z - START[1]) < 9 /* the player starts there */ || collide({ x, z }, 2.6) || VEH.some(o => o !== v && Math.hypot(o.x - x, o.z - z) < 6)) continue; for (let j = 0; j < 8; j++) { const a = j * .7854; if (![3, 6, 9].some(d => collide({ x: x - Math.sin(a) * d, z: z - Math.cos(a) * d }, 1)) && ![5, 9].some(d => collide({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d }, 1.4))) { best = r; v.x = v.hx = x; v.z = v.hz = z; v.a = a; break; } } } } v.ha = v.a; });
-const LF10 = { t: 'fire', n: 'Löschfahrzeug LF 10', max: 27, acc: 6, v: 0, st: 0, p: 0, b: 0, x: 0, z: 0, a: 0, L: 1.93, R: .5, K: [2.1, .2, -1.6, -3], cr: 1.05, g: realFireEngine() }; scene.add(LF10.g); VEH.push(LF10); // stands in the fire station, see fire.js
+const LF10 = { t: 'fire', n: 'Löschfahrzeug LF 10', max: 27, acc: 6, v: 0, st: 0, p: 0, b: 0, x: 0, z: 0, a: 0, L: 1.93, R: .53, K: [2.25, .5, -1.1, -2.7], cr: 1.05, g: realFireEngine() }; scene.add(LF10.g); VEH.push(LF10); // stands in the fire station, see fire.js
 
 // traffic and villagers
 const main = resample(D0.main, 3), bund = resample(D0.bund, 3);

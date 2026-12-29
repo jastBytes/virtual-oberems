@@ -129,10 +129,10 @@ class Body:
         y = np.interp(z, e[::-1, 2], e[::-1, 1]) + self.s.get("dome", .035) * (1 - np.clip(np.abs(x) / w, 0, 1) ** 2.2) * np.sqrt(np.maximum(1 - (1 - k) ** 2, 0))
         return np.stack([x, y, z], 1)
 
-    def pane(self, p0, p1, t0, t1, r=.035, lean=(0, 0)):
-        """Window between two places round the cabin; lean = shift of the upper corners"""
+    def pane(self, p0, p1, t0, t1, r=.035, lean=(0, 0), rise=0):
+        """Window between two places round the cabin; lean = shift of the upper corners, rise = how much higher the lower edge ends"""
         U = self.up
-        return rounded([[U(p0), t0 * self.g], [U(p1), t0 * self.g], [U(p1 + lean[1]), t1 * self.g], [U(p0 + lean[0]), t1 * self.g]], r, 5 if self.q == 0 else 2)
+        return rounded([[U(p0), t0 * self.g], [U(p1), (t0 + rise) * self.g], [U(p1 + lean[1]), t1 * self.g], [U(p0 + lean[0]), t1 * self.g]], r, 5 if self.q == 0 else 2)
 
     # ---- everything together
     def build(self, half=False):
@@ -170,11 +170,11 @@ class Body:
         G = []
         for r in s["cabin"]:
             if q > r.get("lod", 2): continue
-            k = {a: b for a, b in r.items() if a not in ("pane", "line", "w", "lod", "lean", "r", "span")}
+            k = {a: b for a, b in r.items() if a not in ("pane", "line", "w", "lod", "lean", "rise", "r", "span")}
             if "span" in r:  # window between two places along the side instead of round the cabin
                 z = self.A(self.p_)[:, 1]; r = {**r, "pane": tuple(float(np.interp(-v, -z, self.p_)) for v in r["span"][:2]) + tuple(r["span"][2:])}
             if "pane" in r:
-                P = [self.pane(*r["pane"], r.get("r", .035), r.get("lean", (0, 0)))]
+                P = [self.pane(*r["pane"], r.get("r", .035), r.get("lean", (0, 0)), r.get("rise", 0))]
                 if k.get("tag") == "glass":
                     k.update(dict(hole=True, lip=.035, rim=BLACK, rimkind=MATTE) if q == 0 else dict(hole=False, col=(.02, .024, .028), kind=GLASS))
             else:
