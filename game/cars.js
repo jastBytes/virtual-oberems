@@ -114,10 +114,10 @@ function sit(v) {
   K.dialM = K.dialM || new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(DIAL.c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 }), transparent: true }); if (h.dial) K.dial = plate(g, h.dial, K.dialM); if (h.screen) { if (!K.mapM) { const t = new THREE.CanvasTexture($('mini')); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1, .54); t.offset.set(0, .23); K.mapM = new THREE.MeshBasicMaterial({ map: t }); } K.map = plate(g, h.screen, K.mapM); } K.V = -1;
 }
 // Eyes at the head of the driver; the glider keeps its own place
-const eyeOf = v => v.t === 'glider' ? [0, 1.1, 1.2] : CARH[v.k || v.t].in.eye;
+const eyeOf = v => v.t === 'glider' ? [0, 1.1, 1.2] : v.bus ? [-.86, 1.72, 1.3] /* window seat behind the front door */ : CARH[v.k || v.t].in.eye;
 // Is there a cabin to look at? Until it is loaded, the vehicle stays hidden while looking through the eyes of the driver
 function cockpit(v, fp, dt) {
-  const K = COCK, car = v && v.t !== 'glider' ? v : null, n = car && carNear(car.k || car.t); if (K.v && K.v !== car) { shell(K.v, false, true); sit(null); } if (!car) return;
+  const K = COCK, car = v && v.t !== 'glider' && !v.bus ? v : null, n = car && carNear(car.k || car.t); if (K.v && K.v !== car) { shell(K.v, false, true); sit(null); } if (!car) return;
   if (n && K.v !== car) sit(car); if (n && !car.g.kind) inner(car); shell(car, fp, !!n); if (!n) return;
   const a = -(car.st || 0) * 1.7; car.g.steer.rotation.z = -a; K.who.hold(-a); K.who.visible = !fp || Math.cos(yaw - car.a) > -.1; /* looking back over the shoulder */ if (K.who.headless !== fp) { K.who.headless = fp; K.who.head.scale.setScalar(fp ? .001 : 1); }
   const night = NIGHT_ > .3, s = Math.round(Math.abs(car.v) * 7.2) + (night ? 1e3 : 0) + (car.v < -.2 ? 2e3 : 0) + (car.brake ? 4e3 : 0); if (s !== K.V && K.dial) { K.V = s; DIAL.draw(car.v, car.max, car.brake, night); K.dialM.map.needsUpdate = true; } K.dialM.color.setScalar(night ? .4 : 1); if (K.map) { K.mapM.color.setScalar(night ? .17 : .95); if ((K.t -= dt) < 0) { K.t = .1; K.mapM.map.needsUpdate = true; } }
@@ -148,7 +148,7 @@ function carBeside() { let b = 3.4, q = null; for (const o of PARKED) { const d 
 let carT = 0; function carsStep(fp, dt) {
   const near = !LOWEND && ql > 0 ? 13 : 0, far = LOWEND ? 26 : 45, lvl = d => d < near ? 0 : d < far ? 1 : 2, lit = NIGHT_ > .2 ? 1 : 0, at = o => Math.hypot(o.x - camP.x, o.z - camP.z);
   for (const v of VEH) if (v.g.kind) { v.g.lod(v === ride ? 0 : lvl(at(v))); v.g.light(v === ride ? lit + (v.brake ? 2 : 0) : v === TC ? lit : 0); } else if (v.t === 'tractor' && at(v) < 40 && carNear('tractor')) inner(v);
-  for (const n of NPC) if (n.g.visible) { const g = n.g, d = at(n), l = g.lod(lvl(d)); g.light(lit + (n.v < n.max * .5 && !n.bus || n.bus && n.v < 1 ? 2 : 0)); if (!l) { if (!g.who) { const w = RM.manT[g.whoN = g.whoN === undefined ? FOLK[(NPC.indexOf(n) * 3 + 1) % FOLK.length].n : g.whoN]; if (w.image) { g.who = driver(g, g.whoN, CARH[g.kind].in); } else RM.man(g.whoN).catch(() => {}); } else { g.steer.rotation.z = -(n.st || 0); g.who.visible = !!RM.manT[g.whoN].image; } } else if (g.who) g.who.visible = false; }
+  for (const n of NPC) if (n.g.visible) { const g = n.g, d = at(n), l = g.lod(n === ride ? 0 : lvl(d)); if (n.bus) { const on = !(l && fp && n === ride); /* false: the cabin is not there yet */ if (g.body.visible !== on) for (const o of [g.body, ...g.W]) o.visible = on; } g.light(lit + (n.v < n.max * .5 && !n.bus || n.bus && n.v < 1 ? 2 : 0)); if (!l) { if (!g.who) { const w = RM.manT[g.whoN = g.whoN === undefined ? FOLK[(NPC.indexOf(n) * 3 + 1) % FOLK.length].n : g.whoN]; if (w.image) { g.who = driver(g, g.whoN, CARH[g.kind].in); } else RM.man(g.whoN).catch(() => {}); } else { g.steer.rotation.z = -(n.st || 0); g.who.visible = !!RM.manT[g.whoN].image; } } else if (g.who) g.who.visible = false; }
   if ((carT -= dt) < 0) { carT = .12; for (const q of PARKED) { const d = at(q), l = lvl(d); if (l === q.l || !l && !carNear(q.k)) continue; q.l = l; q.m.geometry = carWhole(q.k, l); if (!l && !q.pane && CNEAR[q.k].g) { q.pane = new THREE.Mesh(CNEAR[q.k].g, paneMat()); q.pane.renderOrder = 2; q.m.add(q.pane); } if (q.pane) q.pane.visible = !l; } }
   cockpit(ride, fp, dt); const v = ride && ride.loan ? ride : null; if (v) Object.assign(LOANL, { x: v.x, z: v.z, a: v.a });
 }
