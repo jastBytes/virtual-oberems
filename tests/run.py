@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "out"
 ARGS = ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
-SLOW = ("start", "bench", "views", "readme")  # they begin, so that none of them runs alone at the end
+SLOW = ("start", "devices", "bench", "views", "readme")  # they begin, so that none of them runs alone at the end
 HELPERS = """
 window.sim = (s, f) => { for (let i = 0; i < s * 30; i++) { f && f(); step(1 / 30); } };
 window.draw = () => { hudT = 0; playing && hud(1); R.shadowMap.needsUpdate = true; paint(); };
