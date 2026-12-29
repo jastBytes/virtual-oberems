@@ -12,7 +12,7 @@ from shape import *
 from body import Body
 import cars, parts
 
-STEEL = {"van"}
+STEEL = {"van", "fire"}
 
 
 def model(k, q):
@@ -29,7 +29,9 @@ def model(k, q):
     o.join(side.mirrored())
     s.get("more", lambda *a: None)(b, o, g, q)
     pl = s.get("plates", {})
-    for f, (y, tilt) in ((1, pl.get("front", (.515, 0))), (-1, pl.get("rear", (.77, .1)))) if not s.get("hidden") else ():
+    for f, v in ((1, pl.get("front", (.515, 0))), (-1, pl.get("rear", (.77, .1)))):
+        if not v: continue  # placed in "more"
+        y, tilt = v
         u = 0 if f > 0 else b.L; yb, yt = float(b.yb(b.C(u)[1])), float(b.yt(b.C(u)[1])); p = b.wall(np.array([[u, (y - yb) / (yt - yb) * s["h"]]]))[0]
         parts.plate(o, (0, y, p[2] + f * pl.get("off", .004)), f, q, tilt)
     inner = None
@@ -94,9 +96,9 @@ def look(names, folder):
             x, y, z, t = inner["wheel"]; o.join(sh["buswheel" if inner["big"] else "steering"], (x, y, z), turn=matrix((t, 0, 0)))
         obs = [to_blender("b", o), to_blender("g", g)] if g.count else [to_blender("b", o)]; obs[0].data.materials.append(mat(False, col[k]))
         if g.count: obs[1].data.materials.append(mat(True, None))
-        for z in S["axles"]:
+        for z in S.get("wheels", S["axles"]):
             for f in (0, 1): m = Mesh().join(wh, (S["track"], S["r"], z)); m = Mesh().join(m, flip=True) if f else m; w = to_blender("w", m); w.data.materials.append(obs[0].data.materials[0]); obs.append(w)
-        L = S["plan"][0][1]; views = dict(corner=((3.2, 1.9, -L - 1.6), (1, 1.4, -L + .7), 40), tall=((5.5, 2.6, L + 4.2), (0, 1.3, L - 2.2), 30), tail=((-5.5, 2.6, L + 4.2), (0, 1.3, L - 3), 30), front=((3.6, 1.5, L + 2.6), (0, .6, .3), 40), rear=((3.4, 1.6, -L - 2.6), (0, .65, -.2), 40), side=((8.5, 1.2, 0), (0, .68, 0), 60))
+        L = S["plan"][0][1]; B = S.get("back", L); views = dict(corner=((3.2, 1.9, -B - 1.6), (1, 1.4, -B + .7), 40), behind=((-4.2, 3.6, -B - 5), (0, 1.5, -B + 1.6), 34), tall=((5.5, 2.6, L + 4.2), (0, 1.3, L - 2.2), 30), tail=((-5.5, 2.6, L + 4.2), (0, 1.3, L - 3), 30), front=((3.6, 1.5, L + 2.6), (0, .6, .3), 40), rear=((3.4, 1.6, -B - 2.6), (0, .65, -.2), 40), side=((8.5, 1.2, 0), (0, .68, 0), 60))
         if inner:
             x, y, z = inner["eye"]; views.update(seat=((x, y, z), (x - .04, y - .45, z + 3), 18), look=((x, y, z), (x - 3, y - 1.1, z + 1.2), 18), back=((x - .1, y, z), (x - 1.2, y - .6, z - 2.5), 18), door=((x, y, z), (x + 3, y - 1.2, z + 1), 18))
         for v, (p, t, f) in views.items():
@@ -149,8 +151,8 @@ def places(k):
     """Lamps, wheels and windows of a vehicle, for the game"""
     s = cars.ALL[k]; b = Body(s, 0); b.house(); r3 = lambda p: [round(float(v), 3) for v in p]; at = lambda p: b.wall(np.array([p]))[0]
     lens = [at(b.at("F", x, y)) for x, y in s["lens"]]; red = [b.make(r)[0] for r in s["wall"] if r.get("kind") == TAIL and r["col"][0] > 2 * r["col"][1]]
-    big = max(red, key=lambda p: np.ptp(p[:, 0]) * np.ptp(p[:, 1])); far = at(big.mean(0))
-    o = dict(w=[[f * s["track"], s["r"], z] for z in s["axles"] for f in (1, -1)], lamps=[r3(np.mean(lens, 0)), r3(far)], lens=[r3(p) for p in lens])
+    far = s["tail"] if "tail" in s else at(max(red, key=lambda p: np.ptp(p[:, 0]) * np.ptp(p[:, 1])).mean(0))
+    o = dict(w=[[f * s["track"], s["r"], z] for z in s.get("wheels", s["axles"]) for f in (1, -1)], lamps=[r3(np.mean(lens, 0)), r3(far)], lens=[r3(p) for p in lens])
     if k == "bus":
         o["panes"] = []
         for f, S in ((1, s), (-1, {**s, **s["right"]})):
@@ -177,14 +179,13 @@ def make(job):
             around = [a]
         o = {f"b{q}": shade(b, around, 40 if q == 0 else 24), f"w{q}": shade(w)}
         if q == 0: o["g0"] = g; o["inner"] = inner
-        if cars.ALL[k].get("hidden"): del o["w0"]
     print(k, q, {n: m.count for n, m in o.items() if n != "inner"}, f"{time.time() - t:.0f} s", flush=True); return k, o
 
 
 def export(folder):
     from multiprocessing import get_context
-    jobs = [(k, q) for k in cars.ALL for q in ((0,) if cars.ALL[k].get("hidden") else (0, 1, 2))] + [("tractor", 0), ("shared", 0)]; jobs.sort(key=lambda j: j[1])
-    far = File(); far.head["cars"] = {k: places(k) for k in cars.ALL if not cars.ALL[k].get("hidden")}
+    jobs = [(k, q) for k in cars.ALL for q in (0, 1, 2)] + [("tractor", 0), ("shared", 0)]; jobs.sort(key=lambda j: j[1])
+    far = File(); far.head["cars"] = {k: places(k) for k in cars.ALL}
     sys.path[:] = [p for p in sys.path if "/bpy/" not in p]; os.environ["OPENBLAS_NUM_THREADS"] = "1"  # otherwise the new processes find the inner part of bpy first
     with get_context("spawn").Pool() as pool: done = sorted(pool.imap_unordered(make, jobs), key=lambda r: (r[0], sorted(r[1])))
     sh = next(o for k, o in done if k == "shared")
