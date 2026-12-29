@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Creates or updates the draft of the next release: all pull requests since the last one, grouped by .github/release.yml.
-# Only pages.yml runs it, after publishing. Nobody but the maintainers sees the draft, and it never publishes anything.
+# Only pages.yml runs it, after publishing. Nobody but the maintainers sees the draft, and it never publishes anything. Publishing it by hand updates the game.
 # The first version is v1.0.0, then the middle number goes up. A tag or title changed in the draft is kept, the text is written anew.
 # Usage: GH_TOKEN=... GITHUB_REPOSITORY=owner/name GITHUB_SHA=commit tools/draft_release.sh
 set -euo pipefail

@@ -4,7 +4,7 @@ Guide for coding agents and new contributors. `README.md` is for players, `CONTR
 
 ## Project in one paragraph
 
-Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no build step. `game/` is what gets deployed, once the tests on `main` are green. Pull requests from a branch of this repo that change `game/` get a preview at `pr/<number>/`, with a save of its own (`tools/build_site.sh`), and a comment with the link. World data is generated from open geodata by the scripts in `tools/pipeline/` and committed, so the game runs without them.
+Static browser game, plain JavaScript, Three.js r188 as a global `THREE`, no build step. `game/` is what gets deployed: the latest release as the game, `main` at `preview/` once its tests are green, and pull requests from a branch of this repo that change `game/` at `pr/<number>/`, with a comment with the link. Each preview has a save of its own (`tools/build_site.sh`). World data is generated from open geodata by the scripts in `tools/pipeline/` and committed, so the game runs without them.
 
 ## Commands
 
@@ -27,7 +27,7 @@ make view X=-203 Z=-1              # pictures of one place, desktop and phone: t
 - The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`) and „Privacy“ in `game/en.js`, and the game must work without an answer. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal` (the former name of the game, do not rename it). Old saves must keep working. Reads and writes stay in try/catch.
 - Tests run with the saver graphics, because CI has no graphics card. Use `page(..., full=True)` or `quality(1)` / `quality(2)` only where the picture itself is tested, with a small window. A new case also needs a place in the matrix of `.github/workflows/test.yml`.
-- Release notes are made of the titles and labels of the pull requests (`.github/release.yml`). Give each one a title that says what changes, and one of the labels `enhancement`, `bug` or `documentation`. After publishing, `tools/draft_release.sh` updates the draft of the next release; the maintainer publishes it.
+- Release notes are made of the titles and labels of the pull requests (`.github/release.yml`). Give each one a title that says what changes, and one of the labels `enhancement`, `bug` or `documentation`. After publishing, `tools/draft_release.sh` updates the draft of the next release; the maintainer publishes it, and only that updates the game for the players.
 
 ## Coordinates
 
