@@ -6,7 +6,7 @@ const SEA = (() => { try { const s = JSON.parse(localStorage.getItem('emsbachtal
 // flowers outdoors: only greenery is left in winter
 const blooms = a => SEA ? a : a.map(() => '#48583a');
 // meadows and fields fade in winter
-const GROUND_SEA = ['float ws=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,ws*vec3(1.2,1.02,.62),.5*gr);', 'diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.12,.85),gr);', '', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,.98,.72),.6*gr);'][SEA];
+const GROUND_SEA = ['float ws=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,ws*vec3(1.2,1.02,.62),.38*gr);', 'diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.12,.85),gr);', '', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,.98,.72),.6*gr);'][SEA];
 // Atlas of the realistic leaves in another season: bare twigs, fresh green or autumn colours in the upper half; fir and bark stay
 function seasonLeaves(im) {
   const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n);
