@@ -18,15 +18,24 @@ const VFOGU = ['uFog', 'uFogE', 'uFogC'], VFOG = 'uniform vec4 uFog,uFogE;unifor
 // The same for materials that air() does not know, at the corners only. Light that is added gets weaker instead of white
 function vfogOn(m) { const add = m.blending === THREE.AdditiveBlending, old = m.onBeforeCompile, k = m.customProgramCacheKey() + 'vf' + add; m.customProgramCacheKey = () => k; m.onBeforeCompile = (s, r) => { old.call(m, s, r); for (const u of VFOGU) s.uniforms[u] = GU[u]; s.vertexShader = s.vertexShader.replace('void main() {', VFOG + 'varying vec4 vVf;void main() {').replace('#include <fog_vertex>', '#include <fog_vertex>\nvVf=vfog((vec4(mvPosition.xyz,0.)*viewMatrix).xyz,vec3(0.,1.,0.),vec3(0.));'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec4 vVf;void main() {').replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb=' + (add ? 'gl_FragColor.rgb*(1.-vVf.a);' : 'mix(gl_FragColor.rgb,vVf.rgb,vVf.a);')); }; }
 // Light of the street lamps and of headlights at night, for all materials with air(). uLt = for each cell of the village the nearest lamps (place of the light, w = where it points, 9 = lantern that shines all around), uLg = corner, size of a cell, strength.
-// uHp = middle and strength of a pair of headlights, uHd = where they point, w = how far each lamp is from the middle: two cones that run into each other further ahead. There are no shadows: a lamp behind a house lights the ground on both sides. By day it costs one comparison
+// uHp = middle and strength of a pair of headlights, uHd = where they point, w = how far each lamp is from the middle: two cones that run into each other further ahead. At the highest level the nearest lamps and one pair of headlights throw shadows, see makeLampShadows and makeHeadShadow; all others light the ground behind a wall, too. By day it costs one comparison
+// For the shadows: SN = how many lamps, SM = pixels of each part of the map, SR = its rows: two lamps side by side, the headlights above
+const SN = LOWEND ? 2 : 4, SM = LOWEND ? 512 : 1024, SR = SN / 2 + 1;
 const LK = LITE ? 2 : 4, HN = LOWEND ? 2 : 3, vec4s = n => ({ value: Array.from({ length: n }, () => new THREE.Vector4()) });
 Object.assign(GU, { uLt: { value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType) }, uLg: { value: new THREE.Vector4(0, 0, 16, 0) }, uHp: vec4s(HN), uHd: vec4s(HN) }); GU.uLt.value.needsUpdate = true;
-const LAMPU = ['uLt', 'uLg', 'uHp', 'uHd'], LAMPF = `uniform highp sampler2D uLt;uniform vec4 uLg,uHp[${HN}],uHd[${HN}];
+if (!LITE) Object.assign(GU, { uLs: vec4s(SN), uLm: { value: Array.from({ length: SN }, () => new THREE.Matrix4()) }, uLk: { value: null }, uHs: { value: 0 }, uHm: { value: new THREE.Matrix4() } }), GU.uLs.value[0].w = -1;
+// uLs = the lamps that throw shadows (same place as in uLt) and how strong these are, uLs[0].w < 0 = none, uLm = from the world into their part of the map uLk. uHm = the same for the first pair of headlights, which has a place above them (a map of its own would be the 16th texture of a material, the most that many graphics chips take), uHs = how strong its shadow is
+const LAMPU = ['uLt', 'uLg', 'uHp', 'uHd', ...LITE ? [] : ['uLs', 'uLm', 'uLk', 'uHs', 'uHm']], LAMPF = `uniform highp sampler2D uLt;uniform vec4 uLg,uHp[${HN}],uHd[${HN}];` + (LITE ? '' : `
+uniform vec4 uLs[${SN}];uniform mat4 uLm[${SN}],uHm;uniform highp sampler2DShadow uLk;uniform float uHs;
+float headK(vec3 p,vec3 n){vec4 q=uHm*vec4(p+n*.05,1.);if(q.w<.4)return 1.;vec3 c=q.xyz/q.w;vec2 a=abs(c.xy*vec2(2.,${SR}.)-vec2(.5,${SR - .5}))*2.;float m=max(a.x,a.y),s=0.;if(m>.98||c.z>1.)return 1.;
+  for(int j=0;j<4;j++)s+=texture(uLk,vec3(c.xy+vec2(j<2?-.45:.45,(j&1)==0?-.9:.9)/vec2(${SM},${SM * SR}),c.z-.0003));return mix(1.,s*.25,uHs*smoothstep(.98,.9,m)*smoothstep(48.,38.,q.w));}
+float lampK(vec3 l,vec3 p,vec3 n){for(int i=0;i<${SN};i++){vec3 e=l-uLs[i].xyz;if(dot(e,e)>.01)continue;if(uLs[i].w<=0.)return 1.;vec4 q=uLm[i]*vec4(p+n*.07,1.);if(q.w<.7)return 1.;vec3 c=q.xyz/q.w;vec2 a=abs(c.xy*vec2(2.,${SR}.)-vec2(i&1,i>>1)-.5)*2.;float m=max(a.x,a.y),s=0.;if(m>.98)return 1.;
+  for(int j=0;j<4;j++)s+=texture(uLk,vec3(c.xy+vec2(j<2?-.6:.6,(j&1)==0?-1.2:1.2)/vec2(${SM},${SM * SR}),c.z-.0002));return mix(1.,s*.25,uLs[i].w*smoothstep(.98,.85,m));}return 1.;}`) + `
 vec3 lampL(vec3 p,vec3 n){vec3 s=vec3(0.);ivec2 c=ivec2(floor((p.xz-uLg.xy)/uLg.z)),z=textureSize(uLt,0);
-  if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),k=smoothstep(21.,7.,d);if(k<=0.)continue;v/=d;
+  if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),k=smoothstep(21.,7.,d);if(k<=0.)continue;v/=d;${LITE ? '' : 'if(uLs[0].w>=0.)k*=lampK(l.xyz,p,n);'}
     if(l.w<8.)k*=mix(.22,1.,smoothstep(-.35,.45,-dot(v.xz,vec2(sin(l.w),cos(l.w)))+.25*v.y))*smoothstep(-.12,.22,v.y);s+=vec3(1.,.56,.2)*k*(1.+1.6*max(n.y,0.))*max(dot(n,v)*.88+.12,0.)*(l.w>8.?9.:15.)/(1.+d*d*.09);}
   for(int i=0;i<${HN};i++){if(uHp[i].w<=0.)continue;vec3 v=p-uHp[i].xyz;float f=dot(v,uHd[i].xyz);if(f<.1||f>60.)continue;float d=length(v),l=abs(dot(v.xz,vec2(uHd[i].z,-uHd[i].x))),x=abs(l-uHd[i].w-f*.085)/(f+1.2),o=(l+uHd[i].w+f*.085)/(f+1.2),y=v.y/f-uHd[i].y;
-    s+=vec3(1.,.88,.68)*uHp[i].w*1.25*(smoothstep(.19,.03,x)+smoothstep(.19,.03,o)+.13*smoothstep(.65,.15,l/(f+1.5)))*smoothstep(.05,-.035,y)*smoothstep(0.,3.,f)*smoothstep(60.,18.,f)*max(dot(n,-v/d)*.3+.2,0.)*24./(1.+f*f*.014);}
+    s+=vec3(1.,.88,.68)*uHp[i].w*1.25*${LITE ? '' : '(i==0&&uHs>0.?headK(p,n):1.)*'}(smoothstep(.19,.03,x)+smoothstep(.19,.03,o)+.13*smoothstep(.65,.15,l/(f+1.5)))*smoothstep(.05,-.035,y)*smoothstep(0.,3.,f)*smoothstep(60.,18.,f)*max(dot(n,-v/d)*.3+.2,0.)*24./(1.+f*f*.014);}
   return s;}
 vec3 lampS(vec3 p,vec3 r){vec3 s=vec3(0.);ivec2 c=ivec2(floor((p.xz-uLg.xy)/uLg.z)),z=textureSize(uLt,0);if(c.x>=0&&c.y>=0&&(c.x+1)*${LK}<=z.x&&c.y<z.y)for(int i=0;i<${LK};i++){vec4 l=texelFetch(uLt,ivec2(c.x*${LK}+i,c.y),0);if(l.w<-9.)break;vec3 v=l.xyz-p;float d=length(v),a=max(dot(r,v/d),0.);s+=vec3(1.,.66,.32)*(pow(a,900.)*16.+pow(a,60.)*.5)*smoothstep(28.,8.,d);}return s*uLg.w;}`; // lampS: the same lamps mirrored in something shiny, r = mirrored view
 function air(s) { for (const k of ['uAir', 'uAb', 'uAs', 'uAg', ...VFOGU, ...LAMPU]) s.uniforms[k] = GU[k];
@@ -170,6 +179,23 @@ function makeLampGlow(late, lamps, add) {
     fragmentShader: LATE + 'uniform vec4 uLg;varying vec4 vC;varying float vR;void main(){' + LATED + 'vec2 q=gl_PointCoord*2.-1.;float r=length(q),e=max(1.-r,0.);float k=exp(-r*r*120.)+exp(-r*7.)*.6+e*(.16+.14*vR);gl_FragColor=vec4(mix(vC.rgb,vec3(1.,.95,.86),exp(-r*r*120.)*.7),vC.a*k*e*uLg.w);}' });
   const Q = new THREE.Points(g, m); Q.frustumCulled = false; late.add(Q);
   return { on(k) { Q.visible = k > 0; GU.uLg.value.w = k; m.uniforms.uH.value = $('gl').height / 2; }, put(i, x, y, z, c, s) { P.set([x, y, z], (n + i) * 3); K.set([c[0], c[1], c[2], s], (n + i) * 4); }, done() { g.attributes.position.needsUpdate = g.attributes.aC.needsUpdate = true; } };
+}
+// Shadows of the street lamps nearest to the player: each lamp looks straight down into its part of one map (two columns, SR rows), so the ground gets the same detail everywhere and what is higher than the lamp stays lit.
+// light = never in the scene, it only carries the map for R.shadowMap.render in game.js. pick() returns true when the lamps have changed; the furthest one is always faded out, so none jumps in
+function makeLampShadows(lamps) {
+  const light = new THREE.SpotLight(), sh = light.shadow, L = lamps.map(l => { const h = lampHead(l); return [h[0], h[1] - .12, h[2]]; }), C = [], F = [], U = GU.uLs.value; let now = [];
+  sh.mapSize.set(SM, SM); sh._frameExtents.set(2, SR); sh._viewportCount = SN; sh._viewports = []; for (let i = 0; i < SN; i++) { const c = new THREE.PerspectiveCamera(150, 1, .7, 30); c.rotation.x = -Math.PI / 2; C.push(c); F.push(new THREE.Frustum()); sh._viewports.push(new THREE.Vector4(i & 1, i >> 1, 1, 1)); }
+  sh.updateMatrices = () => {}; sh.getCamera = i => C[i]; sh.getFrustum = i => F[i];
+  return { light, pick(on, x, z) { if (!on || L.length <= SN) { U[0].w = -1; return false; } const d = L.map((l, i) => [Math.hypot(l[0] - x, l[2] - z), i]).sort((a, b) => a[0] - b[0]), R0 = d[SN][0], N = d.slice(0, SN).map(q => q[1]), fresh = N.some(i => !now.includes(i));
+    if (fresh) { now = N; N.forEach((k, i) => { const l = L[k], c = C[i]; c.position.set(...l); c.fov = 2 * Math.atan(clamp(21 / (l[1] - H(l[0], l[2])), 2, 5.7)) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); sh._updateMatrix(c, GU.uLm.value[i], F[i], sh._viewports[i]); }); }
+    now.forEach((k, i) => { const l = L[k]; U[i].set(...l, on * sstep(R0, R0 * .75, Math.hypot(l[0] - x, l[2] - z))); }); return fresh; } };
+}
+// Shadow of one pair of headlights (uHp[0]: the car in use, or the nearest one): both lamps count as one between them, 48 m ahead. aim() returns true when it has moved, then everything is drawn again
+function makeHeadShadow(all) { // all = shadow of the lamps, whose map gets a copy
+  const light = new THREE.SpotLight(), sh = light.shadow, C = new THREE.PerspectiveCamera(50, 1.75, .3, 48), F = new THREE.Frustum(), at = new THREE.Vector3(1e9, 0, 0), to = new THREE.Vector3(), p = GU.uHp.value[0], d = GU.uHd.value[0], V = new THREE.Vector4(0, SR - 1, 1, 1);
+  sh.mapSize.set(SM, SM); sh.updateMatrices = () => {}; sh.getCamera = () => C; sh.getFrustum = () => F;
+  return { light, aim(k) { GU.uHs.value = p.w > 0 ? k : 0; if (GU.uHs.value <= 0 || at.distanceToSquared(p) < 2e-5 && to.distanceToSquared(d) < 1e-7) return false; at.copy(p); to.copy(d);
+    C.position.copy(at); C.lookAt(p.x + d.x, p.y + d.y - .12, p.z + d.z); C.updateMatrixWorld(); all._updateMatrix(C, GU.uHm.value, F, V); return true; } };
 }
 // The two cones of light in the air ahead of each pair of headlights (the nearest cars): thin in clear air, thick in rain and valley fog. They fade where one looks along them, so that they never cover the road from the driver's seat
 function makeBeams(late) {
