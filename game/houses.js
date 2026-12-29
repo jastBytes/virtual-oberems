@@ -19,7 +19,7 @@ const roomy = i => !!D0.A[i] && 'cdef'.includes((D0.age || '')[i] || '?'), ROOMW
 const ROW = new Map(); { const L = Object.keys(D0.A).map(Number).filter(roomy); L.forEach((i, n) => { for (let m = 0; m < n; m++) { const j = L[m]; if (Math.hypot(D0.B[i][0] - D0.B[j][0], D0.B[i][2] - D0.B[j][2]) < 12) { const a = ROW.get(j) ?? j; ROW.set(i, a); ROW.set(j, a); break; } } }); }
 const lotOf = (i, k) => { const v = Math.sin((ROW.get(i) ?? i) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, roomWall = i => { const L = ROOMWALL[D0.age[ROW.get(i) ?? i]]; return (SEEN[i] || {}).wall || L[Math.floor(lotOf(i, 1) * L.length)]; };
 // No two houses have quite the same paint: a little darker, warmer or cooler than the colour of the list (invented). What was seen on site stays as it is
-const ownTone = (c, i) => { if (SEEN[i] || MONUMENTS[i] || FACES[i] || MATOF[c] && MATOF[c] !== 1) return c; const k = lerp(.78, 1, lotOf(i, 70)), w = (lotOf(i, 71) - .4) * .2, h = [1, 3, 5].map((p, n) => clamp(Math.round(parseInt(c.slice(p, p + 2), 16) * k * [1 + w * .3, 1, 1 - w][n]), 0, 255).toString(16).padStart(2, '0')).join(''); return '#' + h; };
+const ownTone = (c, i) => { if (SEEN[i] || MONUMENTS[i] || FACES[i] || MATOF[c] && MATOF[c] !== 1) return c; const k = lerp(.88, 1, lotOf(i, 70)), w = (lotOf(i, 71) - .4) * .12, h = [1, 3, 5].map((p, n) => clamp(Math.round(parseInt(c.slice(p, p + 2), 16) * k * [1 + w * .3, 1, 1 - w][n]), 0, 255).toString(16).padStart(2, '0')).join(''); return '#' + h; };
 const MONUMENTS = {
   200: { n: 'An der Linde 2', wall: '#f3efe4', frame: '#4a3327', front: [1, 0], era: 'old', gable: 'slate', dormers: 3, shut: null },
   803: { n: 'Scheune An der Linde 2', wall: '#cbbd9d', timber: 1, barn: 1, era: 'old', from: 1.5 },
@@ -264,7 +264,9 @@ function buildReal(cell, out, walls, roofCol, scene, near) {
     }
     all(ox, oy, oz, 0);
     // shell: walls, coloured ground floor and plinth, with the openings of the windows and doors
-    for (const w of WL) { const bot = w.up ? w.lo : Math.min(w.lo, w.gr(0), w.gr(w.L), w.gr(w.L / 2)) - .7, H = w.H, P = z => (s, y) => [w.ax + w.ux * s + w.nx * z, y, w.az + w.uz * s + w.nz * z]; wallFace(C.w, P(0), 0, w.L, bot, w.top, w.T.map(t => t[0]), H, w.col || wc, LOWEND || ![1, 22].includes(MATOF[w.col || wc]) ? 0 : .4);
+    // does another wall go on above this one in the same plane? Then its upper edge is not the roof edge
+    const goesOn = w => WL.some(u => { if (u === w || u.hid || u.lo > w.peak + .1 || u.peak < w.peak + .2 || u.nx * w.nx + u.nz * w.nz < .99 || Math.abs((u.ax - w.ax) * w.nx + (u.az - w.az) * w.nz) > .15) return false; const p = (u.ax - w.ax) * w.ux + (u.az - w.az) * w.uz; return Math.min(w.L, p + u.L) - Math.max(0, p) > .2; });
+    for (const w of WL) { const bot = w.up ? w.lo : Math.min(w.lo, w.gr(0), w.gr(w.L), w.gr(w.L / 2)) - .7, H = w.H, P = z => (s, y) => [w.ax + w.ux * s + w.nx * z, y, w.az + w.uz * s + w.nz * z]; wallFace(C.w, P(0), 0, w.L, bot, w.top, w.T.map(t => t[0]), H, w.col || wc, LOWEND || ![1, 22].includes(MATOF[w.col || wc]) || goesOn(w) ? 0 : .4);
       if (fine && !w.up && !w.hid && !w.cov) edge(w);
       if (live && !w.up && !w.hid) { const e = .05, hi = Math.max(w.gr(0), w.gr(w.L)), y = Math.min(Math.max(b0 - .06, .1, sn.top ? w.gr(w.L / 2) + sn.top : 0), hi + Math.max(.75, sn.top || 0)); if (band && !w.cov && b0 + 2.62 < w.peak - .8) { const t = Math.min(b0 + 2.62, w.top(0), w.top(w.L)); wallFace(C.w, P(.015), 0, w.L, y - .05, () => t, [], H, band); }
         if (y < w.peak - 1.5) { const Q = P(e), O = P(0), cut = H.filter(h => h[2] < y + .05 && h[3] > y).sort((p, q) => p[0] - q[0]); wallFace(C.w, Q, -e, w.L + e, bot, () => y, [], H.map(h => [...h.slice(0, 4), 0]), plinth); let a = -e; for (const h of [...cut, [w.L + e]]) { if (h[0] > a + .01) C.w.quad(Q(a, y), Q(h[0], y), O(h[0], y + .035), O(a, y + .035), plinth); a = h[1]; } } } }
