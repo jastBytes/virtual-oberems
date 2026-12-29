@@ -85,6 +85,8 @@ Dann <http://localhost:8000> öffnen.
 
 Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen oder sich hinführen lassen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen, Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
 
+Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
+
 Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
 
 ## Aufbau

@@ -3,6 +3,7 @@
 plan = outline of the body seen from above (x, z), top = height of the shoulder along the car, bottom = of its lower edge, front, side, rear = how far
 the skin lies inside that outline at each height. base and roof = lower and upper edge of the windows, from the middle of the windscreen round to the middle of the rear window."""
 import math
+import fire
 from shape import *
 from parts import wheel
 
@@ -205,13 +206,26 @@ BUS = dict(w=2.50, h=.85, r=.48, arch=.57, axles=(2.75, -2.60), track=1.09, tyre
     inside=dict(w=1.12, floor=.40, front=4.5, back=3.4, dash=(4.02, 1.20), screen=4.52, x=.62, eye=(3.58, 1.74), wheel=(3.90, 1.20, .62), seat=(1.0, 3.62), one=True, doors=[], mirror=(4.42, 2.30), console=False, more_seats=_row, big=True))
 
 
-# ---- cabs of the fire engine and the tractor: only for the view from the seat, outside both keep the shape made in the game
-FIRE = dict(w=2.5, h=.6, r=.5, arch=.55, axles=(1.93,), track=1.04, tyre=.34, edge=.012, flare=0, hidden=True,
-    plan=[(0, 3.02), (.80, 3.01), (1.12, 2.96), (1.23, 2.80), (1.25, 2.4), (1.25, 1.0), (1.25, .45), (1.22, .30), (1.1, .25), (.6, .25), (0, .25)], top=[(3.1, 1.70), (0, 1.70)], bottom=[(3.1, 1.0), (0, 1.0)], front=[(1, 0), (2, .0)], side=[(1, 0), (2, 0)], rear=[(1, 0), (2, 0)], crown=[(3.1, 0), (0, 0)],
-    base=[(0, 2.98), (.70, 2.97), (1.06, 2.90), (1.19, 2.72), (1.22, 1.72), (1.22, 1.35), (1.22, .55), (1.15, .32), (.6, .30), (0, .30)], roof=[(0, 2.60), (.66, 2.59), (1.0, 2.52), (1.14, 2.36), (1.18, 1.68), (1.18, 1.35), (1.18, .55), (1.12, .34), (.6, .32), (0, .32)], rooftop=[(3, 2.86), (0, 2.92)], dome=.04, bulge=.01, roofedge=.05, g=1.2,
-    wall=[], deck=[], top_=[], cabin=[dict(pane=(-.9, 1.95, .05, .93), r=.06, tag="glass"), dict(span=(2.62, 1.78, .06, .88), r=.08, tag="glass", lean=(.18, 0)), dict(span=(1.36, .55, .12, .88), r=.06, tag="glass")],
-    mirror=None, handles=[], lens=[], lining=(.2, .2, .2), trim=(.05, .05, .054), more=lambda b, o, g, q: [(box(o, (k * 1.44, 2.02, 2.72), (.20, .50, .12), DARK, GLOSS, .03), box(o, (k * 1.44, 2.02, 2.655), (.17, .45, .015), (.6, .63, .66), METAL, .004, 1), tube(o, [(k * 1.2, 2.5, 2.6), (k * 1.42, 2.48, 2.7), (k * 1.44, 2.2, 2.72)], .016, DARK, GLOSS)) for k in (-1, 1)],
-    inside=dict(w=1.16, floor=1.12, front=2.95, back=.35, dash=(2.38, 1.76), screen=2.84, x=.60, eye=(1.86, 2.26), wheel=(2.14, 1.72, .62), seat=(1.54, 1.80), doors=[(2.62, 1.62)], sill=1.76, mirror=(2.50, 2.66), console=False, more_seats=[["seat", x, 1.54, .72] for x in (-.78, -.26, .26, .78)], big=True))
+# ---- fire engine: the cab, everything behind it is in fire.py. Measured in photos of the real LF 10 of Oberems, without the emblems. The seats belong to the crew cabin too
+_way = lambda z0, z1, y: [S(z0 + (z1 - z0) * i / 24, y) for i in range(25)]  # level line along the side, the lower edge of the cab is not straight
+_yel, _wht = (dict(r=0, col=c, kind=GLOSS) for c in (fire.YEL, fire.WHT))
+FIRE = dict(w=2.3, h=1.2, r=fire.WR, axles=(), wheels=(fire.FX, fire.AX), track=1.06, tyre=.32, rim=.60, edge=.012, alloy=(.50, .51, .53), tail=(1.11, .60, -3.82), back=3.72,
+    plan=[(0, 3.30), (.50, 3.29), (.86, 3.24), (1.05, 3.15), (1.125, 3.02), (1.15, 2.75), (1.15, 2.3), (1.15, 1.88), (1.135, 1.79), (1.06, 1.755), (.6, 1.75), (0, 1.75)], top=[(3.4, 1.92), (0, 1.92)], bottom=[(3.4, .67), (2.62, .67), (2.56, .90), (2.42, 1.20), (2.28, 1.35), (1.7, 1.36)],
+    front=[(.67, .05), (.74, .01), (.84, .0), (1.14, .0), (1.175, .045), (1.6, .04), (1.93, .07)], side=[(.4, 0), (2, 0)], rear=[(.4, 0), (2, 0)], crown=[(3.4, 0), (0, 0)],
+    base=[(0, 3.215), (.50, 3.205), (.84, 3.155), (1.03, 3.06), (1.11, 2.90), (1.135, 2.45), (1.135, 1.94), (1.12, 1.81), (.6, 1.77), (0, 1.77)], roof=[(0, 3.05), (.48, 3.04), (.78, 3.00), (.94, 2.92), (1.015, 2.80), (1.04, 2.40), (1.045, 1.94), (1.035, 1.81), (.6, 1.77), (0, 1.77)],
+    rooftop=[(3.1, 2.76), (2.9, 2.80), (2.3, 2.85), (1.7, 2.86)], dome=.04, bulge=.02, roofedge=.06, g=.94, deck=[], top_=[],
+    wall=[area(*_way(3.05, 2.33, 1.385), *_way(2.33, 3.05, 1.45), **_yel), area(F(-.1, .5), F(.8, .5), S(3.0, .5), S(2.63, .5), S(2.59, .7), S(2.54, .85), S(2.50, 1.0), S(2.47, 1.16), *_way(2.47, 3.06, 1.16), F(.8, 1.16), F(-.1, 1.16), **_wht),
+          area(S(2.97, .60), S(2.63, .60), S(2.62, .93), S(2.97, .93), r=.02, col=DARK, kind=MATTE, depth=.16, rim=DARK, lod=1),
+          area(F(-.57, .73), F(.57, .73), F(.62, .79), F(.57, .99), F(-.57, .99), F(-.62, .79), r=.03, col=DARK, kind=MATTE, depth=.06, rim=DARK), *[area(F(-.57, y), F(.57, y), F(.57, y + .012), F(-.57, y + .012), r=0, col=(.07, .07, .075), kind=GLOSS, depth=.03, lod=0) for y in (.77, .81, .85)],
+          area(F(-.82, 1.19), F(.82, 1.19), F(.89, 1.55), F(-.89, 1.55), r=.03, col=DARK, kind=MATTE, depth=.03, rim=DARK), *[area(F(-x, y), F(x, y), F(x + .015, y + .10), F(-x - .015, y + .10), r=.012, col=(.045, .047, .05), kind=GLOSS, depth=-.012, rim=DARK, lod=1) for x, y in ((.81, 1.20), (.835, 1.32), (.86, 1.44))],
+          *[area(F(-x, y + .040), F(x, y + .040), F(x, y + .062), F(-x, y + .062), r=0, col=(.01, .01, .011), kind=MATTE, depth=-.010, rim=DARK, lod=0) for x, y in ((.79, 1.20), (.815, 1.32), (.84, 1.44))],
+          *[area(*p, **_yel) for p in ((F(.93, 1.79), F(.83, 1.79), F(.93, 1.68)), (F(.72, 1.79), F(.72, 1.635), F(.86, 1.635)))],
+          *headlamp([F(.65, .89), F(.90, .845), F(1.05, .86), F(1.07, 1.045), F(.90, 1.055), F(.68, 1.05)], [F(.69, 1.02), F(.90, 1.025), F(1.055, 1.015), F(1.055, 1.03), F(.90, 1.042), F(.69, 1.037)], None),
+          gap(S(3.045, 1.92), S(3.05, 1.6), S(3.05, 1.165), lod=1), gap(*_way(3.05, 2.48, 1.165), lod=1), gap(S(1.93, 1.92), S(1.93, 1.40), lod=1)],
+    cabin=[dict(pane=(-.9, 3.12, .0, .955), r=.06, col=DARK, kind=GLOSS), dict(span=(2.905, 2.055, .005, .84), r=.07, col=DARK, kind=GLOSS, rise=.16), dict(pane=(-.9, 2.86, .06, .91), r=.07, tag="glass"), dict(span=(2.865, 2.09, .045, .80), r=.06, tag="glass", rise=.16),
+           dict(line=[(6, 0), (6, .90)], col=DARK, kind=MATTE, lod=1), dict(line=[(3.6, .91), (5, .90), (6, .90)], col=DARK, kind=MATTE, lod=0)],
+    mirror=None, handles=[], lens=[(.79, .95), (.95, .945)], lensr=.058, plates=dict(front=(.95, 0), rear=None, off=.03), lining=(.2, .2, .2), trim=(.05, .05, .054), more=fire.more,
+    inside=dict(w=.88, floor=1.26, front=3.15, back=1.80, dash=(2.86, 1.92), screen=3.16, x=.52, eye=(2.48, 2.40), wheel=(2.74, 1.88, .62), seat=(1.70, 2.44), doors=[(3.0, 2.0)], sill=1.94, mirror=(2.88, 2.62), console=False, more_seats=[["seat", x, 1.55, .56] for x in (-.78, -.26, .26, .78)], big=True))
 
 # off-road car: upright, high above the ground, round lamps, spare wheel at the back, rack on the roof
 _ring = lambda x, y, r, n=14: [F(x + r * math.cos(i * 2 * math.pi / n), y + r * math.sin(i * 2 * math.pi / n)) for i in range(n)]

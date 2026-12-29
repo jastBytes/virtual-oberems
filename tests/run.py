@@ -79,7 +79,7 @@ def main():
                 check("game loads", pg.evaluate("!document.getElementById('go').disabled"))
                 pg.wait_for_function("PHOTO.ok")
                 pg.evaluate(HELPERS)
-                pg.evaluate("endTitle(); live = false; WX.auto = false")  # the real time and the weather of the day would make every run different
+                pg.evaluate("endTitle(); live = false; WX.auto = false; S.tips = TIPS.length")  # the real time and the weather of the day would make every run different, and the tips of the first game (hud.py) would stand in the pictures
                 full or pg.evaluate("quality(0)")
                 return pg
 

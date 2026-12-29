@@ -12,11 +12,12 @@ RAMP = "async ([fps, first]) => { let n = 0; const r = await BENCH.ramp(async f 
 for what, fps, first, want in (("drop", {1.5: 60, 2: 60, 3: 41}, 60, [2, 0, 4]), ("hiccup", {1.5: [50, 60], 2: 30}, 60, [1.5, 0, 4]), ("limit", {1.5: 60, 2: 60, 3: 0}, 60, [2, 1, 3]), ("too slow before", {}, 40, [0, 0, 0])):
     got = pg.evaluate(RAMP, [fps, first]); check("load test: " + what, got == want, got)
 pg.add_init_script("window.__bench = .01")
-pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu(); save()")
+pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu(); S.tips = 0; save()")  # with the tips of the first game still to come
 pg.click("[data-t=mSet]"); pg.click("#bBench"); pg.locator("#beDev").press_sequentially("Testgerät m")
 before = pg.evaluate(SAVE)
 pg.click("#beGo")
 pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Luft')", timeout=300000)
+check("no tips while measuring", pg.evaluate("$('tip').classList.contains('off') && !tipNow()"))
 pg.screenshot(path=str(OUT / "bench_run.png"), timeout=180000)  # a frame takes seconds here without a graphics card
 text = report(pg); print(text)
 check("report names the version", ", Version lokal, " in text.split("\n")[0], text.split("\n")[0])

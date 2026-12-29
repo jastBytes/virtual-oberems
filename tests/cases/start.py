@@ -31,6 +31,10 @@ check("mouse looks around", E("yaw") < yaw - .1)
 E("document.exitPointerLock()"); pg.wait_for_timeout(200)
 check("freed mouse pauses", E("paused"))
 check("the pause has all pages and begins with the map", E("$('mTit').textContent === 'Pause' && $('bGo').textContent === 'Weiterspielen' && $('mTabs').offsetWidth > 0 && !$('mMap').classList.contains('off') && $('mSet').classList.contains('off')"))
+check("wide menu: the map fills the height, what is picked stands beside it", E("$('mBox').clientHeight > 300 && $('mInfo').clientHeight > 120 && $('mInfo').getBoundingClientRect().left >= $('mBox').getBoundingClientRect().right && $('mMap').scrollHeight <= $('mMap').clientHeight"), E("[$('mBox').clientHeight, $('mInfo').clientHeight]"))
+NAMES = "(() => { const L = [...$('mIn').querySelectorAll('.pin span')].filter(e => e.offsetWidth && e.style.visibility !== 'hidden').map(e => e.getBoundingClientRect()); return [L.length, L.some((a, i) => L.some((b, k) => k < i && a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top < a.bottom - 3))]; })()"
+names = E(NAMES); check("map: names do not lie on each other", names[0] > 3 and not names[1], names)
+shown = E("['Feueralarm', 'Pakettour', 'Gipfelwanderung'].map(n => { const b = [...$('mIn').querySelectorAll('.mis')].find(e => e.textContent.includes(n)); b.click(); return b.lastChild.offsetWidth > 0 && b.lastChild.style.visibility !== 'hidden'; })"); check("map: the picked point shows its name", all(shown) and not E(NAMES)[1], shown)
 pg.wait_for_timeout(500); pg.click("#bGo"); pg.wait_for_timeout(1700)
 check("goes on and captures again", E("!paused && locked()"))
 check("shortcuts of the browser do not play", E("""(() => { const k = (t, o) => dispatchEvent(new KeyboardEvent(t, o)); k('keydown', { code: 'KeyA', metaKey: true }); k('keydown', { code: 'KeyF', ctrlKey: true }); const a = !key.KeyA && !key.KeyF && !free && !paused;

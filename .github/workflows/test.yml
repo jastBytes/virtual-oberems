@@ -23,12 +23,12 @@ jobs:
       - run: make check
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # start needs 9 to 17, depending on the machine
     strategy: # side by side, each on its own machine; start and photo take longest
       fail-fast: false
       matrix:
         include:
-          - { name: start, cases: start sound }
+          - { name: start, cases: start sound hud }
           - { name: devices, cases: devices }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
