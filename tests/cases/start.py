@@ -314,7 +314,7 @@ got = pg.evaluate("""(() => { const t = T, as = cam.aspect, M = [], ray = new TH
 check("title picture: the camera keeps away from the garden wall", .35 < got < 3, got)  # the wall stands at x = -4.53; the drift once went through it
 pg.evaluate("$('bSet').click()"); check("title picture: the settings name the real time, not the evening shown", pg.evaluate("$('selT').value === '0' && !$('tNow').textContent")); pg.evaluate("$('bGo').click()")
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
-pg.wait_for_function("!document.getElementById('pre')", timeout=30000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
+pg.wait_for_function("!document.getElementById('pre')", timeout=180000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
 
 # As published: tools/stamp.py gives every file an address with its checksum. Not the icon of the page, an old one does no harm
 import hashlib, sys
