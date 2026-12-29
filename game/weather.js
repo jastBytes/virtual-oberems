@@ -6,7 +6,7 @@ const WX = (() => {
   const TOP = 433, SOFT = 13, calm = matchMedia('(prefers-reduced-motion: reduce)'), U = GU, K = c => new THREE.Color().setHex(c, THREE.LinearSRGBColorSpace), dayMs = 864e5, sun = { sun: new THREE.Vector3(), moon: new THREE.Vector3() }, col = K(0), WHITE = K(0xe6eaec), DAWN = K(0xe9d2c0), DARK = K(0x1d2636), GLOOM = K(0x565f69), GLOOM2 = K(0x7a848c), SOOT = K(0x10141c);
   // auto = the weather comes by itself, until the player picks it with the button. flash = how bright the lightning is right now, log = starts of all flashes for the tests
   const W = { auto: true, fog: false, storm: false, inside: 0, dull: 0, /* grey sky without rain */ flash: 0, log: [], booms: [], strikes: 0 };
-  let hold = false, riseDay = NaN, rise = .3, next = 4, up = 0, last = -9, again = 0, bolt = null, noise = null;
+  let hold = false, riseDay = NaN, rise = .3, next = 4, up = 0, last = -9, again = 0, bolt = null;
   const hash = (d, k) => { const s = Math.sin(d * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }, today = () => Math.floor((t0 + (.5 - tod0) * dayMs) / dayMs);
   // 0..1 through the morning: up before sunrise, full until an hour after it, burnt off at eleven at the latest
   W.morning = (t = tod) => {
@@ -60,11 +60,10 @@ const WX = (() => {
   W.strike = (d = 600 + Math.random() * 2400, a = Math.random() < .6 ? Math.atan2(look.x - camP.x, look.z - camP.z) + (Math.random() - .5) * 1.1 : Math.random() * 6.28) => {
     const x = camP.x + Math.sin(a) * d, z = camP.z + Math.cos(a) * d; W.strikes++; W.booms.push({ t: d / 343, d, a }); // sound needs three seconds for a kilometre
     if (flash(1.1 - d / 5000)) { draw(x, z); U.uFl.value.set(x - camP.x, 500, z - camP.z, 0); const L = Math.hypot(d, 500), v = U.uFl.value; v.x /= L; v.y /= L; v.z /= L; again = Math.random() < .5 ? .5 : 0; } };
-  // thunder from noise: a bright crack close by, a long low rumble far away
+  // thunder: a crack close by, a long low rumble far away
   function thunder({ d, a }) {
-    if (!AC) return; try { if (!noise) { noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const q = noise.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; }
-      const k = clamp(1 - d / 3200, 0, 1), len = 3.5 + 3 * (1 - k), now = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), p = AC.createStereoPanner(), c = new Float32Array(80); let v = 0; for (let i = 1; i < 79; i++) { const t = i / 79; if (i % 4 === 1) v = .35 + Math.random() * .65; c[i] = v * Math.min(1, t * (3 + 30 * k)) * (1 - t) ** 1.8 * (.16 + .5 * k * k); }
-      n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140 + 1500 * k * k, now); f.frequency.exponentialRampToValueAtTime(75, now + len * .6); p.pan.value = clamp(-Math.sin(a - yaw), -.7, .7); g.gain.value = 0; g.gain.setValueCurveAtTime(c, now, len); n.connect(f).connect(g).connect(p).connect(MIX); n.start(now, Math.random()); n.stop(now + len); } catch (e) {} }
+    if (!AC || !SOUND) return; const k = clamp(1 - d / 3200, 0, 1), f = AC.createBiquadFilter(), p = SOUND.place(MIX).at(camP.x + Math.sin(a) * d, camP.y + 400, camP.z + Math.cos(a) * d); f.type = 'lowpass'; f.frequency.value = 500 + 9000 * k * k; f.connect(p.n);
+    SOUND.play('thunder', f, { i: d < 900 ? 0 : d < 1900 ? 1 : 2, vol: .1 + .6 * k * k, rate: .92 + Math.random() * .16 }); }
 
   // q = time for the weather to change, other than dt only in the photo mode, where picked fog stays at any time of day
   W.step = (dt, q = dt) => { if (q) follow(q); const wind = used ? clamp(used.wind - 10, 0, 50) * .05 : 0;

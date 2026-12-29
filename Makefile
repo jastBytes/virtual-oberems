@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three street pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three street sounds pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -77,6 +77,11 @@ $(BLENDER)/ready: # Blender as a Python package, about 430 MB. bpy 5.3 wants Pyt
 	python3.13 -m venv $(BLENDER)
 	$(BLENDER)/bin/pip install -q --disable-pip-version-check bpy==5.3.1 numpy scipy meshoptimizer
 	@touch $@
+
+SOUNDS := tools/sounds/.venv
+sounds: ## Rebuild the recordings (game/sounds.bin), needs ffmpeg
+	test -d $(SOUNDS) || { python3 -m venv $(SOUNDS) && $(SOUNDS)/bin/pip install -q --disable-pip-version-check numpy scipy; }
+	$(SOUNDS)/bin/python tools/sounds/pack.py game/sounds.bin
 
 pipeline: ## Prepare tools/pipeline/work, see docs/DATA.md
 	tools/pipeline/setup.sh
