@@ -140,7 +140,8 @@ Zum Melden braucht man ein Konto bei GitHub, und alles dort ist öffentlich. Wer
 | Programmcode, Werkzeuge, Dokumente | [MIT](LICENSE) |
 | Weltdaten `game/data.json`, `game/fields.json`, `game/osm.json` | [ODbL 1.0](LICENSES/ODbL-1.0.txt) |
 | Gemalte Bodenkarten `game/map.jpg`, `game/l*.jpg`, `game/n*.jpg`, `game/p*.jpg`, `game/s*.jpg`, `game/v.jpg`, Umland `game/far.*`, Tiere `game/animals.bin` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
-| Materialien `game/mat_*.webp`, `game/leaf.webp`, `game/sky.webp` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Materialien `game/mat_*.webp`, `game/leaf.webp`, `game/sky.webp`, Bänke, Felsen und Gartensachen `game/props.bin` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Tonaufnahmen `game/sounds.bin` | [CC0 1.0](LICENSES/CC0-1.0.txt), Martinshorn [CC BY 4.0](LICENSES/CC-BY-4.0.txt), „Hallo“ [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Fahrzeuge `game/cars.bin`, `game/car_*.bin` | [MIT](LICENSE) |
 | Figuren `game/people*` | [MIT](game/rocketbox-LICENSE.txt) |
 | Three.js, Sternkatalog, Schrift | MIT, BSD 3-Clause, OFL 1.1 |
