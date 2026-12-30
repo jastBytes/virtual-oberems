@@ -37,7 +37,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Navigation in den Missionen und zu jedem Ort, den du im Menü wählst („Hinführen“): Pfeile auf der Straße, der Weg auf der kleinen Karte und der nächste Abzweig mit Straßennamen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
 - Reisen zu jeder Adresse im Dorf, im Menü oder mit einem Link wie [#Hauptstraße-27c](https://jastbytes.github.io/virtual-oberems/#Hauptstraße-27c). Nach der Reise steht der Link in der Adresszeile
-- Eigene Startposition: „Hier starten“ im Menü merkt sich Ort und Blick für jeden weiteren Start auf diesem Gerät
+- Eigene Startposition: „Hier starten“ im Menü merkt sich Ort und Blick für jeden weiteren Start auf diesem Gerät. „Weiter“ auf dem Startbildschirm bringt dich dahin, wo du zuletzt warst
 - Echte Geräusche je nach Ort, Jahreszeit und Wetter, räumlich mit Kopfhörern: Vögel, Grillen, Brunnen, Bach, Schafe und Kirchenglocke
 - Spatzen und Krähen, die auffliegen, wenn man kommt, und Bussarde und Rotmilane, die beim Segelfliegen den Aufwind zeigen
 - Leute, die mit dem Hund Gassi gehen, und Katzen in den Gärten; die zutraulichen lassen sich streicheln (Hunde, Katzen und ihre Namen sind erfunden)
@@ -85,7 +85,7 @@ Dann <http://localhost:8000> öffnen.
 | F | Fotomodus: Kamera mit W A S D bewegen, mit E und Q höher und tiefer, Umschalt schneller, Maus ziehen zum Umsehen, Mausrad für den Zoom. F löst aus, Escape beendet |
 | Escape, M | Pause und Menü |
 
-Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen oder sich hinführen lassen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen (hinreisen, hinführen lassen, die laufende abbrechen oder neu starten, Liste der Stempel), Einstellungen (Spielfigur, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
+Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreisen oder sich hinführen lassen, Wanderwege oder Flurnamen einblenden, Startposition festlegen), Missionen (hinreisen, hinführen lassen, die laufende abbrechen oder neu starten, Liste der Stempel), Einstellungen (Spielfigur, Tempo und Richtung beim Umsehen, Uhrzeit, Wetter, Jahreszeit, Grafik) und Hilfe. Die Einstellungen gibt es auch schon auf dem Startbildschirm.
 
 Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
 
