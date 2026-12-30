@@ -30,7 +30,7 @@ E("thudT = -1; thud(8); thud(8); thud(8)"); check("a wall is one knock, not one 
 
 # Direction: what is on the right is louder in the right ear, and in the left one after turning round. Nothing else sounds meanwhile
 E("""(() => { const s = AC.createChannelSplitter(2), p = SOUND.place(s), l = SOUND.loop('siren', p.n); l.g.gain.value = 1; window.EARS = [0, 1].map(i => { const a = AC.createAnalyser(); a.fftSize = 16384; s.connect(a, i); return a; }); window.PL = p;
-  window.ears = () => EARS.map(a => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); return Math.round(10 * Math.log10(b.reduce((s, v) => s + v * v, 0) / b.length + 1e-12)); }); })()""")
+  window.ears = () => EARS.map(a => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); return Math.round(100 * Math.log10(b.reduce((s, v) => s + v * v, 0) / b.length + 1e-12)) / 10; }); })()""")
 def side(a):
     E(f"SOUND.ear(0, 100, 0, {a}); PL.at(-50, 100, 0); 0"); pg.wait_for_timeout(900); return E("ears()")
 v = [side(0), side(3.1416)]; check("sounds come from where they are", v[0][1] > v[0][0] + 5 and v[1][0] > v[1][1] + 5 and min(map(max, v)) > -40, v)

@@ -2,7 +2,7 @@
 
 *Auf Deutsch melden geht genauso.*
 
-The game is a static page without a server of its own, accounts or tracking. Only the version published at <https://jastbytes.github.io/virtual-oberems/> is supported, there are no fixes for older ones.
+The game is a static page without a server of its own, accounts or tracking. Only the latest release, published at <https://jastbytes.github.io/virtual-oberems/>, is supported, there are no fixes for older ones. Problems in the [preview](https://jastbytes.github.io/virtual-oberems/preview/) of the next one are worth a report too.
 
 ## Reporting a vulnerability
 
