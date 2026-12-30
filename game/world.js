@@ -334,7 +334,7 @@ function buildWorld(scene) {
   fitGround(); thinGround();
   for (let a = 0; a < 4; a++) for (let b = 0; b < 5; b++) {
     const t = ld.load(['n' + a, 'p' + a + 0, 'p' + a + 1, 's' + a, 'l' + a][b] + '.jpg'); t.anisotropy = LOWEND ? 4 : 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (TRK ? 'uniform sampler2D uTk;' : '') + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(trackGround(GROUND_R)) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
+    t.colorSpace = THREE.SRGBColorSpace; const m = patch(LMat({ map: t }), 'ground', { fh: FIELD_FH + (LITE ? '' : 'uniform sampler2D uWd;') + (TRK ? 'uniform sampler2D uTk;' : '') + (LOWEND ? '' : 'uniform sampler2D uV;uniform float uVon;'), fc: fieldGround(trackGround(woodGround(GROUND_R))) + 'diffuseColor.rgb*=1.-.22*uWet*(1.-pv);', wet: 'pv', fn: NRM('1.'), fr: 'roughnessFactor=clamp(tn.z+.05,.6,1.);' });
     for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) { const T = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [a * 4 + u * 2 + i, STRIPS[b] / 48 + v * 2 + j]).filter(q => q[1] < STRIPS[b + 1] / 48), f = ([i, j]) => FINE.has(j * 16 + i); if (T.length === 4 && !T.some(f)) ground(m, T[0][0] * 48, T[0][1] * 48, 48, 2); else T.forEach(q => ground(m, q[0] * 48, q[1] * 48, 24, 2)); }
   }
   // the cobbled square between its streets: the triangles of the ground, a little higher, cut at the outline
@@ -416,6 +416,7 @@ function buildWorld(scene) {
     const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
     // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
     const s = (h + .3) / (f ? 8.9 : 7.65); let w = clamp(cr / (f ? 2.35 : 2.9), s * .5, s); if (vil) while (w > s * (h > 10 ? .8 : .4) && collide({ x, z }, w * (f ? 1.5 : 1.73), 1)) w *= .85; if (f) while (w > s * .55 && roadAt(x, z).d < w * 2.1) w *= .85; /* no fir branches across the road */ TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f, w, red]); addCol({ x, z, r: .22 * w }); }
+  if (!LITE) woodMap(TL);
   seed = 1664625804; // gardens do not depend on the number of trees
   out.parked = buildGardens(scene, out.houses, cell, near, out.lane);
 
