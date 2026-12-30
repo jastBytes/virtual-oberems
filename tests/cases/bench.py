@@ -24,10 +24,8 @@ CAST = """async n => { await FLIGHT.set(n); const seen = {}, V = new THREE.Vecto
   return Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, v.size])); }"""
 pg.set_viewport_size({"width": 960, "height": 540}); pg.evaluate("size()")
 for n in SCENES:
-    got = pg.evaluate(CAST, n); street = n not in ("Wald", "Abendrot"); want = {"car": 2, "bus": 1} if street else {"animal": 2}
-    if n != "Nebelmeer":
-        want["folk"] = 1 if n == "Wald" else 2
-    check(f"{n}: is lively", all(got.get(k, 0) >= v for k, v in want.items()), got)
+    got = pg.evaluate(CAST, n); want = pg.evaluate("n => { const q = FLIGHT.SCENE[n], k = v => (v || []).length; return { car: Math.min(2, k(q.cars)), bus: k(q.bus), folk: k(q.folk), animal: n === 'Abendrot' ? 2 : +(n === 'Wald') }; }", n)
+    check(f"{n}: is lively, not crowded", all(got.get(k, 0) >= v for k, v in want.items()) and got.get("car", 0) + got.get("bus", 0) <= 4 and got.get("folk", 0) <= 4, got)
 pg.set_viewport_size({"width": 320, "height": 300})
 pg.evaluate("shot = null; playing = false; P.g.visible = true; setWx('klar')")
 pg.add_init_script("window.__bench = .01")
