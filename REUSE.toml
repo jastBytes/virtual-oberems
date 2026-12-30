@@ -72,7 +72,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # People from Microsoft Rocketbox; the vehicles are our own
 [[annotations]]
-path = ["game/people.bin", "game/people*.webp", "game/rocketbox-LICENSE.txt"]
+path = ["game/people.bin", "game/people_s.bin", "game/people*.webp", "game/rocketbox-LICENSE.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "2020 Microsoft"
 SPDX-License-Identifier = "MIT"

@@ -8,3 +8,4 @@ tools/textures/preview/
 *.osm
 .DS_Store
 tools/sounds/raw/
+tools/models/rocketbox*/

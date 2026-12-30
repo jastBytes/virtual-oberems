@@ -1,13 +1,8 @@
-#!/usr/bin/env python3
-"""Pictures of the villagers: body, head and hair of a Rocketbox avatar on one sheet -> game/people<N>.webp
-python3 people_tex.py <Rocketbox checkout> <out dir>      needs: pip install pillow numpy scipy"""
-import pathlib, re, sys
+"""Pictures of the Rocketbox avatars, the uniforms repainted as the fire brigades of Glashütten wear them. Used by blender/people.py"""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import binary_closing, binary_dilation, binary_opening, gaussian_filter
 
-src, out = map(pathlib.Path, sys.argv[1:3])
-WHO = re.findall(r"'((?:Adults|Professions)/\w+)'", (pathlib.Path(__file__).parent / "people.mjs").read_text().split("WHO = [")[1].split("]")[0])
 FONT = "LiberationSans-Bold.ttf"
 YEL, SIL = (208, 228, 44), (176, 182, 186)
 
@@ -57,7 +52,7 @@ def helmet(im):
     return Image.fromarray(a.clip(0, 255).astype("uint8"))
 
 
-def german(part, im, who):
+def german(src, part, im, who):
     if part == "helmet":
         return helmet(im)
     if part == "opacity":  # the panes become holes, one draw call has no half-transparent parts
@@ -72,18 +67,10 @@ def german(part, im, who):
     return im
 
 
-VILLAGER = (("body", (0, 0, 1024, 1024)), ("head", (1024, 0, 512, 512)), ("opacity", (1024, 512, 512, 512)))  # same places as `cell` in people.mjs
-SUIT = (("body", (0, 0, 1024, 1024)), ("helmet", (1024, 0, 512, 512)), ("head", (1024, 512, 256, 256)), ("opacity", (1280, 512, 192, 256)), ("flashlight", (1472, 512, 64, 64)), ("mask", (1024, 768, 512, 256)))  # `CELL`
-for n, who in enumerate(WHO):
-    suit = "/Fire_" in who
-    sheet = Image.new("RGBA", (1536, 1024), (60, 50, 45, 255))
-    for part, box in SUIT if suit else VILLAGER:
-        for f in (src / "Assets/Avatars" / who / "Textures").glob(f"*_{part}_color.tga"):
-            im = Image.open(f)
-            im = im.convert("RGBA" if part == "opacity" else "RGB").convert("RGBA")
-            if suit:
-                im = german(part, im, who).convert("RGBA")
-            im = im.resize(box[2:], Image.LANCZOS)
-            sheet.paste(im, box[:2])
-    sheet.save(out / f"people{n}.webp", quality=78, method=6, alpha_quality=70, exact=True)
-    print(n, who, (out / f"people{n}.webp").stat().st_size)
+def picture(src, who, part, kind="color"):
+    """One picture of an avatar at full size. kind: color, normal, specular. None = there is none"""
+    f = next((src / "Assets/Avatars" / who / "Textures").glob(f"*_{part}_{kind}.tga"), None)
+    if not f:
+        return None
+    im = Image.open(f).convert("RGBA" if part == "opacity" and kind == "color" else "RGB")
+    return german(src, part, im, who) if "/Fire_" in who and kind == "color" else im

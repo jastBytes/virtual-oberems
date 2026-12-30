@@ -6,9 +6,10 @@ const RM = (() => {
   // whole numbers in the file -> plain floats
   const geo = (F, m) => { const g = new THREE.BufferGeometry(), f = (T, r, s, k, d) => { const a = F.get(T, r), o = new Float32Array(m.n * k); for (let i = 0; i < m.n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a[i * d + j] * s; return new THREE.BufferAttribute(o, k); }; g.setIndex(new THREE.BufferAttribute(F.get(Uint16Array, m.i), 1)); g.setAttribute('position', f(Int16Array, m.pos, m.q || 1e-4, 3, 3)); g.setAttribute('normal', f(Int8Array, m.nrm, 1 / 127, 3, 4)); g.setAttribute('uv', f(Uint16Array, m.uv, 1 / 65535, 2, 2)); return g; };
   // Pictures of the people come when somebody gets near (FOLK in step), the one of the player before the start. Until then the texture has no image and the person must stay hidden. After a failure the next try is 10 s later
-  const P = open(REALM.people), manT = P.h.who.map(() => tex()), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => { manT[n].image = im; manT[n].needsUpdate = true; }, e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
-    drop = n => { const t = manT[n]; if (n === PLAYER || !t.image) return; t.dispose(); t.image.close(); t.image = null; on[n] = 0; }; // far away again: gives the memory back
-  return { open, C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), T: open(REALM.props), manT, man, drop, geo };
+  // manT = colour, manN = relief, shine and skin (desktops only)
+  const P = open(REALM.people), manT = P.h.who.map(() => tex()), manN = P.h.who.map(() => { const t = tex(); t.colorSpace = THREE.NoColorSpace; return t; }), on = [], man = n => on[n] = on[n] || REALM.man(n).then(im => im.forEach((m, i) => { const t = (i ? manN : manT)[n]; t.image = m; t.needsUpdate = true; }), e => { setTimeout(() => on[n] = 0, 1e4); throw e; }),
+    drop = n => { if (n === PLAYER || !manT[n].image) return; for (const t of [manT[n], manN[n]]) if (t.image) { t.dispose(); t.image.close(); t.image = null; } on[n] = 0; }; // far away again: gives the memory back
+  return { open, C: open(REALM.cars), P, A: open(REALM.animals), S: open(REALM.street), T: open(REALM.props), manT, manN, man, drop, geo };
 })();
 
 // Lamps and crossing lights (street.bin, vertex colours). Phones take the simple shapes (_s) where there are some
@@ -23,10 +24,19 @@ const rockIn = (S, x, y, z, rx, ry, rz, a, k, lod, col) => { const d = propData(
 
 // ---- people: one skeleton for all, each with own proportions; the movements belong to men and women
 const randomPerson = () => Math.floor(Math.random() * RM.P.h.who.filter(w => !w.suit).length); // the uniforms at the end of the list are for fire.js
+// Cloth, skin and eyes. In the second picture red and green lean the surface to the right and downwards, blue is the roughness, alpha is low on skin. Light goes a little way into skin: the edge of the shade is soft and red
+const personMat = n => { const m = LMat({ map: RM.manT[n], alphaTest: .45, side: THREE.DoubleSide, roughness: .82 }); if (LOWEND) return m; m.customProgramCacheKey = () => 'person';
+  m.onBeforeCompile = s => { air(s); s.uniforms.uPn = { value: RM.manN[n] }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPn;float skinK=0.;')
+    .replace('#include <roughnessmap_fragment>', 'vec4 pn=texture2D(uPn,vMapUv);float roughnessFactor=pn.z;skinK=clamp((1.-pn.w)*1.27,0.,1.);')
+    .replace('#include <normal_fragment_maps>', '{vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec2 u=dFdx(vMapUv),v=dFdy(vMapUv);vec3 p=cross(b,normal),q=cross(normal,a),T=p*u.x+q*v.x,B=p*u.y+q*v.y;float l=length(T),k=length(B);if(l*k>0.){vec2 o=(pn.xy*2.-1.)*1.25;normal=normalize(T/l*o.x+B/k*o.y+normal*sqrt(max(1.-dot(o,o)*.6,.1)));}}')
+    .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance *', 'if(skinK>0.){float q=dot(geometryNormal,directLight.direction);irradiance=mix(irradiance,max(vec3(q)+vec3(.17,.07,.05),0.)/vec3(1.17,1.07,1.05)*directLight.color,skinK);}reflectedLight.directDiffuse += irradiance *')); };
+  return m; };
+// The strands on the heads (a quarter of the picture, see blender/people.py) throw no shadow, it would only be spots on the hair below
+const noStrand = new THREE.MeshDepthMaterial(); noStrand.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\nif(vMapUv.x>.5&&vMapUv.y>.6667)discard;\n#endif'); };
 function realPerson(n) {
   const F = RM.P, h = F.h, w = h.who[n % h.who.length], g = new THREE.Group(), geo = RM.geo(F, w), B = h.bones.map((k, i) => { const b = new THREE.Bone(), r = w.rest[i]; b.name = k; b.position.set(r[0], r[1], r[2]); b.quaternion.set(r[3], r[4], r[5], r[6]); return b; });
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(F.get(Uint8Array, w.si), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(F.get(Uint8Array, w.sw), 4, true));
-  const mt = LMat({ map: RM.manT[n % h.who.length], alphaTest: .45, side: THREE.DoubleSide, roughness: .82 }), m = new THREE.SkinnedMesh(geo, mt); B.forEach((b, i) => (h.parent[i] < 0 ? m : B[h.parent[i]]).add(b)); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(B)); m.castShadow = true; m.frustumCulled = false; g.add(m);
+  const mt = personMat(n % h.who.length), m = new THREE.SkinnedMesh(geo, mt); B.forEach((b, i) => (h.parent[i] < 0 ? m : B[h.parent[i]]).add(b)); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(B)); m.castShadow = true; m.frustumCulled = false; if (!LOWEND && !w.suit) m.customDepthMaterial = noStrand; g.add(m);
   const mx = new THREE.AnimationMixer(m), A = {}, S = {}, nb = B.length, y0 = F.get(Float32Array, h.clips[w.sex + 'Idle'].p)[1];
   const clip = (name, only) => { const c = h.clips[w.sex + name], t = only === undefined ? F.get(Float32Array, c.t) : [0, 1], Q = F.get(Int16Array, c.q), P = F.get(Float32Array, c.p), at = i => only === undefined ? i : only, N = t.length, T = [];
     B.forEach((b, j) => { const v = new Float32Array(N * 4); for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) v[i * 4 + k] = Q[(at(i) * nb + j) * 4 + k] / 32767; T.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', t, v)); });
