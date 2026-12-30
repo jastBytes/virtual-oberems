@@ -87,7 +87,7 @@ Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreise
 
 Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet).
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch: linker Stick zum Laufen, ganz gedrückt zum Rennen, Stick oder Schultertasten zum Fahren, rechter Stick zum Umsehen, unten Bremsen und Springen, rechts Aktion, links Hupe, oben Kamera, Start für die Pause, View für den Fotomodus (dort unten höher, oben tiefer, View löst aus, Start beendet). In den Menüs wählen Stick oder Steuerkreuz und die Taste unten, rechts geht zurück, die Schultertasten blättern.
 
 ## Aufbau
 

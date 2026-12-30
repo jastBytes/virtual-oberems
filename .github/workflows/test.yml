@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: start, cases: start sound hud }
+          - { name: start, cases: start sound hud gamepad }
           - { name: devices, cases: devices }
           - { name: bench, cases: bench }
           - { name: traffic, cases: traffic roads sky diag }
