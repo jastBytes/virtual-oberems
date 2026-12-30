@@ -37,7 +37,7 @@ check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + 
 check("load test is in the report", text.count("Belastungstest: ") == 1)
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
-pg.screenshot(path=str(OUT / "bench_report.png"))
+pg.screenshot(path=str(OUT / "bench_report.png"), timeout=180000)  # waits for the frames of the last flight, which are still being drawn
 pg.reload(); check("report survives a reload", report(pg) == text)
 pg.context.grant_permissions(["clipboard-read", "clipboard-write"]); pg.click("#beGo")
 pg.wait_for_function("document.getElementById('beGo').textContent === 'Kopiert'")
