@@ -25,7 +25,7 @@ The first test run installs what it needs into `.venv`. All tests together take 
 4. Run `make check` and the matching tests.
 5. Open a pull request and fill in the template, with pictures from before and after. If it comes from a branch of this repo and changes `game/`, a comment links to a preview to play. Forks get none.
 
-Once it is merged and the tests on `main` are green, the game is published by itself.
+Once it is merged and the tests on `main` are green, it can be played in the [preview](https://jastbytes.github.io/virtual-oberems/preview/), which has a save of its own. The game itself is updated with the next release.
 
 ## Please keep in mind
 
