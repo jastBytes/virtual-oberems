@@ -167,6 +167,7 @@ got = E("""(() => { const v = VEH[0], w = VEH[1], r = ride, keep = [w.x, w.z, w.
 got = E("""(() => { const g = R.getContext(), S = [g.SAMPLER_2D, g.SAMPLER_CUBE, g.SAMPLER_2D_SHADOW, g.SAMPLER_2D_ARRAY, g.SAMPLER_3D]; return Math.max(...R.info.programs.map(p => { let k = 0; for (let i = g.getProgramParameter(p.program, g.ACTIVE_UNIFORMS); i--;) { const u = g.getActiveUniform(p.program, i); if (S.includes(u.type)) k += u.size; } return k; })); })()"""); check("no material needs more than 16 textures", 8 < got <= 16, got)  # what every graphics chip has; one more and it draws nothing
 E("quality(1)")
 check("a wet street mirrors lamps", E("(() => { GU.uWet.value = 1; const l = world.lamps[0]; lum(l.x, l.z); const n = GU.uLp.value.filter(v => v.w > 0).length; GU.uWet.value = 0; return n > 0 && GU.uLp.value.every(v => v.toArray().every(Number.isFinite)); })()"))
+got = E("""(() => { GU.uWet.value = 1; const n = CARL.find(q => q.n.g.parent && !VEH.includes(q.n) && q.n !== LOANL).n, vis = n.g.visible, y = H(n.x, n.z), s = Math.sin(n.a), k = Math.cos(n.a), pair = d => { n.g.visible = true; n.g.position.set(n.x, y, n.z); n.g.rotatioy = n.a; cam.position.set(n.x + s * d, y + 12, n.z + k * d); cam.lookAt(n.x, y, n.z); cam.updateMatrixWorld(); shine(); const L = GU.uLp.value.filter((v, i) => v.w > 0 && Math.abs(GU.uLc.value[i].y - HEADC[1]) < .01 && Math.hypot(v.x - n.x, v.z - n.z) < 7); return L.length === 2 ? +L[0].sub(L[1]).length().toFixed(2) : L.length; }, r = [pair(12), 2 * n.g.lights[0][0], pair(80)]; n.g.visible = vis; GU.uWet.value = 0; return r; })()"""); check("a wet street mirrors both headlights, far away as one", abs(got[0] - got[1]) < .1 and got[2] == 1, got)
 check("houses hide lights", E("(() => { const b = D0.b.find(b => b[2] > 6 && b[3] > 6 && hidden(b[0] - 30, b[1], b[0] + 30, b[1])); return !!b && !hidden(START[0], START[1], START[0] + .5, START[1]); })()"))
 E("tod = nightAt; sim(.1)")
 
@@ -191,4 +192,4 @@ E("G0.buttons[9].value = 0; pad(.03); G0.connected = false; pad(.03)")
 # Lost graphics: the page loads again and the player stands where they were
 E("menu(); [P.x, P.z] = spot([60, -200], .6, .3); window.R0 = 1; R.getContext().getExtension('WEBGL_lose_context').loseContext()")
 pg.wait_for_function("window.R0 === undefined && !document.getElementById('go').disabled && typeof P !== 'undefined'", timeout=180000)
-check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200) < 25"), E("[P.x, P.z]"))
+E("endTitle()"); check("lost graphics: back at the same place", E("Math.hypot(P.x - 60, P.z + 200) < 25"), E("[P.x, P.z]"))

@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views readme readme-copy cars three street sounds pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views bench-views readme readme-copy cars three street sounds pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -55,6 +55,9 @@ view: ## Pictures of one place: X=-203 Z=-1, optional LX LZ (look at), EYE, TOD,
 
 views: ## Pictures for looking at: tests/out/walk_*.jpg, season_*.jpg
 	$(MAKE) test CASES=views
+
+bench-views: ## Pictures of the camera flights of the benchmark: tests/out/bench_*.jpg, optional SCENE="Dorf,Wald"
+	$(MAKE) test CASES=bench_views
 
 readme: ## Pictures of README.md: tests/out/readme_*.jpg, look at them before readme-copy
 	$(MAKE) test CASES=readme

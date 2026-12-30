@@ -22,7 +22,7 @@ def look(pg, name, x, z, h, lx, lz, lh, fov=58, before=""):
 
 pg = page(1200, 640, season=0, full=True); pg.evaluate("quality(2)")
 title = pg.context.new_page(); title.set_viewport_size({"width": 1280, "height": 720}); title.add_init_script("window.__hold = 1;"); title.goto(pg.url)
-title.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); title.evaluate("quality(2); for (let i = 0; i < 9; i++) step(1 / 30)"); save(title, "title"); title.close()
+title.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); title.evaluate("quality(2); FLIGHT.set('Regennacht')"); title.evaluate("for (let i = 1; i <= 160; i++) { FLIGHT.go(i / 160); step(.05); }"); save(title, "title"); title.close()
 pg.click("#go"); pg.evaluate("tod = .5")
 look(pg, "main_street", -203, -1, 1.75, -196, -7, 2.4, 60)
 look(pg, "winter", -60, 40, 45, -20, -150, 0)

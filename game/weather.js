@@ -35,7 +35,7 @@ const WX = (() => {
   W.text = () => { const r = W.now(); return !W.auto ? '' : !r ? tr('erfunden') : tr('{0}, {1} °C (DWD, {2} Uhr)', tr(r.storm ? 'Gewitter' : r.flakes ? 'Schneefall' : r.rain ? 'Regen' : r.fog ? 'Nebel' : r.cloud > .8 ? 'bedeckt' : r.cloud > .3 ? 'wolkig' : 'klar'), r.T.toFixed(0).replace('-0', '0'), new Date(r.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })); };
   // hands the real weather to the game. The first time it is simply there, later it changes slowly
   function follow(dt) {
-    if (W.auto && SEA === SEA_AUTO && Date.now() - asked > 9e5) W.load();
+    if ((W.auto || TI) && SEA === SEA_AUTO && Date.now() - asked > 9e5) W.load(); // already behind the start screen
     const r = TI ? null : W.now(), first = r && !used; W.dull = first ? sstep(.55, .95, r.cloud) : clamp(W.dull + clamp((r ? sstep(.55, .95, r.cloud) : 0) - W.dull, -dt / 10, dt / 10), 0, 1);
     if (r !== used && !TI) { if (W.auto) { rain = !!r && r.rain; snow = !!r && r.snow; flakes.visible = !!r && r.flakes; wxLabel(); } used = r; if (first) { U.uRain.value = rain ? 1 : 0; U.uWet.value = rain && !snow ? 1 : 0; U.uFogA.value = r.fog ? 1 : 0; } }
     if (r) world.uSnow.value = first ? +snow : clamp(world.uSnow.value + (snow ? dt : -dt) / 20, 0, 1); else if (W.auto && !snow) world.uSnow.value = 0; }

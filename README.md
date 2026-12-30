@@ -10,7 +10,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 *A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game is in German and English: it follows the language of your browser, and you can change it in the menu under Settings (“Einstellungen”). Code and developer docs are English.*
 
-![Startbild: die Hauptstraße an einem nassen Abend](docs/images/title.jpg)
+![Startbild: die Hauptstraße in einer Regennacht](docs/images/title.jpg)
 
 | Hauptstraße | Regennacht |
 |---|---|
@@ -50,7 +50,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Nebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
-- Leistungsmessung im Menü: misst alle Grafikstufen und den Sparmodus und schreibt einen Bericht zum Kopieren oder Melden
+- Leistungsmessung im Menü: misst eine Grafikstufe nach Wahl auf zehn langsamen Kamerafahrten mit Verkehr, Leuten und Tieren, bei Tag und Nacht und jedem Wetter, am Boden und aus der Luft, und schreibt einen Bericht zum Kopieren oder Melden
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan, in denen man mitfahren kann
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
