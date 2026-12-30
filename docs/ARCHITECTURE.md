@@ -36,7 +36,7 @@
 | `street.bin` | Lantern, lamp on a mast, crossing light, sign of the bus stops, traffic signs, wells, street furniture and the devices of the playgrounds with vertex colours (`streetGeo` in `models.js`, the last four by way of `prop`, which joins them into few meshes), built in Blender by `tools/models/street.py` (`make street`); phones use the simple ones (`_s`) |
 | `props.bin` | Benches, picnic table, eight rocks and things for the gardens with vertex colours (`prop` and `rockIn` in `models.js`), made by `tools/models/props.py`; phones use the simple ones (`_s`) |
 | `map.jpg`, `n*.jpg`, `p*.jpg`, `s*.jpg`, `l*.jpg`, `v.jpg` | Painted ground: overview, four tiles in the north, eight in the middle, four in the south, four at the Limes, detail of the village |
-| `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds. `mat_d_s.webp`, `mat_n_s.webp`: the materials in half size for phones and economy mode |
+| `mat_d.webp`, `mat_n.webp`, `leaf.webp`, `sky.webp` | Materials, leaves and clouds. Outside winter `seasonLeaves` puts the leafy branches together at start-up from small copies of the one in `leaf.webp`, whose leaves are too large for tall trees. `mat_d_s.webp`, `mat_n_s.webp`: the materials in half size for phones and economy mode |
 | `three-r188.js` | Three.js as one global script |
 
 ## Main ideas
