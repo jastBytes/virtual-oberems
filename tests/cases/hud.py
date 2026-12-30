@@ -25,6 +25,12 @@ E("begin(MIS[4]); [P.x, P.z] = spot([300, 350], .6, .3); tl = .01; sim(31); hudN
 E("go(MIS[2]); ride = GL; begin(MIS[2]); Object.assign(GL, { air: 1, v: 20, y: H(GL.x, GL.z) + 90 }); tl = .01; sim(.2)"); check("once more from the air", E("!!near.again && ride === GL")); E("act(); sim(.1)"); check("the glider is back on the field", E(f"!ride && !GL.air && GL.x === GL.hx && ({AT})(MIS[2])"))
 E("go(MIS[0]); ride = VEH[1]; P.g.visible = false; begin(MIS[0]); sim(.1); act()"); check("getting out warns", E("ride === VEH[1] && cur === MIS[0]") and "noch einmal" in E(MSG), E(MSG)); E("sim(5); act()"); check("and warns again later", E("!!ride && !!cur")); E("act()"); check("the second press gets out", E("!ride && !cur && P.g.visible")); E("msgEnd()")
 
+# The list of stamps: missing ones first, the nearest on top, found ones last. Guide, no travel
+E("[P.x, P.z] = START; S.st = { Kirche: 1 }; menu(); showTab('mMis')"); L = E("[...$('stList').children].map(e => e.querySelector('b').textContent)"); near = E("STAMPS.filter(s => s.n !== 'Kirche').sort((a, b) => Math.hypot(P.x - a.x, P.z - a.z) - Math.hypot(P.x - b.x, P.z - b.z)).map(s => tr(s.n))")
+check("stamps: order", L == near + ["Kirche"], L); check("stamps: found or how far", E("[$('stList').firstChild, $('stList').lastChild].map(e => e.querySelector('small').textContent).join()").endswith(" m entfernt,Stempel gefunden")); E("$('stList').scrollIntoView()"); pg.screenshot(path=str(OUT / "hud_stamps.png"))
+E("$('stList').querySelector('button').click()"); check("stamps: the list guides", E("!paused && !!dest.s && dest.n") == near[0], near[0]); E("guide(null); msgEnd()")
+E("begin(MIS[4]); if (!cur) { go(MIS[4]); begin(MIS[4]); } menu(); $('stList').querySelector('button').click()"); check("stamps: asks before it ends a mission", E("!!cur && paused")); E("$('stList').querySelector('button').click()"); check("stamps: second click", E("!cur && !!dest.s")); E("guide(null); msgEnd()")
+
 # Tips: from the start, each until it was done, never twice
 E("[P.x, P.z] = START; [...VEH].forEach(resetV); lost = null; S.st = Object.fromEntries(STAMPS.map(q => [q.n, 1])); /* the message of a stamp on the way would hold up the next tip */ S.tips = camMode = 0; sim(.1); picNow()"); check("tip: look around", "Maus" in E(TIP), E(TIP)); pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / "hud_tip.png"))
 E("dragT = 2; sim(2)"); check("tip: walk", "W A S D" in E(TIP), E(TIP))
@@ -49,3 +55,6 @@ for lang, word in (("de-DE", "wischen"), ("en-US", "Swipe")):
           for (const q of TIPS) { $('tip').textContent = tr(q[1]); for (const i of ['msg', 'mini', 'place', 'clock', 'bM', 'score', 'bF', 'hint', 'stick', 'pad']) if (hit(R('tip'), R(i))) o.push('tip ' + q[0] + ', ' + i); } return o; })()""")
         check(f"tips and messages have room, {w}x{h} {lang}", bad == [], bad); ph.screenshot(path=str(OUT / f"hud_phone_{lang[:2]}_{w}.png"))
     ph.set_viewport_size({"width": 320, "height": 568}); ph.evaluate("begin(MIS[4])"); bad = ph.evaluate(SIDE); check("running mission fits into the menu, 320 " + lang, bad == [], bad); ph.screenshot(path=str(OUT / f"hud_phone_{lang[:2]}_mission.png"))
+ph.set_viewport_size({"width": 390, "height": 780}); MAIN = "$('pE').classList.contains('main')"
+ph.evaluate("if (cur) finish(false, 'x'); lost = null; if (paused) menu(); msgEnd(); [P.x, P.z] = spot([300, 350], .6, .3); P.y = H(P.x, P.z); sim(.4); hudT = 0; hud(1)"); check("phone: action is quiet with nothing to do", not ph.evaluate(MAIN) and ph.evaluate("!near"), ph.evaluate("$('hint').textContent"))
+ph.evaluate("P.x = VEH[0].x + 2; P.z = VEH[0].z; P.y = H(P.x, P.z); sim(.4); hudT = 0; hud(1)"); check("phone: action is yellow beside a car", ph.evaluate(MAIN)); ph.evaluate("picNow()"); ph.screenshot(path=str(OUT / "hud_phone_action.png"))
