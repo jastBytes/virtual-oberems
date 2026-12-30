@@ -17,7 +17,7 @@ preview() { # folder, name of the save, commit
 tag=$(gh api "$api/releases/latest" --jq .tag_name) || { echo "no published release" >&2; exit 1; } # neither drafts nor pre-releases
 release=$(git rev-parse --verify "refs/tags/$tag^{commit}")
 unpack "$release" "$out"
-python3 "$here/stamp.py" "$out" "$release"
+python3 "$here/stamp.py" "$out" "$release" "$tag"
 echo "release: $tag $release" >&2
 
 main=$(gh api "$api/actions/workflows/test.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
