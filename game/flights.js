@@ -44,11 +44,11 @@ const FLIGHT = (() => { const TIME = 8000; // ms per scene
   const veil = $('veil'), show = (v, s) => { veil.style.transition = s ? `opacity ${s}s` : 'none'; veil.style.opacity = v; };
   const grab = () => { const g = $('gl'); veil.width = g.width; veil.height = g.height; veil.getContext('2d').drawImage(g, 0, 0); show(1); }, melt = s => show(0, s), clear = () => { show(0); veil.width = veil.height = 1; };
 
-  // Behind the start screen. A Pixel 11 Pro XL lost its graphics while starting, and the lamps or the wet road may be the cause, see diag.js, which tries them one by one. So phones begin with two flights by day,
+  // Behind the start screen. A Pixel 11 Pro XL lost its graphics while starting, and the lamps or the wet road may be the cause, see diag.js, which tries them one by one. So phones begin with the two lightest flights, both by day,
   // and a night flight leaves a mark while it runs: if the mark is still there at the next start, the page died in it, and this device gets no more of them
   const MARK = 'emsbachtal-night', dark = n => SCENE[n].t === 4, mark = on => { if (!touch || D) return; try { if (on) localStorage.setItem(MARK, '1'); else if (!R.getContext().isContextLost()) localStorage.removeItem(MARK); } catch (e) {} };
   let day = false; try { day = touch && !!localStorage.getItem(MARK); } catch (e) {}
-  const D = window.DIAG, list = D ? [D.has('wet') ? 'Regennacht' : D.has('dusk') ? 'Nacht' : 'Dorf'] : [...(touch ? ['Dorf', 'Abendrot', 'Regennacht', 'Luft', 'Nacht', 'Nebelmeer', 'Gewitter', 'Wald', 'Luft Regennacht', 'Schnee'] : ['Regennacht', 'Luft', 'Nacht', 'Abendrot', 'Gewitter', 'Nebelmeer', 'Dorf', 'Luft Regennacht', 'Wald', 'Schnee'])].filter(n => !day || !dark(n));
+  const D = window.DIAG, list = D ? [D.has('wet') ? 'Regennacht' : D.has('dusk') ? 'Nacht' : 'Dorf'] : [...(touch ? ['Wald', 'Abendrot', 'Regennacht', 'Luft', 'Nacht', 'Nebelmeer', 'Gewitter', 'Dorf', 'Luft Regennacht', 'Schnee'] : ['Regennacht', 'Luft', 'Nacht', 'Abendrot', 'Gewitter', 'Nebelmeer', 'Dorf', 'Luft Regennacht', 'Wald', 'Schnee'])].filter(n => !day || !dark(n));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'); let k = 0, ready = 0, n = 0, ms = 0;
   const load = () => { const me = ++ready; n = ms = 0; if (!day) mark(dark(list[k]) || TI.t === 4); set(list[k], TI.t || undefined, TI.w || undefined).then(() => { if (me === ready) n = 1; }); if (calm.matches) part = .5; };
   // after each picture. n = pictures since the people are there; the camera moves once the ground picture is there, too

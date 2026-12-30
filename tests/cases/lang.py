@@ -36,7 +36,7 @@ form = E("Object.fromEntries(new URL(OPENED).searchParams)"); check("the form ge
 # The choice in the menu wins over the browser. Stamps are kept under their German names, whatever the language is
 E("S.st = { Kirche: 1, 'Altes Rathaus': 1 }; S.best = { shp: 77 }; save(); [P.x, P.z] = spot([-119, 6], .6, .3)"); pg.click("[data-t=mSet]"); pick(pg, "de")
 check("picked German", E("LANG === 'de' && document.documentElement.lang === 'de' && typeof EN === 'undefined' && $('go').textContent === 'Losspielen' && $('selLang').value === 'de'"))
-check("same place, stamps and best times are kept", E("Math.hypot(P.x + 119, P.z - 6) < 3 && Object.keys(S.st).join() === 'Kirche,Altes Rathaus' && S.best.shp === 77"), E("[P.x, P.z, S.st, S.best]"))
+E("endTitle()"); check("same place, stamps and best times are kept", E("Math.hypot(P.x + 119, P.z - 6) < 3 && Object.keys(S.st).join() === 'Kirche,Altes Rathaus' && S.best.shp === 77"), E("[P.x, P.z, S.st, S.best]"))
 pg.click("#go"); E("menu()"); pg.click("[data-t=mSet]"); pick(pg, ""); check("automatic again: the browser decides", E("LANG === 'en' && S.lang === undefined"))
 pg.click("#go"); E("menu(); [...$('mIn').querySelectorAll('.pin.got')][0].click()"); check("stamp found in German counts in English", E("$('mIn').querySelectorAll('.pin.got').length") == 2 and "Stamp found" in pg.inner_text("#mInfo"), pg.inner_text("#mInfo"))
 

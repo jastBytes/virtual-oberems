@@ -89,7 +89,7 @@ reload(lambda: ph.reload()); check("phone: starts with the kept level", ph.evalu
 ph.evaluate("S.sea = 0; S.q = 2; save()")
 reload(lambda: ph.evaluate("R.getContext().getExtension('WEBGL_lose_context').loseContext()"))
 check("phone: lost graphics forget the level", ph.evaluate("!LITE && !S.lv && S.q === 1 && viewDist() === 90"))
-ph.evaluate(HELPERS); ph.evaluate("live=false;tod=.42;sim(1);draw()")
+ph.evaluate(HELPERS); ph.evaluate("endTitle();live=false;tod=.42;sim(1);draw()")
 check("phone: triangle budget in winter", ph.evaluate("R.info.render.triangles") < 900000, round(ph.evaluate("R.info.render.triangles")))
 
 # Phone: switch to the economy mode in the menu, and by itself after a failed start
@@ -158,4 +158,4 @@ for name, w, h in (("desktop", 960, 600), ("tall", 360, 740), ("small", 320, 568
 at = pub.evaluate("[P.x, P.z]")
 with pub.expect_navigation(timeout=60000): pub.evaluate("$('mNew').click()")
 pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
-check("new version: loaded, at the same place", pub.evaluate("[BUILD, Math.hypot(P.x - %f, P.z - %f) < 2]" % tuple(at)) == ["fedcba9", True] and pub.evaluate("VERSION === BUILD && document.querySelector('a.build').href.endsWith('/commit/fedcba9')"), [at, pub.evaluate("[P.x, P.z]")])
+pub.evaluate("endTitle()"); check("new version: loaded, at the same place", pub.evaluate("[BUILD, Math.hypot(P.x - %f, P.z - %f) < 2]" % tuple(at)) == ["fedcba9", True] and pub.evaluate("VERSION === BUILD && document.querySelector('a.build').href.endsWith('/commit/fedcba9')"), [at, pub.evaluate("[P.x, P.z]")])
