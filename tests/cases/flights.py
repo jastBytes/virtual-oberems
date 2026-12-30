@@ -43,4 +43,18 @@ pg.evaluate("S.last = [-200, -1, 1, .2, 0]; localStorage.setItem('emsbachtal', J
 pg.evaluate("quality(0); step(.05); $('bLast').click()"); check("going on at the last place", pg.evaluate("playing && Math.hypot(P.x + 200, P.z + 1) < 3"), pg.evaluate("[P.x, P.z]"))
 
 ph = fresh(width=320, height=480, phone=True)
-check("phone: no night while starting", ph.evaluate("FLIGHT.list.length === 6 && FLIGHT.list.every(n => FLIGHT.SCENE[n].t < 4 && FLIGHT.SCENE[n].w !== 'regen')"), ph.evaluate("FLIGHT.list"))
+N = "FLIGHT.list.filter(n => FLIGHT.SCENE[n].t === 4).length"; M = "localStorage.getItem('emsbachtal-night')"
+TURN = "n => { for (let i = 0; i < 20 && FLIGHT.name === n; i++) { step(.01); FLIGHT.next(100); } return FLIGHT.name !== n; }"
+check("phone: all flights, two by day come first", ph.evaluate(f"FLIGHT.list.length === 10 && {N} === 4 && FLIGHT.list.slice(0, 2).every(n => FLIGHT.SCENE[n].t < 4) && {M} === null"), ph.evaluate("FLIGHT.list"))
+def night():
+    for _ in range(2):
+        ph.wait_for_function(TURN, arg=ph.evaluate("FLIGHT.name"), timeout=60000, polling=50)
+    return ph.evaluate(f"FLIGHT.SCENE[FLIGHT.name].t === 4 && {M} === '1'")
+def again():
+    ph.reload(); ph.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); ph.evaluate("quality(0)")
+check("phone: a night flight leaves a mark", night()); again()
+check("phone: leaving the page takes the mark away", ph.evaluate(f"{N} === 4 && {M} === null")); night()
+ph.evaluate("window.R0 = 1; R.getContext().getExtension('WEBGL_lose_context').loseContext()")
+ph.wait_for_function("window.R0 === undefined && !document.getElementById('go').disabled && typeof FLIGHT !== 'undefined'", timeout=180000)
+check("phone: no more night after it cost the graphics", ph.evaluate(f"{N} === 0 && FLIGHT.list.length === 6 && {M} === '1'")); again()
+check("phone: and it stays like that", ph.evaluate(f"{N} === 0"))

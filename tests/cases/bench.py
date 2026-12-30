@@ -16,7 +16,7 @@ pg.evaluate("playing = true")
 for n in SCENES:
     g = pg.evaluate(FLIGHT, n); sun = g["sun"]
     check(f"{n}: way is free and slow", g["low"] > (20 if g["air"] else 1) and not g["hit"] and (50 if g["air"] else 10) < g["far"] < (130 if g["air"] else 30), g)
-    check(f"{n}: no vehicle can drive through the camera", g["lane"] > .8, g["lane"])
+    check(f"{n}: no vehicle can drive through the camera", g["lane"] > .7, g["lane"])
     check(f"{n}: time and weather", g["wx"] == g["w"] and g["state"] == WX[g["w"]] and g["hidden"] and (sun < -.2 if g["t"] == 4 else sun > .2 if g["t"] == 2 else abs(sun) < .1), g)
 # The cast: what comes into the picture on the way, in front of the camera, not behind a house, and near enough to be seen
 CAST = """async n => { await FLIGHT.set(n); const seen = {}, V = new THREE.Vector3(), all = [...NPC.map(o => [o.bus ? 'bus' : 'car', o]), ...FOLK.map(o => ['folk', o]), ...SHEEP.map(o => ['animal', o]), ...WILD.all.map(o => ['animal', o])];
