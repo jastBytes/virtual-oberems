@@ -10,7 +10,8 @@ const EN = {
   'Quellen, Lizenzen und Datenschutz': 'Sources, licences and privacy', 'Schließen': 'Close',
   // screen
   'Karte öffnen': 'Open map', 'Menü': 'Menu', 'Foto': 'Photo', 'Kamera': 'Camera', 'Hupe': 'Horn', 'Rufen': 'Call', 'Springen': 'Jump', 'Bremsen': 'Brake', 'Löschen': 'Spray', 'Aktion': 'Action', '{0} Uhr': '{0}', '{0} m über Grund': '{0} m above ground',
-  'Aussteigen': 'Get out', 'Streicheln': 'Stroke', '{0} schnurrt.': '{0} purrs.', 'Einsteigen: {0}': 'Get in: {0}', 'Ansprechen': 'Talk', 'Fahrplan lesen': 'Read the timetable', 'Mission starten: {0}': 'Start mission: {0}',
+  'Aussteigen': 'Get out', 'Streicheln': 'Stroke', '{0} schnurrt.': '{0} purrs.', 'Einsteigen: {0}': 'Get in: {0}', 'Ansprechen': 'Talk', 'Fahrplan lesen': 'Read the timetable', 'Auf den Bus warten': 'Wait for the bus', '{0} Uhr: Linie {1} nach {2} kommt gleich.': '{0}: line {1} to {2} is about to arrive.', 'Linie {0} nach {1}': 'Line {0} to {1}', 'Linie {0} · Nächster Halt: {1}': 'Line {0} · Next stop: {1}', 'Nächster Halt: {0}': 'Next stop: {0}', 'Letzter Halt in Oberems: {0}': 'Last stop in Oberems: {0}', 'Linienbus': 'bus',
+  'An den Haltestellen kannst du in den Bus einsteigen und mitfahren. Wer den Fahrplan gelesen hat, kann auf den nächsten Bus warten. Aussteigen geht an jedem Halt. Am letzten in Oberems endet die Mitfahrt.': 'At the stops you can get on the bus and ride along. Once you have read the timetable you can wait for the next bus. You can get out at every stop. The ride ends at the last one in Oberems.', 'Mission starten: {0}': 'Start mission: {0}',
   'Bitte wenden': 'Please turn around', 'Jetzt {0}': 'Turn {0} now', 'In {1} m {0}': 'In {1} m turn {0}', 'links': 'left', 'rechts': 'right',
   'Segelflugplatz': 'Gliding airfield', 'Taunuswald': 'Taunus woods', 'Feld und Flur': 'Open fields',
   // photo mode and postcard
