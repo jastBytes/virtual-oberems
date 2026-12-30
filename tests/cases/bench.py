@@ -42,6 +42,7 @@ text = report(pg); print(text)
 check("report names the version", ", Version lokal, " in text.split("\n")[0], text.split("\n")[0])
 rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 12 and not l.startswith("Szene")]
 check("report has every scene, only the level picked", [r[0] for r in rows] == SCENES and "Gemessen: Grafik schön," in text and "ABGEBROCHEN" not in text, rows)
+check("measured with the widest view and the finest resolution", all(r[11] == "320" for r in rows) and pg.evaluate("pi === PR.length - 1") and "feinste Auflösung" in text, rows[0])
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + r[8:10]))
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
