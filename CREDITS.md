@@ -2,6 +2,10 @@
 
 Diese Liste und die Seite „Quellen, Lizenzen und Datenschutz“ im Spiel (`game/index.html`, `#credits`) müssen denselben Stand haben. Bezug aller Geodaten: 2026.
 
+## Idee und Umsetzung
+
+Ideen und Leitung: Jan Steffen. Umsetzung: Claude, die KI von [Anthropic](https://www.anthropic.com).
+
 ## Geodaten
 
 | Quelle | Wofür | Lizenz | Vermerk |
