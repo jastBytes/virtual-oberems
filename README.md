@@ -4,6 +4,8 @@
 
 **[▶ Jetzt im Browser spielen](https://jastbytes.github.io/virtual-oberems/)**
 
+[Vorschau auf die nächste Version](https://jastbytes.github.io/virtual-oberems/preview/): der neueste Stand, noch nicht fertig, mit eigenem Spielstand
+
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 
 *A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game is in German and English: it follows the language of your browser, and you can change it in the menu under Settings (“Einstellungen”). Code and developer docs are English.*
