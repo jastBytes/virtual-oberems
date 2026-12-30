@@ -2,7 +2,7 @@
 declare const THREE: any; // three-r188.js
 // set in game/index.html
 declare const LITE: boolean, TEXI: any, REALM: any;
-declare const BUILD: string, VER: Record<string, string>;
+declare const BUILD: string, RELEASE: string, VERSION: string, VER: Record<string, string>;
 declare function ver(file: string): string;
 declare function issue(template: string, fields: Record<string, string>): void;
 declare const DIAG: any; // diag.js, only with ?diagnose

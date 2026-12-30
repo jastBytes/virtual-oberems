@@ -144,10 +144,10 @@ pg.wait_for_function("!document.getElementById('pre')", timeout=180000); check("
 import hashlib, sys
 sys.path.insert(0, str(ROOT / "tools")); from stamp import stamp
 ctx.close()  # the game is running there in full quality, on a machine without a graphics card nothing else gets its turn
-pub = page(480, 300); seen = []; pub.on("request", lambda r: seen.append(r.url)); html = stamp(ROOT / "game", "0123456789abcdef"); pub.route("**/index.html", lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8"))
+pub = page(480, 300); seen = []; pub.on("request", lambda r: seen.append(r.url)); html = stamp(ROOT / "game", "0123456789abcdef", "v1.2.3"); pub.route("**/index.html", lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8"))
 pub.reload(); pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
 seen = [u.rsplit("/", 1)[1].partition("?v=") for u in seen if u.startswith("http://127.0.0.1")]; bad = [n for n, _, v in seen if (ROOT / "game" / n).suffix not in (".html", ".woff2", ".ico") and n not in ("three-r188.js", "icon-192.png") and v != hashlib.sha256((ROOT / "game" / n).read_bytes()).hexdigest()[:8]]
-check("published page: names its commit", pub.evaluate("[BUILD, ...[...document.querySelectorAll('.build')].map(e => e.textContent)]") == ["0123456"] * 3)
+check("published page: names its release and commit, with a link", pub.evaluate("[VERSION, ...[...document.querySelectorAll('.build')].map(e => e.textContent)]") == ["v1.2.3 (0123456)"] * 3 and pub.evaluate("document.querySelector('a.build').href").endswith("/releases/tag/v1.2.3"))
 check("published page: every file has its checksum in the address", len(seen) > 50 and not bad, [len(seen), bad])
 
 # A new version while the game is open: only another checksum counts, a new commit alone does not. Then the player is asked and comes back to the same place
@@ -163,4 +163,4 @@ for name, w, h in (("desktop", 960, 600), ("tall", 360, 740), ("small", 320, 568
 at = pub.evaluate("[P.x, P.z]")
 with pub.expect_navigation(timeout=60000): pub.evaluate("$('mNew').click()")
 pub.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000)
-check("new version: loaded, at the same place", pub.evaluate("[BUILD, Math.hypot(P.x - %f, P.z - %f) < 2]" % tuple(at)) == ["fedcba9", True], [at, pub.evaluate("[P.x, P.z]")])
+check("new version: loaded, at the same place", pub.evaluate("[BUILD, Math.hypot(P.x - %f, P.z - %f) < 2]" % tuple(at)) == ["fedcba9", True] and pub.evaluate("VERSION === BUILD && document.querySelector('a.build').href.endsWith('/commit/fedcba9')"), [at, pub.evaluate("[P.x, P.z]")])
