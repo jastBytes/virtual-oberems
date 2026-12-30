@@ -1,4 +1,4 @@
-# Loading, credits, mouse capture and pause, sound, animals, light and levels on a desktop. Phones, the Xbox and the published page: devices.py
+# Loading, credits, mouse capture and pause, sound and animals on a desktop. The picture: picture.py, night.py. Phones and the Xbox: devices.py
 pg = page(1000, 600)
 E = pg.evaluate
 pg.click("#bCred")
@@ -109,79 +109,6 @@ check("a shy cat far from home runs away, too", E("""(() => { const q = WILD.C[7
 check("a shy cat runs away, a tame one stays and can be stroked", E("""(() => { const shy = WILD.C.filter(q => !q.name), c = WILD.C.find(q => q.name), go = (q, s) => { q.s = 'sit'; q.t = 9; const p = { x: q.x + 1.5, z: q.z }; for (let i = 0; i < 150; i++) WILD.update(1 / 30, CS({ ...p, ...s })); return Math.hypot(q.x - p.x, q.z - p.z); }, a = shy.map(q => go(q)), b = go(c), t = WILD.tame({ x: c.x + 1, z: c.z }) === c, w = WILD.pet(c); return a.every(d => d > 4) && b < 1.6 && t && w.includes(c.name) && c.s === 'pet' && !WILD.tame({ x: shy[0].x, z: shy[0].z }); })()"""))
 check("no cats in the rain", E("(() => { const c = WILD.C[0]; WILD.update(.03, CS({ x: c.x + 30, z: c.z, rain: 1 })); const r = c.g.visible; WILD.update(.03, CS({ x: c.x + 30, z: c.z })); return !r && c.g.visible; })()"))
 check("every voice has sightings", E("Object.values(SIGHT).every(c => c.length === 12 && c.some(Boolean)) && [0, 1, 2, 3].every(s => sighted('tit', s) > 0)"))
-
-# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
-pg.set_viewport_size({"width": 480, "height": 300}); E("quality(2)")  # from here on the picture counts, a small one will do
-E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
-check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
-E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
-
-# Calm picture: on at normal quality, off when saving power, the camera matrix is left as it was, all triangles are still counted
-E("sim(.1); window.PM = cam.projectionMatrix.elements.join(); draw(); draw(); draw()")
-check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join() === PM && R.info.render.triangles > 10000"), E("R.info.render.triangles"))
-E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
-
-# The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
-E("quality(1)")  # the finest shadows and effects are not needed any more
-E("window.T0 = performance.now(); EYE.l = 0; for (let i = 0; i < 12; i++) paint()"); pg.wait_for_function("EYE.l > 0", timeout=120000)  # a busy machine without a graphics card needs long for 12 pictures
-check("brightness is measured", E("EYE.l > .001 && EYE.l < 1"), E("[EYE.l, Math.round(performance.now() - T0) + ' ms']"))
-E("EYE.cut = false; EYE.v = 1; EYE.night = 0; EYE.seen(.03); EYE.step(.1, 0)"); check("dark: slowly brighter", E("EYE.to > 1.3 && EYE.v > 1 && EYE.v < 1.1"), E("[EYE.to, EYE.v]"))
-E("EYE.seen(.6); for (let i = 0; i < 50; i++) EYE.step(.1, 0)"); check("bright: darker, within limits", E("EYE.v < .9 && EYE.v > .8"), E("EYE.v")); E("EYE.cut = true")
-
-# Smoke over the chimneys in winter, none in summer
-check("chimneys smoke in the cold", E("(() => { const s = SEA; smoke.update(9); return CHIM.length > 200 && CHIM.flat().every(Number.isFinite) && CHIM.every(c => c[1] > H(c[0], c[2]) + 2) && (s === 2 || smoke.geometry.instanceCount > 0); })()"), E("[SEA, CHIM.length, smoke.geometry.instanceCount]"))
-
-# Weather button: clear, rain, snow, fog, thunderstorm, clear. The ground gets wet, dries slowly and is dry at once in snow
-E("nextWx(); for (let i = 0; i < 25; i++) weather(1)"); check("rain wets the ground", E("rain && !snow && drops.visible && GU.uRain.value === 1 && GU.uWet.value === 1 && $('selW').value === 'regen'"))
-E("sim(.1); draw()"); E("rain = false; for (let i = 0; i < 10; i++) weather(1)"); check("rain stops, ground still wet", E("!drops.visible && GU.uWet.value > .5"))
-E("rain = true; nextWx()"); check("snow follows rain", E("snow && !rain && flakes.visible && GU.uSnow.value === 1 && GU.uWet.value === 0"))
-FLAKES = """() => { const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, get = () => { paint(); const a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; };
-  const a = get(); flakes.visible = false; const b = get(); flakes.visible = true; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (w * h); }"""
-E("sim(.1); draw(); draw()"); share = E(FLAKES); check("snow flakes can be seen", share > .001, round(share, 5))
-E("nextWx()"); check("fog follows snow", E("WX.fog && !snow && !rain && !flakes.visible && $('selW').value === 'nebel'"))
-E("nextWx(); for (let i = 0; i < 25; i++) weather(1)"); check("thunderstorm follows fog", E("WX.storm && !WX.fog && GU.uRain.value === 1 && GU.uGust.value === 1 && GU.uFogA.value === 0 && $('selW').value === 'gewitter'"))
-E("nextWx(); for (let i = 0; i < 9; i++) weather(1)"); check("clear follows the storm", E("!snow && !rain && !WX.fog && !WX.storm && GU.uGust.value === 0 && $('selW').value === 'klar'"))
-
-# Cars mirror their surroundings: a cube picture is taken around the player, not at the saver level, and drawn without errors
-got = E("""(() => { const q0 = S.q, gl = R.getContext(); draw(); const off = GU.uCx.value.w; quality(1); while (gl.getError()); sim(.1); for (let i = 0; i < 9; i++) paint(); const on = GU.uCx.value.w, d = Math.hypot(GU.uCx.value.x - P.x, GU.uCx.value.z - P.z), e = gl.getError(); quality(0); draw(); const again = GU.uCx.value.w; quality(q0 || 0); return [off, on, d, e, again]; })()""")
-check("cars mirror their surroundings", got[0] == 0 and got[1] == 1 and got[2] < 5 and got[3] == 0 and got[4] == 0, got)
-
-# Walls: the openings of windows and doors are cut out, the rest is closed and nothing lies twice (a gable 10 m wide, 4 m at the eaves, 7 m at the top)
-got = E("""(() => { const G = new Geo(), H = [[1, 2, 1, 2.2, .3], [1, 2, 3, 4, .3], [4, 5, -1, 2, 0], [4.8, 6, 3, 4.5, .2]], top = s => 7 - Math.abs(s - 5) * .6; wallFace(G, (s, y) => [s, y, 0], 0, 10, -1, top, [5], H, '#ffffff');
-  let area = 0; const v = G.v, hit = (x, y) => { let n = 0; for (let i = 0; i < v.length; i += 9) { const c = (a, b) => (v[b] - v[a]) * (y - v[a + 1]) - (v[b + 1] - v[a + 1]) * (x - v[a]); if (c(i, i + 3) > 0 && c(i + 3, i + 6) > 0 && c(i + 6, i) > 0) n++; } return n; };
-  for (let i = 0; i < v.length; i += 9) area += ((v[i + 3] - v[i]) * (v[i + 7] - v[i + 1]) - (v[i + 4] - v[i + 1]) * (v[i + 6] - v[i])) / 2; return [area, hit(1.51, 1.63), hit(4.52, .13), hit(5.51, 3.71), hit(1.53, 2.57), hit(8.03, 2.01)]; })()""")
-check("walls have openings and no gaps", abs(got[0] - (65 - 1.2 - 1 - 3 - 1.8)) < .01 and got[1:] == [0, 0, 0, 1, 1], got)
-
-# Lights at night: lamps and headlights light the road, a wet street mirrors them, houses hide them, by day all is off
-E("""window.nightAt = tod; live = false; tod = .5; sim(.1); draw(); window.dayOff = GU.uLg.value.w === 0; tod = .94; sim(.1);
-  window.lum = (x, z) => { cam.position.set(x + 6, surf(x, z) + 5, z + 6); cam.lookAt(x, surf(x, z), z); GU.uCam.value.copy(cam.position); draw(); const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(4 * 400); gl.readPixels((w >> 1) - 10, (h >> 1) - 10, 20, 20, gl.RGBA, gl.UNSIGNED_BYTE, a); return a.reduce((s, v, i) => i % 4 < 3 ? s + v : s, 0) / 1200; };
-  window.lampOff = f => { const t = GU.uLt.value, d = t.image.data, o = d.slice(); d.fill(-99); t.needsUpdate = true; const v = f(); d.set(o); t.needsUpdate = true; return v; }; 0""")
-got = E("(() => { const l = world.lamps.find(l => !l.old), x = l.x + Math.sin(l.r) * 2, z = l.z + Math.cos(l.r) * 2; return [lum(x, z), lampOff(() => lum(x, z))]; })()"); check("street lamps light the ground at night only", E("dayOff") and got[0] > got[1] * 1.25 + 3, got)
-E("quality(2)")  # only this level has shadows at night
-got = E("""(() => { const l = world.lamps.find(l => !l.old), v = VEH[0], keep = [v.x, v.z, v.y, v.a, P.x, P.z], s = Math.sin(l.r), c = Math.cos(l.r), pick = lampCast.pick, put = d => { v.x = l.x + s * 5 + d; v.z = l.z + c * 5; v.a = l.r + 1.57; v.y = surf(v.x, v.z); v.g.position.set(v.x, v.y, v.z); v.g.rotation.y = v.a; v.g.updateMatrixWorld(true); }, at = () => { const x = l.x + s * 6.5, z = l.z + c * 6.5, look = cam.lookAt; cam.lookAt = (...q) => { cam.position.set(x + s * 4, surf(x, z) + 8, z + c * 4); GU.uCam.value.copy(cam.position); look.apply(cam, q); }; lum(x, z); const r = lum(x, z); cam.lookAt = look; return r; };
-  P.x = l.x + s * 6; P.z = l.z + c * 6; v.g.visible = true; put(0); const a = at(); lampCast.pick = () => (GU.uLs.value[0].w = -1, false); const b = at(); lampCast.pick = pick; put(60); const d = at(); [v.x, v.z, v.y, v.a, P.x, P.z] = keep; v.g.position.set(v.x, v.y, v.z); v.g.rotation.y = v.a; return [a, b, d]; })()"""); check("a car throws a shadow in the light of a street lamp", got[0] < min(got[1], got[2]) * .75, got)
-got = E("(() => { const v = VEH[0], r = ride; ride = v; const x = v.x + Math.sin(v.a) * 9, z = v.z + Math.cos(v.a) * 9, a = lum(x, z), on = GU.uHp.value[0].w; ride = null; return [a, lum(x, z), on, (ride = r, 0)]; })()"); check("the car in use lights the ground ahead", got[2] >= 1 and got[0] > got[1] + 5, got)
-got = E("(() => { const v = VEH[0], r = ride; ride = v; const s = Math.sin(v.a), c = Math.cos(v.a), k = v.g.lights[0][0] + .35, f = v.g.lights[0][2] + 4, at = q => lum(v.x + s * f + c * q, v.z + c * f - s * q), o = [at(k), at(0), at(-k)]; ride = r; return o; })()"); check("headlights throw two cones", min(got[0], got[2]) > got[1] * 1.1, got)
-got = E("""(() => { const v = VEH[0], w = VEH[1], r = ride, keep = [w.x, w.z, w.y, w.a, w.g.visible], s = Math.sin(v.a), c = Math.cos(v.a), aim = headCast.aim, put = d => { w.x = v.x + s * d; w.z = v.z + c * d; w.y = surf(w.x, w.z); w.g.position.set(w.x, w.y, w.z); w.g.rotation.y = w.a; w.g.updateMatrixWorld(true); }, at = () => { lum(v.x + s * 15, v.z + c * 15); return lum(v.x + s * 15, v.z + c * 15); };
-  ride = v; w.a = v.a + 1.57; w.g.visible = true; put(9); const a = at(); headCast.aim = () => (GU.uHs.value = 0, false); const b = at(); headCast.aim = aim; ride = r; [w.x, w.z, w.y, w.a, w.g.visible] = keep; w.g.position.set(w.x, w.y, w.z); w.g.rotation.y = w.a; return [a, b]; })()"""); check("headlights do not shine through a car", got[0] < got[1] * .85, got)
-got = E("""(() => { const g = R.getContext(), S = [g.SAMPLER_2D, g.SAMPLER_CUBE, g.SAMPLER_2D_SHADOW, g.SAMPLER_2D_ARRAY, g.SAMPLER_3D]; return Math.max(...R.info.programs.map(p => { let k = 0; for (let i = g.getProgramParameter(p.program, g.ACTIVE_UNIFORMS); i--;) { const u = g.getActiveUniform(p.program, i); if (S.includes(u.type)) k += u.size; } return k; })); })()"""); check("no material needs more than 16 textures", 8 < got <= 16, got)  # what every graphics chip has; one more and it draws nothing
-E("quality(1)")
-check("a wet street mirrors lamps", E("(() => { GU.uWet.value = 1; const l = world.lamps[0]; lum(l.x, l.z); const n = GU.uLp.value.filter(v => v.w > 0).length; GU.uWet.value = 0; return n > 0 && GU.uLp.value.every(v => v.toArray().every(Number.isFinite)); })()"))
-got = E("""(() => { GU.uWet.value = 1; const n = CARL.find(q => q.n.g.parent && !VEH.includes(q.n) && q.n !== LOANL).n, vis = n.g.visible, y = H(n.x, n.z), s = Math.sin(n.a), k = Math.cos(n.a), pair = d => { n.g.visible = true; n.g.position.set(n.x, y, n.z); n.g.rotatioy = n.a; cam.position.set(n.x + s * d, y + 12, n.z + k * d); cam.lookAt(n.x, y, n.z); cam.updateMatrixWorld(); shine(); const L = GU.uLp.value.filter((v, i) => v.w > 0 && Math.abs(GU.uLc.value[i].y - HEADC[1]) < .01 && Math.hypot(v.x - n.x, v.z - n.z) < 7); return L.length === 2 ? +L[0].sub(L[1]).length().toFixed(2) : L.length; }, r = [pair(12), 2 * n.g.lights[0][0], pair(80)]; n.g.visible = vis; GU.uWet.value = 0; return r; })()"""); check("a wet street mirrors both headlights, far away as one", abs(got[0] - got[1]) < .1 and got[2] == 1, got)
-check("houses hide lights", E("(() => { const b = D0.b.find(b => b[2] > 6 && b[3] > 6 && hidden(b[0] - 30, b[1], b[0] + 30, b[1])); return !!b && !hidden(START[0], START[1], START[0] + .5, START[1]); })()"))
-E("tod = nightAt; sim(.1)")
-
-# Too slow at the lowest resolution: a desktop ends at the saver level in full resolution, the picked level stays in the save, the list shows the level in use
-AUTO = "[ql, S.q, R.getPixelRatio(), sun.castShadow, $('selQ').value, $('qT').textContent]"
-E("quality(2); for (let i = 0; i < 4000; i++) adapt(23)"); check("fast enough: no saver level", E("ql === 2 && !S.eco"), E(AUTO))
-E("for (let i = 0; i < 45; i++) adapt(40)"); check("slow: first without effects", E("ql === 1 && S.q === 2 && $('selQ').value === '1' && $('qT').textContent === 'automatisch gesenkt'"), E(AUTO))
-E("for (let i = 0; i < 4000 && PR[pi] > .7; i++) adapt(40); for (let i = 0; i < 149; i++) adapt(20)"); check("lowest resolution is enough: no saver level", E("ql === 1 && pi === 0 && !S.eco"), E(AUTO))
-E("window.SHD = () => new Set(R.info.programs); for (let i = 0; i < 4000; i++) adapt(40)"); check("the change waits for its shaders", E("busy && ql === 1")); pg.wait_for_function("!busy", timeout=60000)
-E("window.P0 = SHD(); draw()"); got = E("R.info.programs.filter(p => !P0.has(p)).length"); check("the first picture after it needs hardly any new shader", got <= 2, got)
-check("still slow: saver level", E(AUTO) == [0, 2, 1, False, "0", "automatisch gesenkt"], E(AUTO))
-E("$('selQ').value = 2; $('selQ').onchange({ target: $('selQ') })"); pg.wait_for_function("!busy", timeout=60000); check("picking a level leaves the automatic saver level", E("ql === 2 && S.q === 2 && !S.eco && !$('qT').textContent"), E(AUTO))
-
-E("quality(0)")
 
 # Gamepad: stick walks, start pauses
 E("""window.G0 = { connected: true, mapping: 'standard', axes: [0, -1, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) }; navigator.getGamepads = () => [G0]; pad(.03); sim(.5)""")

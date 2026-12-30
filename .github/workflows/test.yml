@@ -21,31 +21,54 @@ jobs:
         with:
           python-version: "3.12"
       - run: make check
-  test:
+  test: # in a pull request only the cases its files need (tests/pick.py), on main all. Without any, the job ends at once but still reports: skipped as a whole, a required check would wait for ever
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # start needs 9 to 17, depending on the machine
-    strategy: # side by side, each on its own machine; start and photo take longest
+    timeout-minutes: 20
+    strategy: # side by side, each on its own machine, about 5 minutes of tests each
       fail-fast: false
       matrix:
         include:
-          - { name: start, cases: start sound hud gamepad }
+          - { name: start, cases: start hud }
+          - { name: picture, cases: picture sound gamepad }
+          - { name: night, cases: night diag }
           - { name: devices, cases: devices }
-          - { name: bench, cases: bench }
-          - { name: flights, cases: flights }
-          - { name: traffic, cases: traffic roads sky diag }
-          - { name: missions, cases: missions models cars bench_phone lang }
-          - { name: photo, cases: photo address }
+          - { name: loading, cases: loading }
+          - { name: bench, cases: bench cars }
+          - { name: flights, cases: flights lang }
+          - { name: traffic, cases: roads sky }
+          - { name: missions, cases: missions models bench_phone }
+          - { name: photo, cases: photo }
+          - { name: photo_views, cases: photo_views }
+          - { name: address, cases: address traffic }
     name: test (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request is checked out merged into main, its first parent is main
+      - id: pick
+        env:
+          CASES: ${{ matrix.cases }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/files"; CASES=$(python3 tests/pick.py $CASES < "$RUNNER_TEMP/files"); fi
+          echo "cases=$CASES" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v7
+        if: steps.pick.outputs.cases
         with:
           python-version: "3.12"
       - run: make setup
-      - run: make test JOBS=1 CASES="${{ matrix.cases }}"
+        if: steps.pick.outputs.cases
+      - run: make test JOBS=1 CASES="${{ steps.pick.outputs.cases }}"
+        if: steps.pick.outputs.cases
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.pick.outputs.cases
         with:
           name: pictures-${{ matrix.name }}
           path: tests/out
           if-no-files-found: ignore
+  tests: # one check for all of the above, whatever their names are
+    if: always()
+    needs: [names, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.names.result }} ${{ needs.test.result }}" = "success success"
