@@ -21,7 +21,7 @@ function vfogOn(m) { const add = m.blending === THREE.AdditiveBlending, old = m.
 // uHp = middle and strength of a pair of headlights, uHd = where they point, w = how far each lamp is from the middle: two cones that run into each other further ahead. At the highest level the nearest lamps and one pair of headlights throw shadows, see makeLampShadows and makeHeadShadow; all others light the ground behind a wall, too. By day it costs one comparison
 // For the shadows: SN = how many lamps, SM = pixels of each part of the map, SR = its rows: two lamps side by side, the headlights above
 const SN = LOWEND ? 2 : 4, SM = LOWEND ? 512 : 1024, SR = SN / 2 + 1;
-const LK = LITE ? 2 : 4, HN = LOWEND ? 2 : 3, vec4s = n => ({ value: Array.from({ length: n }, () => new THREE.Vector4()) });
+const LK = LITE ? 2 : 4, HN = LITE ? 2 : LOWEND ? 4 : 6, vec4s = n => ({ value: Array.from({ length: n }, () => new THREE.Vector4()) });
 Object.assign(GU, { uLt: { value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType) }, uLg: { value: new THREE.Vector4(0, 0, 16, 0) }, uHp: vec4s(HN), uHd: vec4s(HN) }); GU.uLt.value.needsUpdate = true;
 if (!LITE) Object.assign(GU, { uLs: vec4s(SN), uLm: { value: Array.from({ length: SN }, () => new THREE.Matrix4()) }, uLk: { value: null }, uHs: { value: 0 }, uHm: { value: new THREE.Matrix4() } }), GU.uLs.value[0].w = -1;
 // uLs = the lamps that throw shadows (same place as in uLt) and how strong these are, uLs[0].w < 0 = none, uLm = from the world into their part of the map uLk. uHm = the same for the first pair of headlights, which has a place above them (a map of its own would be the 16th texture of a material, the most that many graphics chips take), uHs = how strong its shadow is
