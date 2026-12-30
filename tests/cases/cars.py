@@ -18,11 +18,11 @@ lod = pg.evaluate("""(async () => { quality(1); playing = true; camMode = 0; con
 check("every car can be driven, parked or out of the traffic, and goes back", all(lod.values()), lod)
 bump = pg.evaluate("(() => { const [a, , b] = VEH; Object.assign(b, { x: a.x + Math.sin(a.a) * 7, z: a.z + Math.cos(a.a) * 7, a: a.a, v: 0 }); ride = a; a.v = 8; let d = 9; for (let i = 0; i < 60; i++) { drive(a, 1, 0, 0, 1 / 30); d = Math.min(d, Math.hypot(a.x - b.x, a.z - b.z)); } ride = null; [a, b].forEach(resetV); return d; })()")
 check("vehicles do not drive through each other", bump > 3.5, bump)
-# Phones: the two nearest cars look the same from outside as with the player in them, also in a full car park, but not at the lowest quality
+# Phones: the two nearest cars (four at the highest quality) look the same from outside as with the player in them, also in a full car park, but not at the lowest quality
 pg = page(390, 780, phone=True)
 phone = pg.evaluate("""(async () => { quality(1); playing = true; endTitle(); camMode = 0; const o = {}, n0 = () => PARKED.filter(q => !q.l).length + VEH.filter(v => v.g.kind && !v.g.lv).length + NPC.filter(n => n.g.visible && !n.g.lv).length, wait = async f => { for (let i = 0; i < 300 && !f(); i++) { await new Promise(q => setTimeout(q, 50)); sim(.05); } return !!f(); };
   const row = q => PARKED.filter(p => Math.hypot(p.x - q.x, p.z - q.z) < 6).length, q = PARKED.reduce((a, b) => row(b) > row(a) ? b : a), a = q.m.rotation.y; o.row = row(q) > 2; P.x = q.x + Math.cos(a) * 1.4; P.z = q.z - Math.sin(a) * 1.4; P.y = surf(P.x, P.z); sim(.4);
   o.two = await wait(() => n0() === 2); let most = 0; for (let i = 0; i < 40; i++) { yaw += .16; dragT = 9; sim(.2); most = Math.max(most, n0()); } o.most = most === 2;
   const c = PARKED.find(p => !p.l); P.x = c.x + Math.cos(c.m.rotation.y) * 1.4; P.z = c.z - Math.sin(c.m.rotation.y) * 1.4; sim(.2); act(); sim(.3); const v = ride; o.in = !!v && v.g.lv === 0 && n0() <= 2; act(); sim(.4); o.out = !ride && v.g.lv === 0 && v.g.pane.visible;
-  quality(0); sim(.4); o.low = n0() === 0; return o; })()""")
-check("phone: at most two cars close up, the same before getting in and after getting out", all(phone.values()), phone)
+  quality(2); most = 0; for (let i = 0; i < 40; i++) { yaw += .16; sim(.2); most = Math.max(most, n0()); } o.high = most > 2 && most <= 4; quality(0); sim(.4); o.low = n0() === 0; return o; })()""")
+check("phone: at most two cars close up, four at the highest quality, the same before getting in and after getting out", all(phone.values()), phone)
