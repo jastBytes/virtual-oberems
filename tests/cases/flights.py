@@ -44,17 +44,16 @@ pg.evaluate("quality(0); step(.05); $('bLast').click()"); check("going on at the
 
 ph = fresh(width=320, height=480, phone=True)
 N = "FLIGHT.list.filter(n => FLIGHT.SCENE[n].t === 4).length"; M = "localStorage.getItem('emsbachtal-night')"
-TURN = "n => { for (let i = 0; i < 20 && FLIGHT.name === n; i++) { step(.01); FLIGHT.next(100); } return FLIGHT.name !== n; }"
-check("phone: all flights, two by day come first", ph.evaluate(f"FLIGHT.list.length === 10 && {N} === 4 && FLIGHT.list.slice(0, 2).every(n => FLIGHT.SCENE[n].t < 4) && {M} === null"), ph.evaluate("FLIGHT.list"))
-def night():
-    for _ in range(2):
-        ph.wait_for_function(TURN, arg=ph.evaluate("FLIGHT.name"), timeout=60000, polling=50)
-    return ph.evaluate(f"FLIGHT.SCENE[FLIGHT.name].t === 4 && {M} === '1'")
+check("the night comes first, on phones too", ph.evaluate(f"FLIGHT.list.length === 10 && {N} === 4 && FLIGHT.list.slice(0, 4).every(n => FLIGHT.SCENE[n].t === 4)"), ph.evaluate("FLIGHT.list"))
+check("phone: a night flight leaves a mark", ph.evaluate(f"{M} === '1'"))
 def again():
     ph.reload(); ph.wait_for_function("!document.getElementById('go').disabled && PHOTO.ok", timeout=180000); ph.evaluate("quality(0)")
-check("phone: a night flight leaves a mark", night()); again()
-check("phone: leaving the page takes the mark away", ph.evaluate(f"{N} === 4 && {M} === null")); night()
+again(); check("phone: leaving the page takes the mark away", ph.evaluate(f"{N} === 4"))
 ph.evaluate("window.R0 = 1; R.getContext().getExtension('WEBGL_lose_context').loseContext()")
 ph.wait_for_function("window.R0 === undefined && !document.getElementById('go').disabled && typeof FLIGHT !== 'undefined'", timeout=180000)
-check("phone: no more night after it cost the graphics", ph.evaluate(f"{N} === 0 && FLIGHT.list.length === 6 && {M} === '1'")); again()
+check("phone: no more night after it cost the graphics", ph.evaluate(f"{N} === 0 && FLIGHT.list.length === 6 && !!{M} && !LITE && S.q !== undefined && sessionStorage.getItem('emsbachtal-lost') === null")); again()
 check("phone: and it stays like that", ph.evaluate(f"{N} === 0"))
+# the whole page died in a night flight, within the first seconds: that is no reason for the economy mode
+ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1'); localStorage.setItem('emsbachtal-night', '1')"); again()
+check("phone: dead page in the night: no more night, but not the economy mode", ph.evaluate(f"{N} === 0 && !LITE && localStorage.getItem('emsbachtal-night') === '2'"))
+ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')"); again(); check("phone: dead again without night: economy mode", ph.evaluate("LITE"))

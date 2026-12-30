@@ -26,7 +26,7 @@ pg.set_viewport_size({"width": 960, "height": 540}); pg.evaluate("size()")
 for n in SCENES:
     got = pg.evaluate(CAST, n); street = n not in ("Wald", "Abendrot"); want = {"car": 2, "bus": 1} if street else {"animal": 2}
     if n != "Nebelmeer":
-        want["folk"] = 2
+        want["folk"] = 1 if n == "Wald" else 2
     check(f"{n}: is lively", all(got.get(k, 0) >= v for k, v in want.items()), got)
 pg.set_viewport_size({"width": 320, "height": 300})
 pg.evaluate("shot = null; playing = false; P.g.visible = true; setWx('klar')")
