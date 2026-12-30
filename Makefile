@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views bench-views readme readme-copy cars three street sounds pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views bench-views readme readme-copy cars three street people people-look sounds pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -56,6 +56,9 @@ view: ## Pictures of one place: X=-203 Z=-1, optional LX LZ (look at), EYE, TOD,
 views: ## Pictures for looking at: tests/out/walk_*.jpg, season_*.jpg
 	$(MAKE) test CASES=views
 
+people-look: ## Pictures of everybody in the game: tests/out/people_*.jpg, optional WHO="0 6"
+	$(MAKE) test CASES=people
+
 bench-views: ## Pictures of the camera flights of the benchmark: tests/out/bench_*.jpg, optional SCENE="Dorf,Wald"
 	$(MAKE) test CASES=bench_views
 
@@ -76,9 +79,12 @@ cars: $(BLENDER)/ready ## Rebuild the vehicles (game/cars.bin, game/car_*.bin) i
 street: $(BLENDER)/ready ## Rebuild street lamps, crossing lights, bus stop signs, traffic signs, wells, street furniture and playgrounds (game/street.bin) in Blender. BLEND=file.blend also saves the scene
 	$(BLENDER)/bin/python tools/models/street.py game/street.bin $(BLEND)
 
+people: $(BLENDER)/ready ## Rebuild the people (game/people*) in Blender from Microsoft Rocketbox, loads 1 GB the first time
+	tools/models/people.sh game
+
 $(BLENDER)/ready: # Blender as a Python package, about 430 MB. bpy 5.3 wants Python 3.13
 	python3.13 -m venv $(BLENDER)
-	$(BLENDER)/bin/pip install -q --disable-pip-version-check bpy==5.3.1 numpy scipy meshoptimizer
+	$(BLENDER)/bin/pip install -q --disable-pip-version-check bpy==5.3.1 numpy scipy meshoptimizer pillow
 	@touch $@
 
 SOUNDS := tools/sounds/.venv

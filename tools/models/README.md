@@ -1,13 +1,11 @@
 # Vehicles, people, animals and street lamps
 
-Makes `game/cars.bin`, `game/car_*.bin`, `game/people.bin`, `game/people0.webp` to `people10.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` and `game/cars.js` read the files.
+Makes `game/cars.bin`, `game/car_*.bin`, `game/people.bin`, `game/people_s.bin` (phones), `game/people0.webp` to `people10_n.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` and `game/cars.js` read the files.
 
 ```bash
-# people: Microsoft Rocketbox (MIT), about 5200 triangles each, one picture and one shared skeleton without face bones
-git clone --depth 1 https://github.com/microsoft/Microsoft-Rocketbox rocketbox
-npm i three@0.170 meshoptimizer          # in this folder, do not commit
-node people.mjs rocketbox ../../game/people.bin
-python3 people_tex.py rocketbox ../../game
+# people: Microsoft Rocketbox (MIT) as raw material, reworked in Blender. Loads 1 GB the first time
+make -C ../.. people
+make -C ../.. people-look                # pictures of everybody in the game: tests/out/people_*.jpg
 
 # animals: Khronos sample "Fox" and five models from Sketchfab, taken from the public Objaverse copy (all CC BY 4.0, authors in CREDITS.md)
 curl -sL --create-dirs -o ani/fox.glb https://github.com/KhronosGroup/glTF-Sample-Assets/raw/main/Models/Fox/glTF-Binary/Fox.glb
@@ -30,6 +28,8 @@ python3 props.py prop ../../game/props.bin
 ```
 
 The dog and the cat are the fox with another head, tail and legs (`pet` in `animals.py`). They share its skeleton and movements, their colours are mixed in the game (`COATS` in `game/models.js`).
+
+The people take three steps (`people.sh`): `people.mjs` reads skeleton, movements and full meshes; `people_tex.py` reads and repaints the pictures; `blender/people.py` rounds the shapes, sets strands of hair on heads and beards (`HAIR`), bakes the shade below collars and hems with Cycles, takes soot off a face and writes two pictures for each person. 11000 triangles and the strands for desktops, 5200 without strands for phones. The skeleton has no face bones.
 
 The last two people are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used.
 

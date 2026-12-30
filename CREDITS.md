@@ -53,7 +53,7 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 |---|---|---|
 | [Poly Haven](https://polyhaven.com) | `plastered_wall`, `brown_planks_03`, `roof_slates_03`, `concrete_wall_008`, `brick_wall_10`, `clay_roof_tiles_03`, `roof_tiles_14`, `asphalt_04`, `concrete_pavers_02`, `forest_leaves_02`, `withered_grass`, `rock_face_03`, `bark_brown_02`, Zweige aus `fir_sapling_medium`, Himmel `kloofendal_48d_partly_cloudy_puresky` | CC0 1.0 |
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
-| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren, zwei Einsatzuniformen der Feuerwehr (umgemalt) und die Bewegungen, vereinfacht | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren, zwei Einsatzuniformen der Feuerwehr (umgemalt) und die Bewegungen, in Blender überarbeitet (Formen, Schatten, Haare) | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
 | Eigene Modelle | Autos, Kastenwagen, Bus, Traktor, Schafe und Segelflugzeug, keinem Hersteller nachempfunden | MIT |
 | [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs, Hunde und Katzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Eastern Chipmunk](https://sketchfab.com/3d-models/eastern-chipmunk-1320a3d484234c19a7d825bda3071c2c) von RISD Nature Lab | Eichhörnchen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
