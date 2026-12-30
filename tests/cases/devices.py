@@ -100,7 +100,6 @@ check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.trian
 ph.screenshot(path=str(OUT / "phone.png"))
 reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
 ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
-check("phone: a car stands in the title picture, at the real time", ph.evaluate("step(1 / 30); !TI && live && !!TC && TC.g.visible && Math.hypot(TC.g.position.x - TITLE.car[0], TC.g.position.z - TITLE.car[1]) < .1"))
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
 
@@ -132,11 +131,7 @@ for f in ("data.json", "osm.json", "wild.js"): gap(f)
 pg.goto(home)
 pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
 pg.wait_for_function("!document.getElementById('go').disabled", timeout=180000); check("loading goes on after a short gap in the network", len(lost) == 3, lost); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
-pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("title picture: wet evening, a car with its lights on, camera beside the road", pg.evaluate("GU.uWet.value > .9 && !live && Math.hypot(TC.x - TITLE.car[0], TC.z - TITLE.car[1]) < .1 && roadAt(TITLE.x, TITLE.z).d > .3"))
-got = pg.evaluate("""(() => { const t = T, as = cam.aspect, M = [], ray = new THREE.Raycaster(), d = new THREE.Vector3(); let min = 9; scene.updateMatrixWorld(true); scene.traverse(m => m.isMesh && !m.isInstancedMesh && m.castShadow && M.push(m)); ray.far = 3;
-  for (const q of [as, .5]) for (let i = 0; i < 12; i++) { cam.aspect = q; T = i / 12 * 2 * Math.PI / .12; step(1e-4); for (let k = 0; k < 16; k++) { ray.set(camP, d.set(Math.sin(k * Math.PI / 8), 0, Math.cos(k * Math.PI / 8))); const h = ray.intersectObjects(M, false)[0]; if (h) min = Math.min(min, h.distance); } if (camP.x > -4.55) min = -1; } T = t; cam.aspect = as; step(1e-4); return min; })()""")
-check("title picture: the camera keeps away from the garden wall", .35 < got < 3, got)  # the wall stands at x = -4.53; the drift once went through it
-pg.evaluate("$('bSet').click()"); check("title picture: the settings name the real time, not the evening shown", pg.evaluate("$('selT').value === '0' && !$('tNow').textContent")); pg.evaluate("$('bGo').click()")
+pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("behind the start screen: the first flight, a wet night", pg.evaluate("GU.uWet.value > .9 && !live && FLIGHT.name === 'Regennacht'"))
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
 pg.wait_for_function("!document.getElementById('pre')", timeout=180000); check("model gives way to the game", pg.evaluate("playing") and not bad, bad); check("the game begins at the real time, dry, with the car back in its place", pg.evaluate("live && Math.abs(tod - berlin(Date.now())) < .01 && GU.uWet.value < .1 && VEH.every(v => Math.hypot(v.x - v.hx, v.z - v.hz) < 1)"), pg.evaluate("[live, tod, GU.uWet.value]"))
 

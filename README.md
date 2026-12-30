@@ -10,7 +10,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 *A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game is in German and English: it follows the language of your browser, and you can change it in the menu under Settings (“Einstellungen”). Code and developer docs are English.*
 
-![Startbild: die Hauptstraße an einem nassen Abend](docs/images/title.jpg)
+![Startbild: die Hauptstraße in einer Regennacht](docs/images/title.jpg)
 
 | Hauptstraße | Regennacht |
 |---|---|

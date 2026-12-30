@@ -31,6 +31,7 @@ jobs:
           - { name: start, cases: start sound hud gamepad }
           - { name: devices, cases: devices }
           - { name: bench, cases: bench }
+          - { name: flights, cases: flights }
           - { name: traffic, cases: traffic roads sky diag }
           - { name: missions, cases: missions models cars bench_phone lang }
           - { name: photo, cases: photo address }

@@ -8,18 +8,19 @@ def report(pg):
 
 
 pg = page(320, 300, full=True)
-FLIGHT = """n => { const q = BENCH.SCENE[n]; BENCH.set(n); let low = 99, hit = 0, far = 0, was = null; for (let f = 0; f <= 1.001; f += .05) { BENCH.go(f); const { x, y, z } = camP; low = Math.min(low, y - Math.max(H(x, z), surf(x, z))); hit += !q.air && collide({ x, z }, .3); if (was) far += Math.hypot(x - was[0], z - was[1]); was = [x, z]; } BENCH.go(.5); step(.01);
-  return { low, hit, far, air: !!q.air, sun: SKY.sun.y, t: q.t, wx: wxNow(), w: q.w, state: [GU.uRain, GU.uWet, GU.uGust, GU.uFogA, world.uSnow].map(u => Math.round(u.value)), hidden: !P.g.visible }; }"""
+FLIGHT = """n => { const q = FLIGHT.SCENE[n]; FLIGHT.set(n); let low = 99, lane = 99, hit = 0, far = 0, was = null; for (let f = 0; f <= 1.001; f += .05) { FLIGHT.go(f); const { x, y, z } = camP; low = Math.min(low, y - Math.max(H(x, z), surf(x, z))); if (!q.air) for (let i = 1; i < main.length; i++) lane = Math.min(lane, segDist(x, z, main[i - 1], main[i]) - main.off[i] - 1.5); /* 1.5 = half a bus with its mirror */ hit += !q.air && collide({ x, z }, .3); if (was) far += Math.hypot(x - was[0], z - was[1]); was = [x, z]; } FLIGHT.go(.5); step(.01);
+  return { low, lane, hit, far, air: !!q.air, sun: SKY.sun.y, t: q.t, wx: wxNow(), w: q.w, state: [GU.uRain, GU.uWet, GU.uGust, GU.uFogA, world.uSnow].map(u => Math.round(u.value)), hidden: !P.g.visible }; }"""
 WX = {"klar": [0, 0, 0, 0, 0], "regen": [1, 1, 0, 0, 0], "gewitter": [1, 1, 1, 0, 0], "nebel": [0, 0, 0, 1, 0], "schnee": [0, 0, 0, 0, 1]}
-SCENES = pg.evaluate("Object.keys(BENCH.SCENE)"); check("ten scenes", len(SCENES) == 10, SCENES)
+SCENES = pg.evaluate("Object.keys(FLIGHT.SCENE)"); check("ten scenes", len(SCENES) == 10, SCENES)
 pg.evaluate("playing = true")
 for n in SCENES:
     g = pg.evaluate(FLIGHT, n); sun = g["sun"]
     check(f"{n}: way is free and slow", g["low"] > (20 if g["air"] else 1) and not g["hit"] and (50 if g["air"] else 10) < g["far"] < (130 if g["air"] else 30), g)
+    check(f"{n}: no vehicle can drive through the camera", g["lane"] > .8, g["lane"])
     check(f"{n}: time and weather", g["wx"] == g["w"] and g["state"] == WX[g["w"]] and g["hidden"] and (sun < -.2 if g["t"] == 4 else sun > .2 if g["t"] == 2 else abs(sun) < .1), g)
 # The cast: what comes into the picture on the way, in front of the camera, not behind a house, and near enough to be seen
-CAST = """async n => { await BENCH.set(n); const seen = {}, V = new THREE.Vector3(), all = [...NPC.map(o => [o.bus ? 'bus' : 'car', o]), ...FOLK.map(o => ['folk', o]), ...SHEEP.map(o => ['animal', o]), ...WILD.all.map(o => ['animal', o])];
-  for (let i = 1; i <= 190; i++) { BENCH.go(Math.max(0, i - 30) / 160); step(.05); if (i % 10) continue; cam.updateMatrixWorld(); for (const [k, o] of all) { const p = o.g.position; V.copy(p).setY(p.y + .5); const d = V.distanceTo(cam.position); V.project(cam); if (o.g.visible && d < 160 && V.z < 1 && Math.abs(V.x) < .95 && Math.abs(V.y) < .95 && (shot.air || !hidden(camP.x, camP.z, p.x, p.z))) (seen[k] = seen[k] || new Set()).add(o); } }
+CAST = """async n => { await FLIGHT.set(n); const seen = {}, V = new THREE.Vector3(), all = [...NPC.map(o => [o.bus ? 'bus' : 'car', o]), ...FOLK.map(o => ['folk', o]), ...SHEEP.map(o => ['animal', o]), ...WILD.all.map(o => ['animal', o])];
+  for (let i = 1; i <= 190; i++) { FLIGHT.go(Math.max(0, i - 30) / 160); step(.05); if (i % 10) continue; cam.updateMatrixWorld(); for (const [k, o] of all) { const p = o.g.position; V.copy(p).setY(p.y + .5); const d = V.distanceTo(cam.position); V.project(cam); if (o.g.visible && d < 160 && V.z < 1 && Math.abs(V.x) < .95 && Math.abs(V.y) < .95 && (shot.air || !hidden(camP.x, camP.z, p.x, p.z))) (seen[k] = seen[k] || new Set()).add(o); } }
   return Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, v.size])); }"""
 pg.set_viewport_size({"width": 960, "height": 540}); pg.evaluate("size()")
 for n in SCENES:
