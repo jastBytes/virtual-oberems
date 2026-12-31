@@ -8,10 +8,21 @@ E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = 
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
 E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
 
+# Fine shadows: when the player moves on, the map moves by whole pixels, otherwise the edges of all shadows jump
+got = E("""(() => { const at = () => { light(); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); const v = new THREE.Vector3(P.x0, H(P.x0, P.z0), P.z0).project(sun.shadow.camera), n = sun.shadow.mapSize.x / 2; return [v.x * n, v.y * n]; };
+  P.x0 = P.x; P.z0 = P.z; const x = P.x, z = P.z, y = P.y, a = at(), L = []; for (const [i, j, k] of [[5, 0, 0], [0, 9, 0], [-13, 7, 0], [21, -17, 9]]) { P.x = x + i; P.z = z + j; P.y = y + k; const b = at(); L.push(Math.hypot(b[0] - a[0], b[1] - a[1]) > 9, ...b.map((v, n) => Math.abs(v - a[n] - Math.round(v - a[n])) < .02)); } P.x = x; P.z = z; P.y = y; light(); return L; })()""")
+check("fine shadows move by whole pixels", all(got), got)
+
 # Calm picture: on at normal quality, off when saving power, the camera matrix is left as it was, all triangles are still counted
 E("sim(.1); window.PM = cam.projectionMatrix.elements.join(); draw(); draw(); draw()")
 check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join() === PM && R.info.render.triangles > 10000"), E("R.info.render.triangles"))
 E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
+
+# Nothing moves: then the finished picture stays the same, also along edges, where the occlusion comes from a depth that is shifted in every picture
+E("for (let i = 0; i < 32; i++) paint()")
+got = E("""(() => { const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, L = []; for (let i = 0; i < 8; i++) { paint(); const b = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); L.push(b); }
+  let n = 0; for (let i = 1; i < w * h * 4; i += 4) { let a = 255, b = 0; for (const p of L) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); } if (b - a > 8) n++; } return +(100 * n / w / h).toFixed(3); })()""")
+check("a still picture does not tremble at the highest level", E("fxOn") and got < 3, got)
 
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
 E("quality(1)")  # the finest shadows and effects are not needed any more

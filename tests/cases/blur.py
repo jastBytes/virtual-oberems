@@ -17,3 +17,8 @@ check("coarser only while turning fast", low == [True, False, True, False, False
 check("blur: switched off in the menu", E("$('selBl').value = '0', $('selBl').onchange({ target: $('selBl') }), paint(), !BLUR.on && JSON.parse(localStorage.getItem('emsbachtal')).blur === 0")); check("blur: on by itself", E("delete S.blur, save(), paint(), !!BLUR.on && R.getContext().getError() === 0"))
 
 cmp = page(320, 200, link="?coarse=0"); check("address for comparing: never coarser, a scene that turns, not behind the start screen", cmp.evaluate("!BLUR.coarse && !!FLIGHT.SCENE.Schwenk && !FLIGHT.list.includes('Schwenk')") and E("BLUR.coarse && !FLIGHT.SCENE.Schwenk")); cmp.context.close()
+
+# While the picture is drawn coarser only a part of its target is in use. The copies of the shadow maps have to be whole all the same, otherwise the shadows of the houses jump to and fro with each step of the map
+cut = E("""(() => { const g = R.getContext(), own = g.blitFramebuffer, L = []; g.blitFramebuffer = function (...a) { if (a[8] === g.DEPTH_BUFFER_BIT) L.push(g.getParameter(g.SCISSOR_TEST)); return own.apply(this, a); };
+  TURN(1, .05, 3); L.length = 0; let low = true; for (let i = 0; i < 3; i++) { yaw += .05; dragT = 9; step(1 / 60); SH.stale = i === 1; R.shadowMap.needsUpdate = true; paint(); low = low && BLUR.low; } delete g.blitFramebuffer; return [low, L]; })()""")
+check("coarser: the shadow maps are copied whole", cut[0] and len(cut[1]) >= 3 and not any(cut[1]), cut)
