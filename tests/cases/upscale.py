@@ -1,4 +1,4 @@
-# Upscaling over time (?upscale=1, on trial): the scene is drawn coarser than the canvas, and many pictures make it fine
+# Upscaling over time (phones): the scene is drawn coarser than the canvas, and many pictures make it fine
 SIZE = "[FINER.k, $('gl').width / innerWidth, R.getPixelRatio()]"
 
 
@@ -25,5 +25,11 @@ check("highest level upscales, too", got[0] == [.5, 2, 2] and got[1] == 0, got);
 # The postcard is drawn in full resolution, afterwards it goes on as before
 got = E(f"(async () => {{ playing = true; freeze(); const L = []; await photo(); L.push(!!card && card.w > 1080); photoEnd(); freeEnd(); L.push({SIZE}); return L; }})()"); check("photo, then upscaling again", got == [True, [.5, 2, 2]], got)
 
-# Without the address nothing changes
-pg.context.close(); pg = phone(""); got = pg.evaluate(SIZE); check("off by itself", got == [1, 1, 1], got)
+# A phone that is too slow gives up the upscaling first, everything else stays as it was
+got = E(f"(() => {{ pi = PI0; res(); const v = vi; fn = 0; let n = 0; while (FINER.on && n++ < 400) adapt(40); return [{SIZE}, vi === v, ql, calm]; }})()"); check("too slow: without upscaling first", got == [[1, 1, 1], True, 1, True], got)
+pg.context.close()
+
+# Phones have it by themselves, the address switches it off, desktops go without
+pg = phone(""); got = pg.evaluate(SIZE); check("on by itself on phones", got == [.5, 2, 2], got); pg.context.close()
+pg = phone("?upscale=0"); got = pg.evaluate(SIZE); check("off with the address", got == [1, 1, 1], got); pg.context.close()
+pg = page(240, 120); check("not on desktops", pg.evaluate("!FINER.on && FINER.k === 1"))

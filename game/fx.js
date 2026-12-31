@@ -8,8 +8,8 @@ const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
 // While playing (k = 0) it is only a hint: from = distance where the land begins to get soft, near = distance below which leaves in front of the camera are soft. The sky stays sharp then
 // low = this picture is drawn coarser, because the camera turns so fast that the blur hides it. coarse = whether that is allowed: ?coarse=0 in the address switches it off, for comparing with the benchmark
 const BLUR = { on: 0, dt: 0, F: 5, k: 0, from: 250, near: 0, low: false, coarse: !/[?&]coarse=0/.test(location.search) };
-// Upscaling over time, on trial with ?upscale=1 in the address: the scene is drawn with k of the width and height of the canvas, and the averaging puts the fine picture together from many coarse ones, each shifted a little. res() in game.js sets k. ?upscale=0 only changes the benchmark, for comparing
-const FINER = { on: /[?&]upscale=1/.test(location.search), k: 1 };
+// Upscaling over time, on phones: the scene is drawn with k of the width and height of the canvas, and the averaging puts the fine picture together from many coarse ones, each shifted a little. res() in game.js sets k. ?upscale=0 and ?upscale=1 in the address switch it off and on anywhere, for comparing with the benchmark
+const FINER = { on: /[?&]upscale=1/.test(location.search) || LOWEND && !/[?&]upscale=0/.test(location.search), k: 1 };
 function makeFx(R, scene, cam, full, movers, late) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; S.add(quad);
   const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mat = (fs, un) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
