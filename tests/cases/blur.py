@@ -1,0 +1,19 @@
+# Blur at the highest level: by movement, close to the camera, coarser pictures while turning fast
+pg = page(240, 150)  # small and with simple shadows, because it takes many pictures
+E = pg.evaluate
+pg.click("#go"); E("live = false; tod = .4; [P.x, P.z] = [-14, -60]; P.y = surf(P.x, P.z); sim(.2); quality(2); GU.uSoft.value = 0; sun.shadow.mapSize.set(512, 512); 0")
+
+# Blur: a turning camera blurs what stands around the player, not the player, and a picture that stands still stays sharp near by. Edges = mean difference of neighbours in a part of the picture (left, right, bottom, top)
+E("""window.EDGE = (l, r, b, t) => { const g = R.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, x = Math.round(l * W), y = Math.round(b * H), w = Math.round((r - l) * W), h = Math.round((t - b) * H), a = new Uint8Array(w * h * 4); g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, a); let s = 0; for (let j = 0; j < h; j++) for (let i = 1; i < w; i++) { const k = (j * w + i) * 4; s += Math.abs(a[k] - a[k - 4]) + Math.abs(a[k + 1] - a[k - 3]) + Math.abs(a[k + 2] - a[k - 2]); } return s / w / h; };
+window.TURN = (on, by, n = 8) => { S.blur = on; [P.x, P.z] = [-14, -60]; P.y = surf(P.x, P.z); yaw = -n * by; pitch = .28; for (let i = 0; i < n; i++) { yaw += by; dragT = 9; step(1 / 60); R.shadowMap.needsUpdate = true; paint(); } return [EDGE(0, .4, .3, .9), EDGE(.47, .53, .25, .5)]; }; for (let i = 0; i < 3; i++) TURN(1, 0); 0""")  # the first pictures at a new place still change
+still, off, again, turn, turn_off = E("[TURN(1, 0), TURN(0, 0), TURN(1, 0), TURN(1, .05), TURN(0, .05)]"); still = [(p + q) / 2 for p, q in zip(still, again)]  # the picture still gets brighter from one to the next, so with blur is measured before and after without
+info = [[round(v, 2) for v in q] for q in (still, off, turn, turn_off)]
+check("blur: turning blurs the surroundings", turn[0] < turn_off[0] * .8, info); check("blur: the player stays sharp", turn[1] > turn_off[1] * .85, info); check("blur: standing still is sharp", still[0] > off[0] * .95, info)
+check("blur: only what is right in front of the camera is soft, however far away the player is", E("(() => { const y = cam.position.y; cam.position.y += 60; lens(); const n = BLUR.near; cam.position.y = y; lens(); return n === 2 && BLUR.near > 0 && BLUR.near < 2; })()"))
+# Turning fast: the picture is drawn coarser, the blur hides it. Not when standing still, driving straight on, in the photo mode or without the blur, and it is back to full size at once
+low = E("""(() => { const L = [], t = (on, by) => { TURN(on, by, 3); L.push(BLUR.low); }; t(1, .05); t(1, 0); t(1, .05); step(1 / 60); paint(); L.push(BLUR.low); t(0, .05); delete S.blur; BLUR.coarse = false; t(1, .05); BLUR.coarse = true;
+  L.push(...[[0, 0, .3], [.3, 0, 0]].map(([x, y, z]) => { for (let i = 0; i < 3; i++) { cam.position.x += x * Math.cos(yaw) + z * Math.sin(yaw); cam.position.z += z * Math.cos(yaw) - x * Math.sin(yaw); paint(); } return BLUR.low; })); TURN(1, .05, 3); const n = fn; adapt(16); L.push(fn === n); freeze(); free.blur = 1; yaw += .1; freeStep(1 / 60); paint(); L.push(BLUR.low); freeEnd(); return L; })()""")
+check("coarser only while turning fast", low == [True, False, True, False, False, False, False, True, True, False], low)
+check("blur: switched off in the menu", E("$('selBl').value = '0', $('selBl').onchange({ target: $('selBl') }), paint(), !BLUR.on && JSON.parse(localStorage.getItem('emsbachtal')).blur === 0")); check("blur: on by itself", E("delete S.blur, save(), paint(), !!BLUR.on && R.getContext().getError() === 0"))
+
+cmp = page(320, 200, link="?coarse=0"); check("address for comparing: never coarser, a scene that turns, not behind the start screen", cmp.evaluate("!BLUR.coarse && !!FLIGHT.SCENE.Schwenk && !FLIGHT.list.includes('Schwenk')") and E("BLUR.coarse && !FLIGHT.SCENE.Schwenk")); cmp.context.close()
