@@ -12,7 +12,7 @@ from shape import *
 from body import Body
 import cars, parts
 
-STEEL = {"van", "fire"}
+STEEL = {"van", "fire", "truck"}
 
 
 def model(k, q):
@@ -85,7 +85,7 @@ def look(names, folder):
         L(ramp([.75, .08, .1, .04, .2, .25, .35]), b.inputs["Roughness"]); L(ramp([0, 0, 0, 0, 0, 1, 0]), b.inputs["Metallic"]); L(ramp([0, 1, 0, 1, 1, 0, 1]), b.inputs["Coat Weight"]); L(a.outputs[0], b.inputs["Emission Color"]); L(ramp([0, .3, 1.2, 0, 0, 0, 0]), b.inputs["Emission Strength"]); return m
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); s.collection.objects.link(cam); s.camera = cam; s.render.resolution_x, s.render.resolution_y = 760, 440
     pathlib.Path(folder).mkdir(exist_ok=True)
-    col = dict(hatch=(.55, .035, .02), estate=(.03, .11, .33), hybrid=(.35, .36, .38), sport=(.8, .32, .015), suv=(.10, .13, .055), van=(.02, .22, .2), bus=(1, 1, 1), fire=(.5, .01, .02))
+    col = dict(hatch=(.55, .035, .02), estate=(.03, .11, .33), hybrid=(.35, .36, .38), sport=(.8, .32, .015), suv=(.10, .13, .055), van=(.02, .22, .2), bus=(1, 1, 1), fire=(.5, .01, .02), truck=(.75, .25, .02))
     sh = None
     for k in names:
         o, g, wh, inner = model(k, args.q); s.view_settings.exposure = 0; print(k, "body", o.count, "glass", g.count, "wheel", wh.count, flush=True)

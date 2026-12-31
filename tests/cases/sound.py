@@ -23,6 +23,7 @@ def drive(js):
     return E("gains()")
 g = drive("ride = VEH.find(v => v.t === 'van'); ride.v = 0; 0"); check("engine idles", g["idle"] > .1 and g["idle"] > g["high"] and not g["tractor"] > .01, g)
 g = drive("ride = VEH.find(v => v.t === 'tractor'); 0"); check("tractor sounds like one", g["tractor"] > .06 and g["idle"] < .03, g)
+g = drive("ride = VEH.find(v => v.t === 'truck'); 0"); check("tipper is a diesel", g["diesel"] > .05 and g["idle"] < .03, g)
 g = drive("ride = LF10; 0"); check("fire engine is a diesel", g["diesel"] > .05 and g["tractor"] < .03, g)
 E("ride = null; P.g.visible = true; for (const v of VEH) resetV(v)")
 n = E("SOUND.log.hello || 0"); E("horn()"); check("on foot it is a hello", E("SOUND.log.hello") == n + 1); E("ride = VEH[0]; horn(); ride = null; P.g.visible = true"); check("in a car it is the horn", E("SOUND.log.horn") == 1)
