@@ -18,6 +18,12 @@ E("sim(.1); window.PM = cam.projectionMatrix.elements.join(); draw(); draw(); dr
 check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join() === PM && R.info.render.triangles > 10000"), E("R.info.render.triangles"))
 E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
 
+# Nothing moves: then the finished picture stays the same, also along edges, where the occlusion comes from a depth that is shifted in every picture
+E("for (let i = 0; i < 32; i++) paint()")
+got = E("""(() => { const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, L = []; for (let i = 0; i < 8; i++) { paint(); const b = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); L.push(b); }
+  let n = 0; for (let i = 1; i < w * h * 4; i += 4) { let a = 255, b = 0; for (const p of L) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); } if (b - a > 8) n++; } return +(100 * n / w / h).toFixed(3); })()""")
+check("a still picture does not tremble at the highest level", E("fxOn") and got < 3, got)
+
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
 E("quality(1)")  # the finest shadows and effects are not needed any more
 E("window.T0 = performance.now(); EYE.l = 0; for (let i = 0; i < 12; i++) paint()"); pg.wait_for_function("EYE.l > 0", timeout=120000)  # a busy machine without a graphics card needs long for 12 pictures
