@@ -3,7 +3,8 @@
 'use strict';
 const CARH = RM.C.h.cars, CARM = {}, CARG = {}, CNEAR = {}, CARN = { hatch: 'Kleinwagen', estate: 'Kombi', hybrid: 'Limousine', sport: 'Sportwagen', suv: 'Geländewagen', van: 'Transporter' }, CARV = { hatch: [36, 9], estate: [38, 9], hybrid: [40, 10], sport: [46, 13], suv: [35, 9], van: [29, 7] }; // names; top speed in m/s, acceleration
 // Every second car is electric (ev): no engine to hear, stronger from standstill, not as fast, an E on the number plates. Which ones and how they drive is invented
-const evOf = (max, acc, ev) => ev ? { max: max * .9, acc: acc * 1.25, ev } : { max, acc, ev };
+// max is where the pull ends, the air stops a car before that (drive()): with the stronger pull, .77 there makes a tenth less on the road
+const evOf = (max, acc, ev) => ev ? { max: max * .77, acc: acc * 1.25, ev } : { max, acc, ev };
 // paint and glass mirror the surroundings: the cube picture near the player, elsewhere (and on weak devices) sky and dark ground. The pictures are finished ones, cM turns them back into light
 const CARF = 'uniform samplerCube uCa,uCb;uniform float uCw;uniform vec4 uCx;vec3 cM(vec3 c){c=pow(clamp(c,0.,.98),vec3(2.2));return c/(1.12-c);}vec3 cE(vec3 r){vec3 e=mix(vec3(.05,.05,.045),skyR(r),smoothstep(-.06,.05,r.y))*max(uDay,.02);float k=uCx.w*smoothstep(70.,30.,distance(vWp,uCx.xyz));if(k>0.)e=mix(e,cM(mix(textureLod(uCa,r,0.).rgb,textureLod(uCb,r,0.).rgb,uCw)),k);return e;}';
 // lit: 1 = lamps on, 2 = brakes

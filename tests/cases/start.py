@@ -65,7 +65,7 @@ def loud(js, n=9):
     E(js)
     for _ in range(n): E("sim(.1)"); pg.wait_for_timeout(100)
     return E("dB()")
-v = [loud(js) for js in ("P.x = 300; P.z = 200; 0", "ride = VEH[0]; ride.v = 8; 0", "ride = LF10; horn(); 0")]; E("FIRE.toggle(); FIRE.toggle(); for (const q of VEH) resetV(q); ride = null; P.g.visible = true; 0")
+v = [loud(js) for js in ("P.x = 300; P.z = 200; 0", "ride = VEH[1]; ride.v = 8; 0", "ride = LF10; horn(); 0")]; E("FIRE.toggle(); FIRE.toggle(); for (const q of VEH) resetV(q); ride = null; P.g.visible = true; 0")
 check("on foot, van and siren can be heard", v[0] > -44 and v[1] > -30 and v[2] > -26 and max(v) < -12, v)
 E("$('selVol').value = '0'; $('selVol').onchange({ target: $('selVol') })"); q = loud("0", 13); check("sound can be switched off", q < -80 and E("S.vol") == 0, q); E("$('selVol').value = ''; $('selVol').onchange({ target: $('selVol') })"); check("and on again", loud("0") > -50 and E("!('vol' in S)"))
 
