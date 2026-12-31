@@ -29,6 +29,11 @@ for n in SCENES:
 pg.set_viewport_size({"width": 320, "height": 300})
 pg.evaluate("shot = null; playing = false; P.g.visible = true; setWx('klar')")
 pg.add_init_script("window.__bench = .01")
+# There is no graphics chip here that tells its time, so one is played: 7 ms for each picture, known two questions later. A second question at once, or an answer read too early, stops the run
+pg.add_init_script("""(() => { const G = WebGL2RenderingContext.prototype, X = { TIME_ELAPSED_EXT: 0x88BF, GPU_DISJOINT_EXT: 0x8FBB }, { getExtension, getParameter } = G; let run = null;
+  G.getExtension = function (n) { return n === 'EXT_disjoint_timer_query_webgl2' ? X : getExtension.call(this, n); }; G.getParameter = function (n) { return n === X.GPU_DISJOINT_EXT ? false : getParameter.call(this, n); };
+  G.createQuery = () => ({ left: 1 }); G.deleteQuery = q => { if (q === run) throw new Error('query deleted while it runs'); }; G.beginQuery = (t, q) => { if (run) throw new Error('two queries at once'); run = q; }; G.endQuery = () => { if (!run) throw new Error('no query to end'); run = null; };
+  G.getQueryParameter = function (q, n) { if (n === this.QUERY_RESULT_AVAILABLE) return q.left-- <= 0; if (q.left >= 0) throw new Error('read too early'); return 7e6; }; })()""")
 pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu(); S.tips = 0; save()")  # with the tips of the first game still to come
 pg.click("[data-t=mSet]"); pg.click("#bBench"); check("level in use is picked", pg.input_value("#beQ") == "2", pg.input_value("#beQ")); pg.select_option("#beQ", "1"); pg.locator("#beDev").press_sequentially("Testgerät m")
 before = pg.evaluate(SAVE)
@@ -38,10 +43,15 @@ check("no tips while measuring", pg.evaluate("$('tip').classList.contains('off')
 pg.screenshot(path=str(OUT / "bench_run.png"), timeout=180000)  # a frame takes seconds here without a graphics card
 text = report(pg); print(text)
 check("report names the version", ", Version lokal, " in text.split("\n")[0], text.split("\n")[0])
-rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 12 and not l.startswith("Szene")]
+rows = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 15 and not l.startswith("Szene")]
 check("report has every scene, only the level picked", [r[0] for r in rows] == SCENES and "Gemessen: Grafik schön," in text and "ABGEBROCHEN" not in text, rows)
 check("measured with the widest view and the finest resolution", all(r[11] == "320" for r in rows) and pg.evaluate("pi === PR.length - 1") and "feinste Auflösung" in text, rows[0])
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + r[8:10]))
+check("chip time, slow pictures and inner size", all(r[13] in ("7", "keine Angabe") and 0 <= int(r[14]) <= 100 and r[15] == r[10] for r in rows), rows[0])
+cmp = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 8 and not l.startswith("Szene")]; dorf = {r[1]: r for r in cmp if r[0] == "Dorf"}
+check("what slows it down: every change in both scenes", len(cmp) == 14 and len(dorf) == 7 and all(float(r[2]) > 0 for r in cmp) and any(r[4] == "7" for r in cmp), cmp)
+size = lambda n: int(dorf[n][7].split("x")[0]) * int(dorf[n][7].split("x")[1]); full = size("wie gemessen")
+check("each change does what it says and is taken back", abs(size("halb so viele Pixel") / full - .5) < .02 and abs(size("ein Sechzehntel der Pixel") / full - 1 / 16) < .01 and int(dorf["Schatten in jedem Bild neu"][6]) > min(int(r[6]) for r in dorf.values() if r[8] == "320") and dorf["kurze Sicht"][8] == "130" and dorf["wie gemessen, noch einmal"][7:] == dorf["wie gemessen"][7:], dorf)
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
 pg.screenshot(path=str(OUT / "bench_report.png"), timeout=180000)  # waits for the frames of the last flight, which are still being drawn
@@ -60,4 +70,4 @@ check("back in the game", pg.evaluate("sessionStorage.getItem('emsbachtal-bench'
 
 # Comparing with ?coarse=: only the village and the scene that turns, measured without waiting for the display
 pg = page(320, 300, full=True, link="?coarse=1"); pg.add_init_script("window.__bench = .01"); pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mSet]"); pg.click("#bBench"); pg.select_option("#beQ", "2"); pg.click("#beGo"); text = report(pg)
-check("comparing measures two scenes", [l.split(" | ")[0] for l in text.split("\n") if l.count(" | ") == 12][1:] == ["Dorf", "Schwenk"] and "bei schneller Drehung gröber, ohne Bildschirmtakt" in text and "ABGEBROCHEN" not in text, text)
+check("comparing measures two scenes", [l.split(" | ")[0] for l in text.split("\n") if l.count(" | ") == 15][1:] == ["Dorf", "Schwenk"] and "bei schneller Drehung gröber, ohne Bildschirmtakt" in text and "ABGEBROCHEN" not in text, text)
