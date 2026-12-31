@@ -45,6 +45,9 @@ check("sheds are solid, hedges have a sound height", pg.evaluate("D0.Y.length > 
 age = pg.evaluate("[D0.age, D0.B.length, Object.keys(D0.A).map(Number).filter(k => D0.age[k] === '-' && !D0.gone.includes(k)), Object.keys(MONUMENTS).filter(k => D0.age[k] !== 'a')]")
 check("every house with an address has a building period, listed houses the oldest", len(age[0]) == age[1] and set(age[0]) <= set("abcdef-") and not age[2] and not age[3], age[1:])
 check("nothing is left of houses that are gone", pg.evaluate("D0.gone.every(k => REAL_SKIP.has(k) && !collide({ x: D0.B[k][0], z: D0.B[k][2] }, .1))"))
+tall = pg.evaluate("""(() => { const o = [], V = new THREE.Vector3(), skip = new Set([...VEH, ...NPC, ...FOLK, P].map(q => q.g)); scene.updateMatrixWorld(true); scene.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m === sky) return; for (let p = m; p; p = p.parent) if (skip.has(p)) return;
+  const a = m.geometry.attributes.position; if (a) for (let i = 0; i < a.count; i++) { V.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); const h = V.y - H(V.x, V.z); if (Math.hypot(V.x + 57.7, V.z + 687.2) < 1.6 && h > .5 && h < 3) o.push([V.x, V.z, h].map(v => +v.toFixed(1))); } }); return o; })()""")
+check("no door without a wall where a building is sunk into the slope", not tall, [len(tall), tall[:3]])
 inside = pg.evaluate("[...VEH.filter(v => v.x !== undefined), ...NPC, P].filter(o => D0.Y.some(([x, z, w, d, r, , , , open]) => { const X = o.x - x, Z = o.z - z, c = Math.cos(r), s = Math.sin(r); return !open && Math.abs(X * c - Z * s) < w / 2 && Math.abs(X * s + Z * c) < d / 2; })).map(o => [o.x, o.z])")
 check("nobody stands in a shed", not inside, inside)
 
