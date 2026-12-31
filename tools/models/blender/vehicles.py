@@ -15,6 +15,17 @@ import cars, parts
 STEEL = {"van", "fire", "truck"}
 
 
+def plates(s, b):
+    """Number plates: place, lean, front (1) or rear (-1)"""
+    pl = s.get("plates", {}); o = []
+    for f, v in ((1, pl.get("front", (.515, 0))), (-1, pl.get("rear", (.77, .1)))):
+        if not v: continue  # placed in "more"
+        y, tilt = v
+        u = 0 if f > 0 else b.L; yb, yt = float(b.yb(b.C(u)[1])), float(b.yt(b.C(u)[1])); p = b.wall(np.array([[u, (y - yb) / (yt - yb) * s["h"]]]))[0]
+        o.append((0, y, p[2] + f * pl.get("off", .004), tilt, f))
+    return o
+
+
 def model(k, q):
     """-> body, glass, one wheel, places"""
     s = cars.ALL[k]
@@ -28,12 +39,7 @@ def model(k, q):
         lathe(side, [(-.02, r * 1.12, (.5, .5, .52), METAL), (.012, r * 1.12, (.5, .5, .52), METAL), (.012, r * .92, (.9, .92, .95), LAMP), (.02, r * .5, (.95, .96, 1), LAMP), (.022, .001, (.95, .96, 1), LAMP)], 20, p + [0, 0, -.045], (0, -math.pi / 2, 0))
     o.join(side.mirrored())
     s.get("more", lambda *a: None)(b, o, g, q)
-    pl = s.get("plates", {})
-    for f, v in ((1, pl.get("front", (.515, 0))), (-1, pl.get("rear", (.77, .1)))):
-        if not v: continue  # placed in "more"
-        y, tilt = v
-        u = 0 if f > 0 else b.L; yb, yt = float(b.yb(b.C(u)[1])), float(b.yt(b.C(u)[1])); p = b.wall(np.array([[u, (y - yb) / (yt - yb) * s["h"]]]))[0]
-        parts.plate(o, (0, y, p[2] + f * pl.get("off", .004)), f, q, tilt)
+    for *at, tilt, f in plates(s, b): parts.plate(o, at, f, q, tilt)
     inner = None
     if q == 0:
         m, inner = parts.cabin(s, b); o.join(m); inner["big"] = bool(s["inside"].get("big"))
@@ -148,11 +154,12 @@ class File:
 
 
 def places(k):
-    """Lamps, wheels and windows of a vehicle, for the game"""
+    """Lamps, wheels, number plates and windows of a vehicle, for the game"""
     s = cars.ALL[k]; b = Body(s, 0); b.house(); r3 = lambda p: [round(float(v), 3) for v in p]; at = lambda p: b.wall(np.array([p]))[0]
     lens = [at(b.at("F", x, y)) for x, y in s["lens"]]; red = [b.make(r)[0] for r in s["wall"] if r.get("kind") == TAIL and r["col"][0] > 2 * r["col"][1]]
     far = s["tail"] if "tail" in s else at(max(red, key=lambda p: np.ptp(p[:, 0]) * np.ptp(p[:, 1])).mean(0))
     o = dict(w=[[f * s["track"], s["r"], z] for z in s.get("wheels", s["axles"]) for f in (1, -1)], lamps=[r3(np.mean(lens, 0)), r3(far)], lens=[r3(p) for p in lens])
+    if k not in ("bus", "fire", "truck"): o["plates"] = [[round(float(v), 4) for v in p[1:]] for p in plates(s, b)]  # height, z, lean, front or rear: for the E of electric cars
     if k == "bus":
         o["panes"] = []
         for f, S in ((1, s), (-1, {**s, **s["right"]})):

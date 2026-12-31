@@ -38,25 +38,25 @@ const P = { x: START[0], z: START[1], y: 0, vy: 0, a: 2.8, v: 0, g: realPerson(P
 const dress = g => { const o = P.g; g.children[0].layers.mask = o.children[0].layers.mask; g.position.copy(o.position); g.rotation.copy(o.rotation); g.visible = o.visible; scene.remove(o); scene.add(g); P.g = g; };
 
 // ---- vehicles -------------------------------------------------------------
-function carMesh(t, col, kind) {
-  return softCar(t, col, kind);
+function carMesh(t, col, kind, ev) {
+  return softCar(t, col, kind, ev);
 }
 const VEH = [
-  { t: 'car', n: 'Kleinwagen', k: 'hatch', at: [768, 422], a: 1.5, col: '#d8452e', max: 36, acc: 9 }, { t: 'van', n: 'Paketwagen', at: [782, 435], a: -1.5, col: '#2b8c86', max: 29, acc: 7 }, { t: 'tractor', n: 'Traktor', at: [600, 440], a: .6, col: '#3f8a3a', max: 13, acc: 5 },
-  { t: 'car', n: 'Kombi', k: 'estate', at: [806, 610], a: 0, col: '#3a6fb0', max: 38, acc: 9, at2: [860, 598] }, { t: 'car', n: 'Flitzer', k: 'sport', at: [736, 105], a: 2.4, col: '#f0a81e', max: 46, acc: 13 }, { t: 'glider', n: 'Segelflugzeug', at: [728, 303], a: 0 },
-  { t: 'car', n: 'Geländewagen', k: 'suv', at: [700, 330], a: .4, col: '#5b6b3c', max: 35, acc: 9 },
-  { t: 'truck', n: 'Kipper', x: 14, z: 78, a: 3.39, /* on the paved strip beside the Mühlweg, picked by hand: it needs more room than the search below asks for */ col: '#d9701f', max: CARV.truck[0], acc: CARV.truck[1], ...CARB.truck }
-].map(o => { const [x, z] = o.at ? W(o.at2 || o.at) : [o.x, o.z]; const v = Object.assign(o, { x, z, v: 0, st: 0, p: 0, b: 0, g: o.t === 'glider' ? realGlider() : carMesh(o.t, o.col, o.k), hx: x, hz: z }); v.y = H(x, z); scene.add(v.g); return v; });
+  { t: 'car', n: 'Kleinwagen', k: 'hatch', at: [768, 422], a: 1.5, col: '#d8452e', ...evOf(...CARV.hatch, 1) }, { t: 'van', n: 'Paketwagen', at: [782, 435], a: -1.5, col: '#2b8c86', ...evOf(...CARV.van, 0) }, { t: 'tractor', n: 'Traktor', at: [600, 440], a: .6, col: '#3f8a3a', max: 14, acc: 5 },
+  { t: 'car', n: 'Kombi', k: 'estate', at: [806, 610], a: 0, col: '#3a6fb0', ...evOf(...CARV.estate, 1), at2: [860, 598] }, { t: 'car', n: 'Flitzer', k: 'sport', at: [736, 105], a: 2.4, col: '#f0a81e', ...evOf(...CARV.sport, 0) }, { t: 'glider', n: 'Segelflugzeug', at: [728, 303], a: 0 },
+  { t: 'car', n: 'Geländewagen', k: 'suv', at: [700, 330], a: .4, col: '#5b6b3c', ...evOf(...CARV.suv, 0) },
+  { t: 'truck', n: 'Kipper', x: 14, z: 78, a: 3.39, /* on the paved strip beside the Mühlweg, picked by hand: it needs more room than the search below asks for */ col: '#d9701f', ...evOf(...CARV.truck, 0), ...CARB.truck }
+].map(o => { const [x, z] = o.at ? W(o.at2 || o.at) : [o.x, o.z]; const v = Object.assign(o, { x, z, v: 0, st: 0, p: 0, b: 0, g: o.t === 'glider' ? realGlider() : carMesh(o.t, o.col, o.k, o.ev), hx: x, hz: z }); v.y = H(x, z); scene.add(v.g); return v; });
 const GL = VEH[5]; { const [a, b] = RUNWAY; GL.x = GL.hx = a[0]; GL.z = GL.hz = a[1]; GL.a = Math.atan2(b[0] - a[0], b[1] - a[1]); GL.ha = GL.a; }
 // Park each car on a free roadside spot with room for the camera behind it.
 VEH.forEach(v => { if (v.t !== 'glider' && v.at) { let best = 1e9; const x0 = v.x, z0 = v.z; for (let r = 0; r < 60; r += 3) for (let k = 0; k < 16; k++) { const x = x0 + Math.sin(k * .3927) * r, z = z0 + Math.cos(k * .3927) * r, q = roadAt(x, z); if (r > best || q.d < (q.r.k === 's' ? 1.2 : 2.6) /* cars on the main road would wait behind it */ || q.d > 7 || streamDist(x, z).d < 5 || Math.hypot(x - START[0], z - START[1]) < 9 /* the player starts there */ || collide({ x, z }, 2.6) || VEH.some(o => o !== v && Math.hypot(o.x - x, o.z - z) < 6)) continue; for (let j = 0; j < 8; j++) { const a = j * .7854; if (![3, 6, 9].some(d => collide({ x: x - Math.sin(a) * d, z: z - Math.cos(a) * d }, 1)) && ![5, 9].some(d => collide({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d }, 1.4))) { best = r; v.x = v.hx = x; v.z = v.hz = z; v.a = a; break; } } } } v.ha = v.a; });
-const LF10 = { t: 'fire', n: 'Löschfahrzeug LF 10', max: 27, acc: 6, v: 0, st: 0, p: 0, b: 0, x: 0, z: 0, a: 0, L: 1.93, R: .53, K: [2.25, .5, -1.1, -2.7], cr: 1.05, g: realFireEngine() }; scene.add(LF10.g); VEH.push(LF10); // stands in the fire station, see fire.js
+const LF10 = { t: 'fire', n: 'Löschfahrzeug LF 10', max: 28, acc: 6, v: 0, st: 0, p: 0, b: 0, x: 0, z: 0, a: 0, L: 1.93, R: .53, K: [2.25, .5, -1.1, -2.7], cr: 1.05, g: realFireEngine() }; scene.add(LF10.g); VEH.push(LF10); // stands in the fire station, see fire.js
 
 // traffic and villagers
 const main = resample(D0.main, 3), bund = resample(D0.bund, 3);
 // how far beside the middle vehicles drive: in the middle of their lane, on the B 8 outside the turning lanes
 for (const W of [main, bund]) W.off = W.map((p, i) => { const r = roadAt(p[0], p[1], q => q.k === (W === main ? 'l' : 'b')).r; return clamp(r.w / 2 - (W === main ? 1.2 : 1.8), 1.45, 3.7) || 1.7; });
-const NPC = [[main, 105, 1], [main, 395, -1], [main, 275, 1], [bund, 60, 1], [bund, 200, -1], [bund, 330, 1]].map(([p, i, d], n) => { const g = carMesh(n % 3 === 2 ? 'van' : 'car', ['#e8e6df', '#5a6470', '#7f2f3a', '#2f5140', '#c7b48a', '#46618c', '#b9bdc0', '#3b3f45', '#d8d3c4', '#6a2f2a'][n]); scene.add(g); return { way: p, i: i % (p.length - 2), d, v: 0, max: p === main ? 11 : 22, top: 99, g, x: 0, z: 0, a: 0, idle: 0 }; });
+const NPC = [[main, 105, 1], [main, 395, -1], [main, 275, 1], [bund, 60, 1], [bund, 200, -1], [bund, 330, 1]].map(([p, i, d], n) => { const g = carMesh(n % 3 === 2 ? 'van' : 'car', ['#e8e6df', '#5a6470', '#7f2f3a', '#2f5140', '#c7b48a', '#46618c', '#b9bdc0', '#3b3f45', '#d8d3c4', '#6a2f2a'][n], undefined, n % 2 /* electric */); scene.add(g); return { way: p, i: i % (p.length - 2), d, v: 0, max: p === main ? 11 : 22, top: 99, g, x: 0, z: 0, a: 0, idle: 0 }; });
 // Speed limits after OpenStreetMap, in km/h, by the place where they begin when driving north (village road) or south-east (B 8); [there, back]. B 8 west of the junction and open country: assumed 80
 const paceOf = (way, Z) => { const at = ([x, z]) => way.reduce((b, p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); return d < b[0] ? [d, i] : b; }, [1e9, 0])[1], B = Z.map(([p, a, b]) => [p ? at(p) : 0, a / 3.6, (b || a) / 3.6]), n = way.length;
   const bend = way.map((p, i) => { const a = way[Math.max(0, i - 3)], b = way[Math.min(n - 1, i + 3)], u = Math.atan2(p[0] - a[0], p[1] - a[1]), v = Math.atan2(b[0] - p[0], b[1] - p[1]), t = Math.abs(Math.atan2(Math.sin(v - u), Math.cos(v - u))); return i < 3 || i > n - 4 ? 99 : Math.max(4.5, Math.sqrt(2.6 * 9 / Math.max(t, .01))); });
@@ -372,7 +372,7 @@ function traffic(me, now) {
   const near = NPC.map(n => [Math.hypot(n.x - camP.x, n.g.position.y - camP.y, n.z - camP.z), n]).filter(q => q[0] < 90).sort((a, b) => a[0] - b[0]).slice(0, CARS.length), L = near.map(q => q[1]);
   for (const c of CARS) if (!L.includes(c.of)) c.of = null; for (const n of L) if (!CARS.some(c => c.of === n)) { const c = CARS.find(c => !c.of); c.of = n; c.d = 0; }
   for (const c of CARS) { if (!c.of) { for (const k of ['mid', 'diesel', 'tyre']) glide(c[k].g.gain, 0, now); continue; } const n = c.of, d = near[L.indexOf(n)][0], v = Math.abs(n.v || 0), vr = c.d && now > c.t ? clamp((d - c.d) / (now - c.t), -30, 30) : 0; c.s = lerp(c.s || 0, vr, .2); c.d = d; c.t = now; const k = 343 / (343 + c.s);
-    const q = Math.min(1, 7 / d) * (1 - d / 90), big = n.bus || n.K, e = big ? 'diesel' : 'mid', f = 12000 * k / (1 + d / 12); glide(c[big ? 'mid' : 'diesel'].g.gain, 0, now); glide(c[e].g.gain, (.1 + Math.min(v, 28) * .006) * q * (big ? .6 : 1), now, .08); glide(c.tyre.g.gain, Math.min(v, 28) * .006 * q * (1 + GU.uWet.value), now, .08);
+    const q = Math.min(1, 7 / d) * (1 - d / 90), big = n.bus || n.K, e = big ? 'diesel' : 'mid', f = 12000 * k / (1 + d / 12); glide(c[big ? 'mid' : 'diesel'].g.gain, 0, now); glide(c[e].g.gain, n.g.ev ? 0 : (.1 + Math.min(v, 28) * .006) * q * (big ? .6 : 1), now, .08); glide(c.tyre.g.gain, Math.min(v, 28) * .006 * q * (1 + GU.uWet.value), now, .08);
     for (const [w, r] of [[c[e], big ? 1 + v % 13 * .07 : (900 + v % 13 * 110 + v * 15) / 2010], [c.tyre, .8 + v * .012]]) { glide(w.n.playbackRate, r * k, now, .12); glide(w.f.frequency, f, now, .08); } c.p.at(n.x, n.g.position.y + .8, n.z); }
 }
 // What ambient.js needs to know, twice a second
@@ -445,10 +445,12 @@ function light() {
 const bound = o => { o.x = clamp(o.x, BX0 + 12, BX1 - 12); o.z = clamp(o.z, BZ0 + 12, BZ1 - 12); };
 const notTrack = r => r.k !== 'p'; // narrow lanes: the middle of a street is always passable
 let bumpT = 0; function drive(v, th, st, brake, dt) {
-  const s = roadAt(v.x, v.z), grip = v.t === 'tractor' ? 1 : v.k === 'suv' ? (s.d < .8 && s.r.k !== 'p' ? 1 : .85) : s.d < .8 ? (s.r.k === 'p' ? .75 : 1) : .5, mx = v.max * grip;
-  if (th > 0) v.v += (v.v < 0 ? 22 : v.v < mx ? v.acc * th * (1 - .7 * v.v / v.max) : 0) * dt; if (th < 0) v.v += (v.v > 0 ? -24 : v.v > -8 ? -7 : 0) * -th * dt;
+  if (Math.abs(v.v) * dt > .7) { dt /= 2; drive(v, th, st, brake, dt); return drive(v, th, st, brake, dt); } // short steps, otherwise a fast car jumps into walls
+  const s = roadAt(v.x, v.z), grip = v.t === 'tractor' ? 1 : v.k === 'suv' ? (s.d < .8 && s.r.k !== 'p' ? 1 : .85) : s.d < .8 ? (s.r.k === 'p' ? .75 : 1) : .5, mx = grip === 1 ? v.max : Math.min(v.max * grip, grip * 38); /* beside the road all are about as slow */
+  if (th > 0) v.v += (v.v < 0 ? 22 : v.v < mx ? v.acc * th * (1 - v.v * (1 / v.max - .12 / v.acc)) /* at max as strong as the air, .12 below */ : 0) * dt; if (th < 0) v.v += (v.v > 0 ? -24 : v.v > -8 ? -7 : 0) * -th * dt;
   if (brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); if (v.v > mx) v.v -= (v.v - mx) * 1.6 * dt; v.v -= v.v * (.12 + (th ? 0 : .35)) * dt; if (!th && Math.abs(v.v) < .25) v.v = 0;
-  v.brake = brake || th < 0 && v.v > .5; v.st = lerp(v.st, st, 1 - Math.exp(-dt * 7)); const sp = Math.abs(v.v); v.a -= v.st * dt * Math.sign(v.v) * Math.min(sp * .28, 1.9 / (1 + sp * .024)) * (brake && sp > 8 ? 1.35 : 1);
+  v.brake = brake || th < 0 && v.v > .5; v.pw = lerp(v.pw || 0, Math.abs(v.v) < .3 && !th ? 0 : v.brake ? -.5 : th ? Math.abs(th) * (1 - .7 * Math.abs(v.v) / v.max) : -.2 * Math.min(1, Math.abs(v.v) / 8), 1 - Math.exp(-dt * 8)); // power, for the display of electric cars
+  v.st = lerp(v.st, st, 1 - Math.exp(-dt * 7)); const sp = Math.abs(v.v); v.a -= v.st * dt * Math.sign(v.v) * Math.min(sp * .28, 1.9 / (1 + sp * .024)) * (brake && sp > 8 ? 1.35 : 1);
   const sl = (surf(v.x + Math.sin(v.a) * 2, v.z + Math.cos(v.a) * 2) - surf(v.x - Math.sin(v.a) * 2, v.z - Math.cos(v.a) * 2)) / 4; if (sp > .3) v.v -= sl * 3.5 * dt;
   v.x += Math.sin(v.a) * v.v * dt; v.z += Math.cos(v.a) * v.v * dt; bound(v);
   for (const k of v.K || [1.1, -1.1]) { const q = { x: v.x + Math.sin(v.a) * k, z: v.z + Math.cos(v.a) * k }, x = q.x, z = q.z, c = roadAt(x, z, notTrack); if (c.r.w && c.d + c.r.w / 2 < 1.4) continue; if (collide({ x, z }, .7) && !collide({ x, z }, .7, 1)) v.v *= Math.exp(-dt * 2.5); if (collide(q, v.cr || .95, 1)) { v.x += q.x - x; v.z += q.z - z; if (sp > 7) { thud(sp); if (touch && navigator.vibrate && T - bumpT > .4) { bumpT = T; navigator.vibrate(20 + Math.min(sp, 30)); } } { const push = Math.hypot(q.x - x, q.z - z) || 1, head = Math.abs(((q.x - x) * Math.sin(v.a) + (q.z - z) * Math.cos(v.a)) / push), side = (q.x - x) * Math.cos(v.a) - (q.z - z) * Math.sin(v.a); v.v *= Math.exp(-dt * (1.5 + 9 * head * head)); if (head < .92) v.a += Math.sign(side) * Math.sign(v.v || 1) * dt * .9; } } }
@@ -518,9 +520,9 @@ function step(dt) {
   // particles
   { const a = thP[0].geometry.attributes.position; let n = 0; thP[0].visible = !!air; if (air) { TH.forEach((t, i) => { const gy = H(t[0], t[1]); for (let k = 0; k < 60; k++) { const h = (k * 6 + T * 7) % 360, w = k * 1.7 + T * .7, r = 22 + (k % 5) * 9; a.setXYZ(n++, t[0] + Math.cos(w) * r, gy + h, t[1] + Math.sin(w) * r); } }); a.needsUpdate = true; } }
   clouds.forEach((c, i) => { if (i >= TH.length) { c.position.x += dt * 2.5; if (c.position.x > BX1 + 200) c.position.x = BX0 - 200; } });
-  if (AC && ENG) { const on = ride && !air && !ride.bus && !paused, now = AC.currentTime, v = ride ? Math.abs(ride.v) : 0, vol = on ? .16 + Math.abs(iy) * .09 : 0, gear = v % 13 / 13, big = on && (ride.t === 'tractor' ? 'tractor' : heavy(ride) ? 'diesel' : ''), turns = 850 + gear * 1700 + v * 15, a = clamp((turns - 900) / 700, 0, 1) * 1.571, b = clamp((turns - 2050) / 400, 0, 1) * 1.571; // turns a minute
+  if (AC && ENG) { const on = ride && !air && !ride.bus && !paused, now = AC.currentTime, v = ride ? Math.abs(ride.v) : 0, vol = on ? .16 + Math.abs(iy) * .09 : 0, gear = v % 13 / 13, big = on && (ride.t === 'tractor' ? 'tractor' : heavy(ride) ? 'diesel' : ride.ev ? 'ev' /* only tyres and wind */ : ''), turns = 850 + gear * 1700 + v * 15, a = clamp((turns - 900) / 700, 0, 1) * 1.571, b = clamp((turns - 2050) / 400, 0, 1) * 1.571; // turns a minute
     for (const [k, g, r] of [['idle', big ? 0 : Math.cos(a), turns / 834], ['mid', big ? 0 : Math.sin(a) * Math.cos(b), turns / 2010], ['high', big ? 0 : Math.sin(a) * Math.sin(b), turns / 2550], ['diesel', big === 'diesel' ? .5 : 0, 1 + gear + v * .015], ['tractor', big === 'tractor' ? .6 : 0, 1 + v * .07]]) { glide(ENG[k].g.gain, vol * g, now); if (on) glide(ENG[k].n.playbackRate, r, now); }
-    const fl = air && ride.air; glide(WIND.g.gain, fl ? clamp(v / 350, .03, .14) : .008 + v * v * .00005 + GU.uGust.value * .03, now, .3); glide(WIND.f.frequency, 900 + v * 90, now, .3); 
+    const fl = air && ride.air; glide(WIND.g.gain, fl ? clamp(v / 350, .03, .14) : .008 + Math.min(v, 45) ** 2 * .00005 + GU.uGust.value * .03, now, .3); glide(WIND.f.frequency, 900 + v * 90, now, .3); 
     const s = on && v > .5 ? roadAt(ride.x, ride.z) : 0, rough = s && (s.d > .3 || s.r.k === 'p'), w = s ? Math.min(v, 30) : 0; glide(ROLL.gravel.g.gain, rough ? w * .0045 : 0, now); glide(ROLL.tyre.g.gain, rough ? 0 : w * .003 * (1 + GU.uWet.value), now); for (const q of [ROLL.tyre, ROLL.gravel]) glide(q.n.playbackRate, .75 + v * .012, now);
     SOUND.ear(camP.x, camP.y, camP.z, yaw); traffic(me, now); ambient(me, now, dt); glide(RAIN.g.gain, GU.uRain.value * (1 + .7 * GU.uGust.value) * .12, now, .4); }
   msgStep(dt); if (playing) tipStep(dt);

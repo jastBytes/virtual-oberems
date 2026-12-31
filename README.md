@@ -33,7 +33,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Das Dorf mit echten Hausformen, Grundstücken und Höhen, dazu 3 × 3 km Umgebung bis zum römischen Limes und Blick auf den Feldberg in der Ferne
 - Felder, auf denen je nach Jahreszeit Getreide oder Raps wächst
 - Laufen, Autos, Geländewagen, Traktor, Kipper und Segelflugzeug, Löschfahrzeug der Feuerwehr, neun Missionen und 22 Stempelstellen
-- Jedes Auto lässt sich fahren, auch parkende und solche, die im Verkehr für dich anhalten. Vom Fahrersitz sieht man Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
+- Jedes Auto lässt sich fahren, auch parkende und solche, die im Verkehr für dich anhalten. Jedes zweite ist elektrisch, zu erkennen am E auf dem Kennzeichen (welche, ist erfunden). Vom Fahrersitz sieht man Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
 - Navigation in den Missionen und zu jedem Ort, den du im Menü wählst („Hinführen“): Pfeile auf der Straße, der Weg auf der kleinen Karte und der nächste Abzweig mit Straßennamen
 - Die markierten Wanderwege mit ihren Zeichen an den Bäumen, auf der Karte im Menü einblendbar, ebenso die alten Flurnamen
 - Reisen zu jeder Adresse im Dorf, im Menü oder mit einem Link wie [#Hauptstraße-27c](https://jastbytes.github.io/virtual-oberems/#Hauptstraße-27c). Nach der Reise steht der Link in der Adresszeile
