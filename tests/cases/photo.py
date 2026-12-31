@@ -31,6 +31,13 @@ check("the world stands still", E("WORLD()") == before[0])
 E("camP.set(-10, H(-10, -60) + 4, -60); setWx('regen'); free30(2)")
 check("the picture stands still", E("""(() => { const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, get = () => { freeStep(1 / 30); R.shadowMap.needsUpdate = true; paint(); const a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; }; get(); const a = get(); for (let i = 0; i < 20; i++) freeStep(1 / 30); const b = get(); let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) n++; return n / a.length; })()""") < .001)
 
+# blur: the sliders are there with all effects only, start at 0, and set what is sharp
+check("no blur sliders without the effects", E("[...document.querySelectorAll('#frT .blur')].every(e => !e.offsetWidth) && !free.blur"))
+E("setWx('klar'); quality(2); freeLabel(); camP.set(main[60][0], surf(...main[60]) + 3, main[60][1]); yaw = Math.atan2(main[61][0] - main[60][0], main[61][1] - main[60][1]); pitch = .1; free30(.1)"); check("blur sliders with all effects", E("[...document.querySelectorAll('#frT .blur')].every(e => e.offsetWidth > 0)"))
+E("""window.SHARP = (b, f) => { for (const [i, v] of [['frB', b], ['frF', f]]) { $(i).value = v; $(i).oninput({ target: $(i) }); } let s = 0; for (let i = 0; i < 9; i++) { freeStep(1 / 30); R.shadowMap.needsUpdate = true; paint(); } const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); for (let i = w * (h >> 1) * 4 + 4; i < w * Math.round(h * .7) * 4; i += 4) s += Math.abs(a[i] - a[i - 4]); return s / w / h / .2; }; 0""")
+none, near, far = E("[SHARP(0, 0), SHARP(30, 0), SHARP(30, 130)]"); check("sharp close by blurs what is far away, sharp at 45 m does not", near < none * .5 and far > near * 1.3, [round(v, 2) for v in (none, near, far)])
+check("distance is shown", E("$('frM').textContent === '45 m' && free.blur === .3 && R.getContext().getError() === 0"), E("$('frM').textContent")); E("free.blur = 0; quality(0); freeLabel(); setWx('regen'); free30(2)")
+
 # a postcard, back to the photo mode, back to the game
 pg.keyboard.press("KeyF"); pg.wait_for_selector("#photo:not(.off)", timeout=30000); check("second F takes the photo", E("card.file.size > 40000"), E("card.file.name")); pg.keyboard.press("Escape"); check("back to the photo mode", E("!card && !!free && paused"))
 pg.keyboard.press("Escape"); check("time, weather and view are as before", E("SKYN()") == before[1], [E("SKYN()"), before[1]]); check("game goes on", E("!free && !paused && $('free').classList.contains('off') && $('menu').classList.contains('off')")); E("sim(.1)"); check("signs are back", E("MARKS.filter(m => m.g.visible).length + STAMPS.filter(s => s.r.visible).length") == signs)
@@ -56,9 +63,10 @@ pg.keyboard.press("Escape"); check("back to the postcard", E("!rep && !!card && 
 # phone: everything fits, buttons lift the camera
 ph = page(390, 780, phone=True); ph.evaluate(SHOT); ph.tap("#go"); ph.evaluate("sim(.2)"); ph.tap("#bF"); ph.evaluate("free30(.1)")
 for w, h in ((390, 780), (320, 568), (780, 360)):
-    ph.set_viewport_size({"width": w, "height": h}); ph.wait_for_timeout(100)
+    ph.set_viewport_size({"width": w, "height": h}); ph.evaluate("document.querySelectorAll('#frT .blur').forEach(e => e.classList.remove('off'))"); ph.wait_for_timeout(100)  # with the sliders of the highest level there is the least room
     check(f"photo mode fits {w}x{h}", ph.evaluate("""(() => { const L = ['frT', 'frS', 'frV', 'stick'].map(i => $(i).getBoundingClientRect()); return L.every(r => r.width && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && L.every((a, i) => L.every((b, k) => i >= k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)); })()"""))
     ph.evaluate("R.shadowMap.needsUpdate = true; paint()"); ph.screenshot(path=str(OUT / f"photo_{w}.png"))
+    ph.evaluate("document.querySelectorAll('#frT .blur').forEach(e => e.classList.add('off'))")
 y = ph.evaluate("camP.y"); ph.evaluate("$('frU').onpointerdown(); free30(1); $('frU').onpointerup()"); check("button lifts the camera", ph.evaluate("camP.y") > y + 3); ph.tap("#frX"); check("phone: game goes on", ph.evaluate("!free && !paused"))
 ph.evaluate("freeze(); free30(.1); photo()"); ph.wait_for_selector("#photo:not(.off)", timeout=30000)
 for sheet in ("photo", "rep"):

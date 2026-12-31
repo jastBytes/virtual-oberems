@@ -1,9 +1,12 @@
-// Picture finishing. For all: several pictures are averaged so that fine branches and fences do not flicker. full = effects of the highest level: ambient occlusion from the depth buffer, soft light bloom, on desktops mirrors in wet streets.
+// Picture finishing. For all: several pictures are averaged so that fine branches and fences do not flicker. full = effects of the highest level: ambient occlusion from the depth buffer, soft light bloom, on desktops mirrors in wet streets, blur by movement and distance.
 'use strict';
 // The eye gets used to the light: dark lanes and the forest come up, snow and bright walls go down. seen(l) = measured brightness at exposure 1, v = factor for the exposure
 const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
   seen(l) { this.l = l; const n = this.night; this.to = clamp(Math.pow(lerp(.21, .02, n) / Math.max(l, 1e-4), .4), .86, lerp(1.65, 1.3, n)); if (this.cut) { this.v = this.to; this.cut = false; } },
   step(dt, night) { this.night = night; this.v += (this.to - this.v) * (1 - Math.exp(-dt / (this.to > this.v ? 1.6 : .7))); return this.v; } };
+// What is blurred, set by lens() in game.js before each picture. on = at all, dt = time since the last picture, 0 = no blur by movement. F = distance that is sharp, k = opening of the lens in the photo mode (radius of the blur far away, in picture heights; 0 = none).
+// While playing (k = 0) it is only a hint: from = distance where the land begins to get soft, near = distance below which leaves in front of the camera are soft. The sky stays sharp then
+const BLUR = { on: 0, dt: 0, F: 5, k: 0, from: 250, near: 0 };
 function makeFx(R, scene, cam, full, movers, late) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; S.add(quad);
   const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mat = (fs, un) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
@@ -55,13 +58,35 @@ ${LOWEND ? '' : `      // wet streets mirror what stands around them: the alpha 
         for(int i=0;i<30;i++){vec3 q=p+r*l;if(q.z>-.3)break;vec2 k=vec2(q.x/P.x,q.y/P.y)/-q.z*.5+.5;if(k.x<0.||k.x>1.||k.y<0.||k.y>1.)break;float g=-q.z-lz(k);if(g>.02&&g<st*1.6+.25){vec2 m=min(k,1.-k);c=mix(c,texture2D(t,k).rgb,min(rf*1.05,1.)*smoothstep(0.,.08,m.x)*smoothstep(0.,.1,m.y)*(1.-float(i)/34.));break;}st*=1.15;l+=st;}}}`}
       c*=mix(vec3(.26,.27,.36),vec3(1.),o);c+=texture2D(b,u).rgb*mix(.5,.13,day);
       float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.05);c=mix(c,c*c*(3.-2.*c),.16);vec2 v=u-.5;c*=1.-dot(v,v)*.22;gl_FragColor=vec4(c,1.);}`, { d: U.d, t: U.t, a: U.a, b: U.b, px: U.px, nf: U.nf, P: U.P, day: U.day, uN: U.uN, iv: U.iv, wet: U.wet, fg: U.fg });
+  // Blur in three steps. mV: how far each spot moved while the shutter was open (rg, the same way back as in the averaging), radius of its blur in picture heights (b), distance (a). mD: blur by distance, both in half the size, because nobody sees that in a blur.
+  // mEnd puts them together in full size and draws the movement. Things that are sharp or stand still keep out of the blur behind them. The noise is the same in every picture, otherwise the photo mode would flicker
+  const near = { ...o, type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }, fin = full && new THREE.WebGLRenderTarget(4, 4, o), mv = full && new THREE.WebGLRenderTarget(4, 4, near), bl = full && new THREE.WebGLRenderTarget(4, 4, o), B = full && { t: { value: fin.texture }, m: { value: mv.texture }, g: { value: bl.texture }, px: U.px, sh: { value: 0 }, ln: { value: new THREE.Vector4() } };
+  const COC = 'uniform vec4 ln;float coc(float z,float raw){if(ln.y>0.)return min(ln.y*abs(z-ln.x)/z,.03);return raw>=1.?0.:max(.0017*smoothstep(ln.z,ln.z*3.5,z),.006*(1.-smoothstep(ln.w*.3,ln.w+1e-3,z)));}', IGN = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))';
+  const mV = full && mat(Z + COC + `uniform mat4 mA[${N + 1}],mL[${N}];uniform vec3 lo[${N}],hi[${N}];uniform int n;uniform float sh;
+    void main(){vec2 c=(floor(u/px)+.5)*px,v=vec2(0.);float z=lz(c);if(sh>0.){vec4 p=vec4(vp(c),1.);mat4 A=mA[0];for(int i=0;i<${N};i++){if(i>=n)break;vec3 l=(mL[i]*p).xyz;if(all(greaterThan(l,lo[i]))&&all(lessThan(l,hi[i]))){A=mA[i+1];break;}}
+      vec4 k=A*p;if(k.w>0.){v=(k.xy/k.w*.5+.5-c)*sh;v*=min(1.,.03/max(length(v*vec2(1.,px.x/px.y)),1e-6));}}
+      gl_FragColor=vec4(v,coc(z,texture2D(d,c).r),min(z,6e4));}`, { d: U.d, px: U.px, nf: U.nf, P: U.P, mA: T.mA, mL: T.mL, lo: T.lo, hi: T.hi, n: T.n, sh: B.sh, ln: B.ln });
+  const mD = full && mat(`uniform sampler2D t,m;uniform vec2 px;uniform vec4 ln;varying vec2 u;
+    void main(){vec4 a=texture2D(m,u);vec2 s=vec2(px.x/px.y,1.);float own=a.b,r=own,an=${IGN}*6.2832;
+      for(int i=0;i<8;i++){float f=float(i)*.7854+an;vec4 q=texture2D(m,u+vec2(cos(f),sin(f))*s*(mod(float(i),2.)<.5?.004:.018));if(q.a<a.a*.9)r=max(r,q.b);}
+      if(r<px.y*.4){gl_FragColor=vec4(texture2D(t,u).rgb,0.);return;}
+      vec3 c=texture2D(t,u).rgb;float w=1.,fr=0.,n=ln.y>0.?64.:20.;
+      for(int i=0;i<64;i++){float f=float(i)+.5,g=f*2.39996+an,R=sqrt(f/n)*r;if(f>n)break;vec2 q=u+vec2(cos(g),sin(g))*s*R;vec4 b=texture2D(m,q);float cs=b.a>a.a*1.02?min(b.b,own):b.b,k=smoothstep(R-px.y*1.5,R+px.y*.5,cs)*step(px.y*.3,b.b);
+        vec3 e=texture2D(t,q).rgb;fr+=b.a<a.a*.9?k:0.;k*=1.+2.*pow(max(e.r,max(e.g,e.b)),6.);c+=e*k;w+=k;}
+      gl_FragColor=vec4(c/w,max(smoothstep(px.y*.4,px.y*1.5,own),min(fr/n*2.,1.)));}`, B);
+  const mEnd = full && mat(`uniform sampler2D t,m,g;uniform vec2 px;varying vec2 u;vec3 at(vec2 q){vec4 b=texture2D(g,q);return mix(texture2D(t,q).rgb,b.rgb,b.a);}
+    void main(){vec4 a=texture2D(m,u),b=(texture2D(g,u+px)+texture2D(g,u-px)+texture2D(g,u+vec2(px.x,-px.y))+texture2D(g,u+vec2(-px.x,px.y)))*.25;/* smooths the noise */vec3 c=mix(texture2D(t,u).rgb,b.rgb,b.a);float l=length(a.rg/px);if(l>1.){float w=1.,j=${IGN};
+        for(int i=0;i<12;i++){vec2 q=u+a.rg*((float(i)+j)/12.-.5);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;vec4 b=texture2D(m,q);float k=b.a<a.a*.95?smoothstep(.3,.8,length(b.rg/px)/l):1.;c+=at(q)*k;w+=k;}c/=w;}
+      gl_FragColor=vec4(c,1.);}`, B);
   let w = 0, h = 0; const v = new THREE.Vector2(), pass = (m, t) => { quad.material = m; R.setRenderTarget(t); R.render(S, C); };
   const draw = () => {
     R.getDrawingBufferSize(v); if (v.x !== w || v.y !== h) { w = v.x; h = v.y; if (!LOWEND) rt.samples = w * h > 3.5e6 ? 2 : 4; /* fine pixels need less, and four samples of each cost a graphics chip without memory of its own a lot */ rt.setSize(w, h); hi.forEach(q => q.setSize(w, h)); fresh = true; ao.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); U.px.value.set(1 / w, 1 / h); }
     U.nf.value.set(cam.near, cam.far); const t = Math.tan(cam.fov * Math.PI / 360); U.P.value.set(t * cam.aspect, t, 0, 0); U.iv.value.copy(cam.matrixWorld);
     if (at.distanceTo(cam.position) > 15) { fresh = true; EYE.cut = true; } at.copy(cam.position); fr++; const k = fresh ? 0 : fr % 8 + 1; GU.uFr.value = k * .618 % 1; const E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / w; E[9] += hal(k, 3) * 2 / h; }
-    R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); T.rs.value = fresh ? 1 : 0; fresh = false; T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
-    if (full) { pass(mAO, ao); pass(mB1, b1); pass(mB2, b2); pass(mOut, null); } else pass(mPlain, null);
+    R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); const cut = fresh; T.rs.value = fresh ? 1 : 0; fresh = false; T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
+    if (full) { pass(mAO, ao); pass(mB1, b1); pass(mB2, b2); if (BLUR.on) {
+      if (fin.width !== w || fin.height !== h) { fin.setSize(w, h); mv.setSize(w >> 1, h >> 1); bl.setSize(w >> 1, h >> 1); }
+      B.sh.value = cut || !BLUR.dt ? 0 : Math.min(1, .01 / BLUR.dt); /* the shutter is open for a hundredth of a second at any frame rate */ B.ln.value.set(BLUR.F, BLUR.k, BLUR.from, BLUR.near); pass(mOut, fin); pass(mV, mv); pass(mD, bl); pass(mEnd, null); } else pass(mOut, null); } else pass(mPlain, null);
     // rain and snow come last: they are too fast to be averaged. The canvas has no depth here, so they compare with the depth of the picture
     GU.uLd.value = rt.depthTexture; GU.uLp2.value.set(1 / w, 1 / h, 1); R.autoClear = false; R.render(late, cam); R.autoClear = true; GU.uLp2.value.z = 0; R.shadowMap.needsUpdate = sm;
   };
