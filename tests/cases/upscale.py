@@ -1,5 +1,5 @@
 # Upscaling over time (?upscale=1, on trial): the scene is drawn coarser than the canvas, and many pictures make it fine
-SIZE = "[UP.k, $('gl').width / innerWidth, R.getPixelRatio()]"
+SIZE = "[FINER.k, $('gl').width / innerWidth, R.getPixelRatio()]"
 
 
 def phone(link):
@@ -11,7 +11,7 @@ def phone(link):
 pg = phone("?upscale=1"); E = pg.evaluate
 got = E(SIZE); check("canvas twice as fine as the scene", got == [.5, 2, 2], got)
 # A picture that stands still: closer to the one in full resolution than the coarse one, and it does not flicker
-got = E("""(() => { const g = R.getContext(), W = 480, H = 240, shot = (o, k, n) => { UP.k = k; R.setPixelRatio(o); size(); fx.reset(); for (let i = 0; i < n; i++) { R.shadowMap.needsUpdate = true; paint(); } return read(); },
+got = E("""(() => { const g = R.getContext(), W = 480, H = 240, shot = (o, k, n) => { FINER.k = k; R.setPixelRatio(o); size(); fx.reset(); for (let i = 0; i < n; i++) { R.shadowMap.needsUpdate = true; paint(); } return read(); },
   read = () => { const w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4), o = new Float32Array(W * H); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = a[(Math.floor(y * h / H) * w + Math.floor(x * w / W)) * 4 + 1]; return o; },
   off = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return Math.sqrt(s / a.length); };
   const full = shot(2, 1, 24), coarse = shot(1, 1, 24), fine = shot(2, .5, 32); paint(); const next = read(), e = g.getError(); res(); return [off(coarse, full), off(fine, full), off(next, fine), e]; })()""")
