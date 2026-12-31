@@ -232,7 +232,7 @@ function makeBeams(late) {
 const PUFF = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26) * 34, x = 64 + Math.cos(a) * r, y = 66 + Math.sin(a) * r * .7, q = g.createRadialGradient(x, y - 4, 0, x, y, 26); q.addColorStop(0, 'rgba(255,255,255,.34)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } return new THREE.CanvasTexture(c); })();
 
 // ---- vehicles and people --------------------------------------------------------
-const softCar = (t, col, kind, ev) => t === 'tractor' ? realTractor(col) : realCar(t === 'van' ? 'van' : kind || realKind(col), col, ev);
+const softCar = (t, col, kind, ev) => t === 'tractor' ? realTractor(col) : realCar(t === 'van' || t === 'truck' ? t : kind || realKind(col), col, ev);
 let PAINT;
 
 // ---- gardens, fences and parked cars ---------------------------------------------
