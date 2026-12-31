@@ -58,7 +58,7 @@ Von keinem dieser Orte ist ein Foto im Repo oder im Spiel enthalten.
 | [Poly Haven](https://polyhaven.com) | `plastered_wall`, `brown_planks_03`, `roof_slates_03`, `concrete_wall_008`, `brick_wall_10`, `clay_roof_tiles_03`, `roof_tiles_14`, `asphalt_04`, `concrete_pavers_02`, `forest_leaves_02`, `withered_grass`, `rock_face_03`, `bark_brown_02`, Zweige aus `fir_sapling_medium`, Himmel `kloofendal_48d_partly_cloudy_puresky` | CC0 1.0 |
 | [ambientCG](https://ambientcg.com) | `Grass001`, `LeafSet001`, `LeafSet010`, `LeafSet024` | CC0 1.0 |
 | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Neun Figuren, zwei Einsatzuniformen der Feuerwehr (umgemalt) und die Bewegungen, in Blender überarbeitet (Formen, Schatten, Haare) | MIT, © 2020 Microsoft, Text in `game/rocketbox-LICENSE.txt` |
-| Eigene Modelle | Autos, Kastenwagen, Bus, Traktor, Schafe und Segelflugzeug, keinem Hersteller nachempfunden | MIT |
+| Eigene Modelle | Autos, Kastenwagen, Kipper, Bus, Traktor, Schafe und Segelflugzeug, keinem Hersteller nachempfunden | MIT |
 | [Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) von PixelMannen (Modell, CC0), tomkranis (Skelett und Bewegungen), Umwandlung AsoboStudio und scurest | Fuchs, Hunde und Katzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Eastern Chipmunk](https://sketchfab.com/3d-models/eastern-chipmunk-1320a3d484234c19a7d825bda3071c2c) von RISD Nature Lab | Eichhörnchen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
 | [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) von zixisun02 | Krähe, Buntspecht, Beine des Spatzen: Grundlage, vereinfacht, umgeformt und neu gefärbt | CC BY 4.0 |
@@ -90,7 +90,7 @@ Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefilter
 | Wofür | Aufnahme (von) |
 |---|---|
 | Eigenes Auto und Verkehr: Motor bei drei Drehzahlen | [401552](https://freesound.org/s/401552/) (GiocoSound), [401555](https://freesound.org/s/401555/) (GiocoSound), [401551](https://freesound.org/s/401551/) (GiocoSound) |
-| Motor von Bus und Löschfahrzeug; Traktor | [268526](https://freesound.org/s/268526/) (Filmscore), [162188](https://freesound.org/s/162188/) (tsidilin) |
+| Motor von Bus, Kipper und Löschfahrzeug; Traktor | [268526](https://freesound.org/s/268526/) (Filmscore), [162188](https://freesound.org/s/162188/) (tsidilin) |
 | Reifen auf Asphalt; auf Schotter und Wiese | [280204](https://freesound.org/s/280204/) (memuse), [97605](https://freesound.org/s/97605/) (cognito perceptu) |
 | Hupe; Autotür | [164626](https://freesound.org/s/164626/) (Adam_N), [173009](https://freesound.org/s/173009/) (ninebilly), [387981](https://freesound.org/s/387981/) (DCPoke) |
 | Rempler; Aufprall; Haube und Seil des Segelflugzeugs | [332058](https://freesound.org/s/332058/) (qubodup), [346299](https://freesound.org/s/346299/) (PauliusI), [50697](https://freesound.org/s/50697/) (RutgerMuller) |

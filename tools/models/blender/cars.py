@@ -3,7 +3,7 @@
 plan = outline of the body seen from above (x, z), top = height of the shoulder along the car, bottom = of its lower edge, front, side, rear = how far
 the skin lies inside that outline at each height. base and roof = lower and upper edge of the windows, from the middle of the windscreen round to the middle of the rear window."""
 import math
-import fire
+import fire, truck
 from shape import *
 from parts import wheel
 
@@ -227,6 +227,21 @@ FIRE = dict(w=2.3, h=1.2, r=fire.WR, axles=(), wheels=(fire.FX, fire.AX), track=
     mirror=None, handles=[], lens=[(.79, .95), (.95, .945)], lensr=.058, plates=dict(front=(.95, 0), rear=None, off=.03), lining=(.2, .2, .2), trim=(.05, .05, .054), more=fire.more,
     inside=dict(w=.88, floor=1.26, front=3.15, back=1.80, dash=(2.86, 1.92), screen=3.16, x=.52, eye=(2.48, 2.40), wheel=(2.74, 1.88, .62), seat=(1.70, 2.44), doors=[(3.0, 2.0)], sill=1.94, mirror=(2.88, 2.62), console=False, more_seats=[["seat", x, 1.55, .56] for x in (-.78, -.26, .26, .78)], big=True))
 
+# ---- tipper: the cab like the one of the fire engine, but wider, flatter in front and with a face of its own. Frame, skip and all the rest are in truck.py. Invented, with usual sizes
+TRUCK = dict(FIRE, w=2.4, r=truck.WR, wheels=(truck.FX, truck.AX), tail=(1.0, .72, truck.Z1 - .06), back=-truck.Z1,
+    plan=[(0, 3.34), (.60, 3.335), (.95, 3.30), (1.12, 3.21), (1.185, 3.07), (1.20, 2.78), (1.20, 2.3), (1.20, 1.88), (1.185, 1.79), (1.11, 1.755), (.6, 1.75), (0, 1.75)],
+    bottom=[(3.4, .52), (2.66, .52), (2.60, .86), (2.44, 1.18), (2.28, 1.35), (1.7, 1.36)], front=[(.52, .05), (.60, .01), (.72, .0), (1.02, .0), (1.05, .035), (1.6, .03), (1.93, .05)],
+    base=[(0, 3.27), (.58, 3.262), (.92, 3.215), (1.09, 3.11), (1.155, 2.94), (1.18, 2.45), (1.18, 1.94), (1.165, 1.81), (.6, 1.77), (0, 1.77)], roof=[(0, 3.13), (.56, 3.12), (.86, 3.08), (1.01, 2.99), (1.065, 2.84), (1.085, 2.40), (1.085, 1.94), (1.075, 1.81), (.6, 1.77), (0, 1.77)],
+    rooftop=[(3.2, 2.80), (2.9, 2.84), (2.3, 2.88), (1.7, 2.88)],
+    wall=[area(F(-.1, .5), F(.95, .5), S(3.0, .5), S(2.60, .5), S(2.55, .85), S(2.50, 1.03), S(3.0, 1.03), F(.95, 1.03), F(-.1, 1.03), r=0, col=PLASTIC, kind=MATTE),
+          area(F(-.50, .60), F(.50, .60), F(.53, .66), F(.53, .84), F(-.53, .84), F(-.53, .66), r=.03, col=DARK, kind=MATTE, depth=.05, rim=DARK, lod=1),
+          area(F(-.70, 1.13), F(.70, 1.13), F(.78, 1.74), F(-.78, 1.74), r=.05, col=DARK, kind=MATTE, depth=.05, rim=DARK), *[area(F(-x, y), F(x, y), F(x + .006, y + .05), F(-x - .006, y + .05), r=.01, col=(.10, .105, .11), kind=GLOSS, depth=.01, rim=DARK, lod=1) for x, y in ((.70, 1.18), (.712, 1.285), (.724, 1.39), (.737, 1.495), (.75, 1.60))],
+          *headlamp([F(.66, .73), F(.92, .715), F(1.09, .73), F(1.11, .94), F(.92, .96), F(.66, .95)], [F(.68, .915), F(.92, .925), F(1.09, .905), F(1.09, .92), F(.92, .943), F(.68, .932)], None),
+          area(S(2.98, .62), S(2.68, .62), S(2.67, .92), S(2.98, .92), r=.02, col=DARK, kind=MATTE, depth=.16, rim=DARK, lod=1),
+          gap(S(3.03, 1.92), S(3.05, 1.6), S(3.05, 1.06), lod=1), gap(S(3.05, 1.06), S(2.52, 1.06), lod=1), gap(S(1.93, 1.92), S(1.93, 1.40), lod=1)],
+    handles=[(2.05, 1.72)], handle=.16, lens=[(.79, .83), (.97, .825)], lensr=.062, plates=dict(front=(.565, 0), rear=None, off=.012), more=truck.more,
+    inside=dict(FIRE["inside"], w=.93, front=3.2, screen=3.22, dash=(2.90, 1.92), wheel=(2.78, 1.88, .62), eye=(2.52, 2.40), x=.55, mirror=(2.94, 2.66), more_seats=[]))
+
 # off-road car: upright, high above the ground, round lamps, spare wheel at the back, rack on the roof
 _ring = lambda x, y, r, n=14: [F(x + r * math.cos(i * 2 * math.pi / n), y + r * math.sin(i * 2 * math.pi / n)) for i in range(n)]
 _arch = lambda z, y, r: dict(line=[S(z + r * math.cos(t), y + r * math.sin(t)) for t in (-.18 + i * (math.pi + .36) / 10 for i in range(11))], w=.085, col=PLASTIC, kind=MATTE)
@@ -265,4 +280,4 @@ SUV = dict(HATCH, w=1.90, r=.39, arch=.46, axles=(1.36, -1.32), track=.80, tyre=
     top_=[], mirror=(.86, 1.19, .66), mirrorsize=(.17, .20, .10), mirrorcol=(MATTE, PLASTIC), handles=[(-.05, .97), (-.86, .97)], lens=[(.665, .88)], lensr=.07, plates=dict(front=(.60, 0), rear=(.60, 0), off=.13), more=suv_more,
     inside=dict(w=.76, floor=.53, front=1.15, back=-1.85, dash=(.56, 1.14), screen=1.05, x=.38, eye=(-.10, 1.52), wheel=(.27, 1.10, .42), seat=(.84, -.10), bench=(.87, -1.0), doors=[(.80, -.16), (-.25, -.92)], mirror=(.52, 1.69), seats=(.10, .085, .065)))
 
-ALL = dict(hatch=HATCH, estate=ESTATE, hybrid=HYBRID, sport=SPORT, suv=SUV, van=VAN, bus=BUS, fire=FIRE)
+ALL = dict(hatch=HATCH, estate=ESTATE, hybrid=HYBRID, sport=SPORT, suv=SUV, van=VAN, bus=BUS, fire=FIRE, truck=TRUCK)
