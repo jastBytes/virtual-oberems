@@ -26,6 +26,7 @@ ph.evaluate("quality(2); sim(1); draw(); draw()"); g2 = ph.evaluate(GRASS)
 check("phone: highest level", ph.evaluate("fxOn && !!fx && sun.shadow.mapSize.x === 2048 && GU.uMir.value === 0") and g2 > g * 2, (g, g2))
 check("phone: triangle budget on the highest level", ph.evaluate("R.info.render.triangles") < 1200000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone_max.png"))
+ph.evaluate("while (R.getContext().getError()); yaw += .05; dragT = 9; step(1 / 60); draw()"); check("phone: blur on the highest level", ph.evaluate("BLUR.on && BLUR.dt > 0 && R.getContext().getError() === 0"))
 ph.evaluate("quality(1); sim(.1); draw()"); check("phone: back to the thin meadow", 0 < ph.evaluate(GRASS) <= g + 50, ph.evaluate(GRASS))
 # The occlusion must be the same on graphics cards that take max(x,y) = "y if x < y, otherwise x" from the GLSL text literally: there an invalid normal stays invalid and turns black (stripes on a real phone). The software renderer hides it.
 LITERAL = r"float mx(float x,float y){return x<y?y:x;}vec4 mx(vec4 x,float y){return max(x,y);}\\n#define max mx\\n"

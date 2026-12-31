@@ -50,11 +50,12 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Nebel im Tal, aus dem Hühnerberg und Segelflugzeug herausragen, und Gewitter mit Blitz und Donner. Wer im System weniger Bewegung einstellt, sieht keine Blitze
 - Sichtweite automatisch nach Bildrate oder fest eingestellt
 - Helligkeit, die sich wie das Auge an Wald, Schnee und Nacht gewöhnt
+- Bewegungsunschärfe beim Drehen und Fahren und eine leicht weiche Ferne auf „maximal“, im Menü abschaltbar. Wer im System weniger Bewegung einstellt, sieht sie nicht
 - Leistungsmessung im Menü: misst eine Grafikstufe nach Wahl auf zehn langsamen Kamerafahrten mit Verkehr, Leuten und Tieren, bei Tag und Nacht und jedem Wetter, am Boden und aus der Luft, und schreibt einen Bericht zum Kopieren oder Melden
 - Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan, in denen man mitfahren kann
 - Drei Grafikstufen. „Maximal“ gibt es auch für starke Handys, dort wählt man es selbst im Menü
 - Sparmodus für schwache Geräte, im Menü umschaltbar: kleine Texturen, weniger Bäume, keine Schatten und Effekte. Auf der Xbox ist er voreingestellt. Stürzt das Spiel auf einem Handy oder der Xbox beim Laden ab, startet es von selbst darin
-- Fotomodus: Die Welt steht still, die Kamera fliegt frei, Uhrzeit, Wetter und Zoom sind wählbar. Danach geht das Spiel im selben Moment weiter
+- Fotomodus: Die Welt steht still, die Kamera fliegt frei, Uhrzeit, Wetter und Zoom sind wählbar, auf „maximal“ auch Unschärfe und Schärfepunkt wie bei einer Kamera. Danach geht das Spiel im selben Moment weiter
 - Auf Deutsch und Englisch, je nach Sprache des Browsers oder nach Wahl im Menü
 - Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
 - Fehler melden aus dem Menü oder dem Fotomodus: öffnet das Formular bei GitHub mit Ort, Gerät und Einstellungen und legt ein Bild dazu bereit
