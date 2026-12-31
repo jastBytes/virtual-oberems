@@ -19,6 +19,7 @@ window.TURN = (on, by, n = 8) => { S.blur = on; [P.x, P.z] = [-14, -60]; P.y = s
 still, off, again, turn, turn_off = E("[TURN(1, 0), TURN(0, 0), TURN(1, 0), TURN(1, .05), TURN(0, .05)]"); still = [(p + q) / 2 for p, q in zip(still, again)]  # the picture still gets brighter from one to the next, so with blur is measured before and after without
 info = [[round(v, 2) for v in q] for q in (still, off, turn, turn_off)]
 check("blur: turning blurs the surroundings", turn[0] < turn_off[0] * .8, info); check("blur: the player stays sharp", turn[1] > turn_off[1] * .85, info); check("blur: standing still is sharp", still[0] > off[0] * .95, info)
+check("blur: only what is right in front of the camera is soft, however far away the player is", E("(() => { const y = cam.position.y; cam.position.y += 60; lens(); const n = BLUR.near; cam.position.y = y; lens(); return n === 2 && BLUR.near > 0 && BLUR.near < 2; })()"))
 check("blur: switched off in the menu", E("$('selBl').value = '0', $('selBl').onchange({ target: $('selBl') }), paint(), !BLUR.on && JSON.parse(localStorage.getItem('emsbachtal')).blur === 0")); check("blur: on by itself", E("delete S.blur, save(), paint(), !!BLUR.on && R.getContext().getError() === 0"))
 
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
