@@ -1,8 +1,8 @@
 // Real places of Oberems, modelled by hand after public-domain / CC0 photos by
 // Karsten Ratzke (Karsten11) on Wikimedia Commons.
 'use strict';
-const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 114, 190, 334, 247, ...[[158.8, 1594.6], [106, 1580.6]].map(p => D0.b.findIndex(b => b[0] === p[0] && b[1] === p[1]))]); // generic buildings replaced below, the last two in buildLimes
-const REAL_SKIP = new Set([109, 434, 564, 171, 689, 915, ...D0.gone]); // surveyed buildings replaced below: hotel and the flat block on its car park, which the aerial photo no longer shows, just like the hut in the substation; D0.gone: neither in the photo nor in the surface model
+const PLACE_SKIP = new Set([104, 153, 223, 224, 225, 156, 361, 362, 113, 114, 190, 334, 247, 578, ...[[158.8, 1594.6], [106, 1580.6]].map(p => D0.b.findIndex(b => b[0] === p[0] && b[1] === p[1]))]); // generic buildings replaced below, the last two in buildLimes
+const REAL_SKIP = new Set([109, 434, 564, 171, 689, 915, 936, 600, ...D0.gone]); // surveyed buildings replaced below: the parking deck (DECK) with its wall, hotel and the flat block on its car park, which the aerial photo no longer shows, just like the hut in the substation; D0.gone: neither in the photo nor in the surface model
 const noFence = (x, z) => x > -350 && x < -297 && z > -.58 * x - 188 && z < 34 || x > -14 && x < 12 && z > -9 && z < 18 || Math.hypot(x - 8.6, z + 75) < 3.4 || Math.hypot(x + 204.1, z - 6.1) < 2; // open grass and car park of the "Deutsches Haus", forecourt of the car workshop, the two small wells
 const WELLS = [];
 const SANDS = [[[-110, -31.4], [-108.3, -30.7], [-107.6, -26.6], [-106.7, -24.9], [-106.7, -21], [-111.6, -20.3], [-114.6, -21.6], [-114.8, -24.6], [-115.7, -25.4], [-115.2, -28.4], [-112.3, -30.6]], [[143, -488.6], [141.1, -484], [136.7, -486.4], [135.9, -492.4], [140.2, -494.1]], [[119.6, -488.6], [123.4, -487.8], [123.9, -491.5], [120.2, -492.1]], [[121.8, -480.3], [124.9, -481.6], [125.7, -478.3], [123.2, -477.2]]]; // sand pits of the playgrounds on Frankfurter Straße (first) and Am Trieb, outlines from the aerial photo, below trees from the photos of the municipality
@@ -491,6 +491,9 @@ function buildRoutes(scene, cell, near, TL) {
 }
 // Single places from OpenStreetMap: hydrants, radio mast, spring, reservoir, forest kindergarten. Position, kind and height are from there, the rest of their looks is invented ---------
 function buildSmall(cell) {
+  // parking deck: wall down to the lower car park, kerb and railing. Outline and height are measured, the railing is invented
+  for (let i = 1; i < 6; i++) { const [a, b] = DECK.p[i - 1]; let [c, e] = DECK.p[i]; if (i === 5) { c = (a + c) / 2; e = (b + e) / 2; } const L = Math.hypot(c - a, e - b), u = (c - a) / L, v = (e - b) / L, x = (a + c) / 2 - v * .15, z = (b + e) / 2 + u * .15, C = cell(x, z), n = Math.max(1, Math.round(L / 2)); C.w.t(x, DECK.y, z, Math.atan2(-v, u)); C.d.t(x, DECK.y, z, Math.atan2(-v, u));
+    C.w.box(0, -3.2, 0, L, 3.35, .3, '#a8a59d'); for (let k = 0; k <= n; k++) C.d.box((k / n - .5) * (L - .1), .15, 0, .05, .9, .05, '#7d8387'); for (const h of [.4, .7, 1.02]) C.d.box(0, h, 0, L, .04, .04, '#7d8387'); addCol({ x, z, hw: L / 2, hd: .15, c: u, s: -v, low: 1 }); }
   const GREY = '#a7adb0', STEEL = '#8b9398';
   { const x = -194.3, z = -802.5; prop('hydrant', x, H(x, z), z, .4); addCol({ x, z, r: .2 }); }
   for (const [x, z] of [[-312.6, -70.1], [234.6, -249.4]]) { const D = cell(x, z).d, y = surf(x, z); D.t(x, y, z, .3); D.box(0, -.05, 0, .4, .065, .3, '#33373a'); } // lids in the road
