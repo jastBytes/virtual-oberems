@@ -24,7 +24,12 @@ def drive(js):
 g = drive("ride = VEH.find(v => v.t === 'van'); ride.v = 0; 0"); check("engine idles", g["idle"] > .1 and g["idle"] > g["high"] and not g["tractor"] > .01, g)
 g = drive("ride = VEH.find(v => v.t === 'tractor'); 0"); check("tractor sounds like one", g["tractor"] > .06 and g["idle"] < .03, g)
 g = drive("ride = LF10; 0"); check("fire engine is a diesel", g["diesel"] > .05 and g["tractor"] < .03, g)
+E("window.EV = VEH.find(v => v.ev)"); g = drive("ride = EV; ride.v = 12; 0"); check("electric car: only the tyres", g["tyre"] + g["gravel"] > .01 and all(g[k] < .02 for k in ("idle", "mid", "high", "diesel", "tractor")), g)
 E("ride = null; P.g.visible = true; for (const v of VEH) resetV(v)")
+# In the traffic too: the same car once with and once without an engine
+r = E("""(() => { const n = NPC.find(n => n.g.ev), c = CARS[0], real = c.mid.g.gain.setTargetAtTime; for (const o of CARS) o.of = null; const p = [n.x, n.z, n.v]; for (const o of NPC) if (o !== n) o.x += 1e5; n.v = 10; n.x = camP.x + 8; n.z = camP.z; n.g.position.y = camP.y; const vol = {}; for (const k of ['mid', 'tyre']) c[k].g.gain.setTargetAtTime = function (v, ...q) { vol[k] = v; return real.call(this, v, ...q); };
+  traffic(P, AC.currentTime); const a = { ...vol }; n.g.ev = 0; traffic(P, AC.currentTime); const b = { ...vol }; n.g.ev = 1; for (const k of ['mid', 'tyre']) delete c[k].g.gain.setTargetAtTime; [n.x, n.z, n.v] = p; for (const o of NPC) if (o !== n) o.x -= 1e5; return [a, b]; })()""")
+check("electric car in the traffic: only the tyres", r[0]["mid"] == 0 and r[0]["tyre"] > .02 and r[1]["mid"] > .05, r)
 n = E("SOUND.log.hello || 0"); E("horn()"); check("on foot it is a hello", E("SOUND.log.hello") == n + 1); E("ride = VEH[0]; horn(); ride = null; P.g.visible = true"); check("in a car it is the horn", E("SOUND.log.horn") == 1)
 E("thudT = -1; thud(8); thud(8); thud(8)"); check("a wall is one knock, not one per picture", E("SOUND.log.bump") == 1)
 
