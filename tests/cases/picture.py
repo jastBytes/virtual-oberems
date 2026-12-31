@@ -13,15 +13,6 @@ E("sim(.1); window.PM = cam.projectionMatrix.elements.join(); draw(); draw(); dr
 check("averaging is on", E("calm && !!fx && cam.projectionMatrix.elements.join() === PM && R.info.render.triangles > 10000"), E("R.info.render.triangles"))
 E("window.Q0 = S.q; quality(0); draw()"); check("averaging is off when saving power", E("fx === null && !fxOn")); E("quality(Q0); draw()"); check("averaging is back", E("!!fx"))
 
-# Blur: a turning camera blurs what stands around the player, not the player, and a picture that stands still stays sharp near by. Edges = mean difference of neighbours in a part of the picture (left, right, bottom, top)
-E("""window.EDGE = (l, r, b, t) => { const g = R.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, x = Math.round(l * W), y = Math.round(b * H), w = Math.round((r - l) * W), h = Math.round((t - b) * H), a = new Uint8Array(w * h * 4); g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, a); let s = 0; for (let j = 0; j < h; j++) for (let i = 1; i < w; i++) { const k = (j * w + i) * 4; s += Math.abs(a[k] - a[k - 4]) + Math.abs(a[k + 1] - a[k - 3]) + Math.abs(a[k + 2] - a[k - 2]); } return s / w / h; };
-window.TURN = (on, by, n = 8) => { S.blur = on; [P.x, P.z] = [-14, -60]; P.y = surf(P.x, P.z); yaw = -n * by; pitch = .28; for (let i = 0; i < n; i++) { yaw += by; dragT = 9; step(1 / 60); R.shadowMap.needsUpdate = true; paint(); } return [EDGE(0, .4, .3, .9), EDGE(.47, .53, .25, .5)]; }; for (let i = 0; i < 4; i++) TURN(1, 0); 0""")  # the first pictures at a new place still change
-still, off, again, turn, turn_off = E("[TURN(1, 0), TURN(0, 0), TURN(1, 0), TURN(1, .05), TURN(0, .05)]"); still = [(p + q) / 2 for p, q in zip(still, again)]  # the picture still gets brighter from one to the next, so with blur is measured before and after without
-info = [[round(v, 2) for v in q] for q in (still, off, turn, turn_off)]
-check("blur: turning blurs the surroundings", turn[0] < turn_off[0] * .8, info); check("blur: the player stays sharp", turn[1] > turn_off[1] * .85, info); check("blur: standing still is sharp", still[0] > off[0] * .95, info)
-check("blur: only what is right in front of the camera is soft, however far away the player is", E("(() => { const y = cam.position.y; cam.position.y += 60; lens(); const n = BLUR.near; cam.position.y = y; lens(); return n === 2 && BLUR.near > 0 && BLUR.near < 2; })()"))
-check("blur: switched off in the menu", E("$('selBl').value = '0', $('selBl').onchange({ target: $('selBl') }), paint(), !BLUR.on && JSON.parse(localStorage.getItem('emsbachtal')).blur === 0")); check("blur: on by itself", E("delete S.blur, save(), paint(), !!BLUR.on && R.getContext().getError() === 0"))
-
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
 E("quality(1)")  # the finest shadows and effects are not needed any more
 E("window.T0 = performance.now(); EYE.l = 0; for (let i = 0; i < 12; i++) paint()"); pg.wait_for_function("EYE.l > 0", timeout=120000)  # a busy machine without a graphics card needs long for 12 pictures

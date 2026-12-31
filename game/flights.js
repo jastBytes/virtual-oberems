@@ -20,6 +20,8 @@ const FLIGHT = (() => { const TIME = 8000; // ms per scene
     Wald: { t: 2, w: 'klar', way: [0, 6, 12].map(i => [...wood[i], 1.6]), see: [12, 18, 26].map(i => [...wood[i], 1.6]), lane: wood, folk: [[...wood[17], -1, .8]], squirrels: [wood[9]] },
     Schnee: { t: 2, w: 'schnee', way: [[-36.4, 6.9, 1.7], [-41.5, 7.2, 1.8], [-47, 7.6, 1.9]], see: [[-49, 9, 2], [-60, 6, 3], [-75, 0, 3]], cars: [[-75, 0, 1], [-40, 3, -1]], folk: [[-62, 0, 1, 4.6], [-52, 2, 1, -4.6]] }
   };
+  // For comparing ?coarse=0 with ?coarse=1 in the benchmark: the village, turning around two and a half times. Not behind the start screen
+  if (/[?&]coarse=/.test(location.search)) SCENE.Schwenk = { ...SCENE.Dorf, fast: 1, way: [[-49.5, 41, 1.7], [-49.5, 41, 1.7]], see: Array.from({ length: 61 }, (_, i) => [-49.5 + 20 * Math.sin(i * Math.PI / 12), 41 - 20 * Math.cos(i * Math.PI / 12), 1.5]) };
   // A smooth curve through the points. The heights come from the points alone, so kerbs and bumps do not shake the picture
   const curve = way => { const Q = way.map(([x, z, h]) => [x, surf(x, z) + h, z]), at = i => Q[clamp(i, 0, Q.length - 1)]; return (f, v) => { const k = clamp(f, 0, 1) * (Q.length - 1), i = Math.min(Math.floor(k), Q.length - 2), t = k - i, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; return v.fromArray(b.map((_, j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); }; };
   // Brings the cast to its places. Returns when the pictures of the people are there
@@ -48,7 +50,7 @@ const FLIGHT = (() => { const TIME = 8000; // ms per scene
   // if the mark is still there at the next start, the page died in it, and this device gets no more of them. The level of the graphics is not to blame then (index.html, webglcontextlost)
   const MARK = 'emsbachtal-night', dark = n => SCENE[n].t === 4, mark = on => { if (!touch || D) return; try { if (on) localStorage.setItem(MARK, '1'); else if (!R.getContext().isContextLost()) localStorage.removeItem(MARK); } catch (e) {} };
   let day = false; try { day = touch && !!localStorage.getItem(MARK); } catch (e) {}
-  const D = window.DIAG, list = D ? [D.has('wet') ? 'Regennacht' : D.has('dusk') ? 'Nacht' : 'Dorf'] : Object.keys(SCENE).filter(n => !day || !dark(n));
+  const D = window.DIAG, list = D ? [D.has('wet') ? 'Regennacht' : D.has('dusk') ? 'Nacht' : 'Dorf'] : Object.keys(SCENE).filter(n => !SCENE[n].fast && (!day || !dark(n)));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'); let k = 0, ready = 0, n = 0, ms = 0;
   const load = () => { const me = ++ready; n = ms = 0; if (!day) mark(dark(list[k]) || TI.t === 4); set(list[k], TI.t || undefined, TI.w || undefined).then(() => { if (me === ready) n = 1; }); if (calm.matches) part = .5; };
   // after each picture. n = pictures since the people are there; the camera moves once the ground picture is there, too

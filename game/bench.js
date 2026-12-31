@@ -2,6 +2,8 @@
 // The state lives in sessionStorage (emsbachtal-bench) because the economy mode only changes with a reload; index.html reads todo[0] from it.
 'use strict';
 { const K = 'emsbachtal-bench', { SCENE, TIME, set, go, grab, melt, clear } = FLIGHT, X = window.__bench || 1, now = () => performance.now(), frame = () => new Promise(requestAnimationFrame);
+  // Comparing (?coarse=0 or 1): only the scene that turns and the same place without turning, picture after picture without waiting for the display, and each one is waited for (readPixels). Otherwise a fast device shows 60 pictures per second either way
+  const CMP = /[?&]coarse=/.test(location.search), port = new MessageChannel(), one = new Uint8Array(4), beat = CMP ? () => new Promise(ok => { port.port1.onmessage = () => ok(now()); port.port2.postMessage(0); }) : frame;
   let st = null; try { st = JSON.parse(sessionStorage.getItem(K)); } catch (e) {}
   const put = () => { try { sessionStorage.setItem(K, JSON.stringify(st)); return true; } catch (e) { return false; } }, quit = () => { sessionStorage.removeItem(K); location.reload(); };
   const show = (title, text, go, stop) => { $('bench').classList.remove('off'); $('beH').textContent = title; $('beP').textContent = text; $('beGo').classList.toggle('off', !go); $('beGo').textContent = go || ''; $('beX').textContent = stop; };
@@ -17,9 +19,9 @@
   };
 
   async function cell(name) {
-    await set(name); const gl = R.getContext(), F = [], sum = [0, 0, 0, 0], when = hhmm(); let a = await frame(), t0 = 0, n = 0, hitch = 0; const s0 = a;
-    const picture = dt => { go(); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
-    for (;;) { const t = await frame(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else { F.push(ms); go((t - t0) / TIME / X); } // by the clock: slow devices show the whole way, too
+    await set(name); const gl = R.getContext(), F = [], sum = [0, 0, 0, 0], when = hhmm(); let a = await beat(), t0 = 0, n = 0, hitch = 0; const s0 = a;
+    const picture = dt => { go(); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; paint(); if (CMP) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
+    for (;;) { const t = await beat(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else { F.push(ms); go((t - t0) / TIME / X); } // by the clock: slow devices show the whole way, too
       const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 0 : 8) && t - s0 > 1500 * X) { t0 = t; clear(); } else if (n === 3) melt(.9); } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > TIME * X && F.length > (X < 1 ? 0 : 3)) break; } }
     grab(); // the next scene comes through this picture while it warms up
     if (gl.isContextLost()) throw new Error('Grafikkontext verloren');
@@ -35,7 +37,7 @@
       `Anzeige: Bildschirm ${screen.width}x${screen.height}, Fenster ${innerWidth}x${innerHeight}, Pixelfaktor ${+devicePixelRatio.toFixed(2)}, Touch ${touch ? 'ja' : 'nein'}`, 'Akku: ' + (b ? Math.round(b.level * 100) + ' %, ' + (b.charging ? 'am Strom' : 'nicht am Strom') : 'keine Angabe')];
   }
 
-  const report = (info, r) => ['Virtual Oberems Leistungsbericht 7, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + VERSION + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Gemessen: Grafik ' + (r.name || (r.look === 'lite' ? 'Sparmodus' : QN[st.q])) + ', Jahreszeit ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + (LITE || !st.q ? '' : ', feinste Auflösung und größte Sichtweite'),
+  const report = (info, r) => ['Virtual Oberems Leistungsbericht 7, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + VERSION + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Gemessen: Grafik ' + (r.name || (r.look === 'lite' ? 'Sparmodus' : QN[st.q])) + ', Jahreszeit ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + (LITE || !st.q ? '' : ', feinste Auflösung und größte Sichtweite') + (CMP ? ', bei schneller Drehung ' + (BLUR.coarse ? 'gröber' : 'nicht gröber') + ', ohne Bildschirmtakt' : ''),
     ...(r.load ? [`Geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '')] : []), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []),
     ...(r.cells.length ? ['', 'Szene | Uhrzeit | Bilder/s | ms Mittel | ms 95% | ms max | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler am Anfang', ...r.cells.map(c => c.join(' | '))] : [])].join('\n');
   const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('beI').classList.remove('off'); $('bench').classList.remove('run'); show(tr('Messung fertig'), tr('Bericht kopieren und einfügen, wo du ihn brauchst, oder direkt melden. Bei GitHub ist er öffentlich, und du brauchst dort ein Konto.'), tr('Kopieren'), tr('Zurück zum Spiel')); };
@@ -51,7 +53,7 @@
       let hid = false; document.addEventListener('visibilitychange', () => { hid = true; }); const w = now(); while (now() - w < 1000 || !PHOTO.ok && now() - w < 15000) await frame(); // shaders and the ground picture come a little later
       const G = []; let a = await frame(); for (let i = 0; i < 30; i++) { const t = await frame(); G.push(t - a); a = t; } G.sort((x, y) => x - y); r.hz = Math.round(1000 / G[15]);
       endTitle(); playing = true; paused = false; live = false; $('ui').classList.remove('off'); $('ui').style.visibility = $('msg').style.visibility = 'hidden'; R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])), tips: TIPS.length, blur: 1 }; delete S.vd; // only in memory: no stamps are collected on the way and no tips shown, both would save this copy, the page reloads afterwards
-      const q = LITE ? 0 : st.q, names = Object.keys(SCENE); pi = PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
+      const q = LITE ? 0 : st.q, names = CMP ? ['Dorf', 'Schwenk'] : Object.keys(SCENE); pi = PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
       const label = t => LITE ? t('Sparmodus') : t(QN[q]) + (q === 2 && !fxOn ? t(' (ohne Effekte)') : ''); r.name = label(s => s); // the report stays German
       for (const p of names) { r.now = p; put(); $('beP').textContent = tr('{0} von {1}: Grafik {2}, {3}', ++n, names.length, label(tr), tr(p)); let c; do { hid = false; c = await cell(p); } while (hid); c[12] = Math.max(c[12], Math.round(ready)); ready = 0; r.cells.push(c); }
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);
