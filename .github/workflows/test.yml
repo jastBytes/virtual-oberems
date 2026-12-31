@@ -36,7 +36,7 @@ jobs:
           - { name: loading, cases: loading }
           - { name: bench, cases: bench cars }
           - { name: flights, cases: flights lang }
-          - { name: traffic, cases: roads sky }
+          - { name: traffic, cases: roads sky fireworks }
           - { name: missions, cases: missions models bench_phone }
           - { name: photo, cases: photo }
           - { name: photo_views, cases: photo_views }

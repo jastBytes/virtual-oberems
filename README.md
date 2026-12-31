@@ -61,6 +61,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 - Jahreszeiten nach Datum, auf Wunsch Schnee oder Regen mit nassen, spiegelnden Straßen
 - Talnebel, aus dem der Hühnerberg herausragt und über dem das Segelflugzeug schwebt, und Gewitter mit Blitz und Donner. Wenn du im System weniger Bewegung eingestellt hast, siehst du keine Blitze
 - Rauch über den Schornsteinen, wenn es kalt ist
+- Feuerwerk an Silvester: ab 18 Uhr einzelne Raketen, um Mitternacht über dem ganzen Dorf (wer wo zündet, ist erfunden)
 - Flugzeuge, die in Frankfurt landen oder starten, je nach Wind in die eine oder andere Richtung, mit Lichtern in der Nacht und einem Grollen, das wie in echt verzögert ankommt. Ab und zu zieht hoch oben eines mit Kondensstreifen vorbei
 
 ### Fotos

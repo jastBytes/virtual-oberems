@@ -88,9 +88,9 @@ $(BLENDER)/ready: # Blender as a Python package, about 430 MB. bpy 5.3 wants Pyt
 	@touch $@
 
 SOUNDS := tools/sounds/.venv
-sounds: ## Rebuild the recordings (game/sounds.bin), needs ffmpeg
+sounds: ## Rebuild the recordings (game/sounds.bin), needs ffmpeg. ONLY="burst rocket" leaves the others as they are
 	test -d $(SOUNDS) || { python3 -m venv $(SOUNDS) && $(SOUNDS)/bin/pip install -q --disable-pip-version-check numpy scipy; }
-	$(SOUNDS)/bin/python tools/sounds/pack.py game/sounds.bin
+	$(SOUNDS)/bin/python tools/sounds/pack.py game/sounds.bin $(ONLY)
 
 pipeline: ## Prepare tools/pipeline/work, see docs/DATA.md
 	tools/pipeline/setup.sh

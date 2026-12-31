@@ -1,6 +1,6 @@
 # The recordings: all can be decoded, are used and sound where they should
 import re
-code = "".join((ROOT / "game" / f"{n}.js").read_text() for n in ("game", "ambient", "birds", "wild", "planes", "weather", "fire"))
+code = "".join((ROOT / "game" / f"{n}.js").read_text() for n in ("game", "ambient", "birds", "wild", "planes", "weather", "fire", "fireworks"))
 check("nothing is synthesised", not re.search(r"createOscillator|createBuffer\(", code))
 pg = page(400, 260)
 E = pg.evaluate
