@@ -26,9 +26,9 @@
       forget() { L.length = 0; }, end() { if (q) gl.deleteQuery(q); q = null; L.sort((a, b) => a - b); return L.length ? +L[L.length >> 1].toFixed(1) : 'keine Angabe'; } }; };
 
   async function cell(name) {
-    await set(name); const gl = R.getContext(), F = [], sum = [0, 0, 0, 0], when = hhmm(); let a = await beat(), t0 = 0, n = 0, hitch = 0; const s0 = a, G = chip();
+    await set(name); const gl = R.getContext(), F = [], sum = [0, 0, 0, 0], when = hhmm(); let a = await beat(), t0 = 0, n = 0, hitch = 0, f0 = a, fn = 0; const s0 = a, G = chip();
     const picture = dt => { go(); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; G.read(); G.from(); paint(); G.to(); if (CMP) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
-    for (;;) { const t = await beat(), ms = t - a, warm = !t0; a = t; if (warm) hitch = Math.max(hitch, ms); else { F.push(ms); go((t - t0) / TIME / X); } // by the clock: slow devices show the whole way, too
+    for (;;) { const t = await beat(), ms = t - a, warm = !t0; a = t; fn++; if (t - f0 > 500) { const f = 1000 * fn / (t - f0); $('beF').textContent = tr('{0} Bilder/s', f < 10 ? f.toFixed(1) : Math.round(f)); f0 = t; fn = 0; } /* twice a second, so that it can be read */ if (warm) hitch = Math.max(hitch, ms); else { F.push(ms); go((t - t0) / TIME / X); } // by the clock: slow devices show the whole way, too
       const v = picture(Math.min(.05, ms / 1000)); if (warm) { if (++n > (X < 1 ? 0 : 8) && t - s0 > 1500 * X) { t0 = t; clear(); G.forget(); } else if (n === 3) melt(.9); } else { v.forEach((q, i) => { sum[i] += q; }); if (t - t0 > TIME * X && F.length > (X < 1 ? 0 : 3)) break; } }
     grab(); // the next scene comes through this picture while it warms up
     if (gl.isContextLost()) throw new Error('Grafikkontext verloren');
@@ -76,7 +76,7 @@
       const q = LITE ? 0 : st.q, names = CMP ? ['Dorf', 'Schwenk'] : Object.keys(SCENE); pi = UPS ? PI0 : PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
       const label = t => LITE ? t('Sparmodus') : t(QN[q]) + (q === 2 && !fxOn ? t(' (ohne Effekte)') : ''); r.name = label(s => s); // the report stays German
       for (const p of names) { r.now = p; put(); $('beP').textContent = tr('{0} von {1}: Grafik {2}, {3}', ++n, names.length, label(tr), tr(p)); let c; do { hid = false; c = await cell(p); } while (hid); c[12] = Math.max(c[12], Math.round(ready)); ready = 0; r.cells.push(c); }
-      if (!CMP) { r.cmp = []; for (const p of ['Dorf', 'Nacht']) { r.now = 'Vergleich ' + p; put(); $('beP').textContent = tr('Vergleich: was bremst? {0}', tr(p)); await compare(p, c => { r.cmp.push(c); put(); }); } }
+      if (!CMP) { r.cmp = []; for (const p of ['Dorf', 'Nacht']) { r.now = 'Vergleich ' + p; put(); $('beF').textContent = ''; /* it does not follow the display here, so this would not be the rate of the game */ $('beP').textContent = tr('Vergleich: was bremst? {0}', tr(p)); await compare(p, c => { r.cmp.push(c); put(); }); } }
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);
     } catch (e) { r.err = e.message + ' bei ' + r.now; }
     return next(r);

@@ -40,6 +40,7 @@ before = pg.evaluate(SAVE)
 pg.click("#beGo")
 pg.wait_for_function("(document.getElementById('beP') || {}).textContent?.includes('Wald')", timeout=300000)
 check("no tips while measuring", pg.evaluate("$('tip').classList.contains('off') && !tipNow()"))
+fps = pg.inner_text("#beF"); check("pictures per second are shown while measuring", fps.endswith(" Bilder/s") and float(fps.split()[0]) > 0, fps)
 pg.screenshot(path=str(OUT / "bench_run.png"), timeout=180000)  # a frame takes seconds here without a graphics card
 text = report(pg); print(text)
 check("report names the version", ", Version lokal, " in text.split("\n")[0], text.split("\n")[0])
