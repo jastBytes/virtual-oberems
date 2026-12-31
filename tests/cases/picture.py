@@ -20,7 +20,13 @@ still, off, again, turn, turn_off = E("[TURN(1, 0), TURN(0, 0), TURN(1, 0), TURN
 info = [[round(v, 2) for v in q] for q in (still, off, turn, turn_off)]
 check("blur: turning blurs the surroundings", turn[0] < turn_off[0] * .8, info); check("blur: the player stays sharp", turn[1] > turn_off[1] * .85, info); check("blur: standing still is sharp", still[0] > off[0] * .95, info)
 check("blur: only what is right in front of the camera is soft, however far away the player is", E("(() => { const y = cam.position.y; cam.position.y += 60; lens(); const n = BLUR.near; cam.position.y = y; lens(); return n === 2 && BLUR.near > 0 && BLUR.near < 2; })()"))
+# Turning fast: the picture is drawn coarser, the blur hides it. Not when standing still, driving straight on, in the photo mode or without the blur, and it is back to full size at once
+low = E("""(() => { const L = [], t = (on, by) => { TURN(on, by, 3); L.push(BLUR.low); }; t(1, .05); t(1, 0); t(1, .05); step(1 / 60); paint(); L.push(BLUR.low); t(0, .05); delete S.blur; BLUR.coarse = false; t(1, .05); BLUR.coarse = true;
+  L.push(...[[0, 0, .3], [.3, 0, 0]].map(([x, y, z]) => { for (let i = 0; i < 3; i++) { cam.position.x += x * Math.cos(yaw) + z * Math.sin(yaw); cam.position.z += z * Math.cos(yaw) - x * Math.sin(yaw); paint(); } return BLUR.low; })); TURN(1, .05, 3); const n = fn; adapt(16); L.push(fn === n); freeze(); free.blur = 1; yaw += .1; freeStep(1 / 60); paint(); L.push(BLUR.low); freeEnd(); return L; })()""")
+check("coarser only while turning fast", low == [True, False, True, False, False, False, False, True, True, False], low)
 check("blur: switched off in the menu", E("$('selBl').value = '0', $('selBl').onchange({ target: $('selBl') }), paint(), !BLUR.on && JSON.parse(localStorage.getItem('emsbachtal')).blur === 0")); check("blur: on by itself", E("delete S.blur, save(), paint(), !!BLUR.on && R.getContext().getError() === 0"))
+
+cmp = page(320, 200, link="?coarse=0"); check("address for comparing: never coarser, a scene that turns, not behind the start screen", cmp.evaluate("!BLUR.coarse && !!FLIGHT.SCENE.Schwenk && !FLIGHT.list.includes('Schwenk')") and E("BLUR.coarse && !FLIGHT.SCENE.Schwenk")); cmp.context.close()
 
 # The eye gets used to the light: measured from the picture, dark places come up slowly, bright ones go down
 E("quality(1)")  # the finest shadows and effects are not needed any more
