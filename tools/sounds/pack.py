@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Builds game/sounds.bin from free recordings: downloads them into tools/sounds/raw, cuts, cleans and levels them. Usage: make sounds
 
+make sounds ONLY="burst rocket" builds only these and takes the others from the file that is there, so they stay as they are.
+
 Sources: Freesound by way of the data set FSD50K (f + number of the sound at freesound.org), iNaturalist (i + number of the sound, with its ending) and Wikimedia Commons (w + name of the file).
 Who recorded what stands in CREDITS.md, a new source has to be added there, in game/index.html, game/en.js and REUSE.toml. Needs ffmpeg, numpy and scipy.
 
@@ -46,6 +48,9 @@ SOUNDS = {
     "roar": (30, 4000, "L", ("f387924", 2, 10)),
     "hose": (150, 11000, "L", ("f340718", .75, 2.9)),
     "hiss": (200, 12000, "", ("f405754", .9, 2.5)),
+    "burst": (30, 9000, "", ("f336005", 0, 1), ("f336011", 0, 1.03), ("f336010", 0, 1.35)),
+    "rocket": (300, 12000, "", ("f140725", .08, 1.05), ("f349788", .35, 1.05)),  # one whistles, one hisses
+    "crackle": (300, 12000, "", ("f349804", 3.3, 5.2)),
     # animals and people
     "blackbird": (1300, 9500, "C", ("i127044.m4a", .4, 4.7), ("i127044.m4a", 7.2, 10.2)),
     "tit": (2500, 9500, "C", ("i162495.mp3", 9.5, 11.8), ("i943957.mp3", .2, 2.5)),
@@ -106,22 +111,26 @@ def level(x, db, top=.9):
     return np.where(np.abs(x) > k, np.sign(x) * (k + (top - k) * np.tanh((np.abs(x) - k) / (top - k))), x)
 
 
-def main(out):
-    RAW.mkdir(exist_ok=True)
-    with ThreadPoolExecutor(4) as p: src = dict(p.map(fetch, sorted({s[0] for v in SOUNDS.values() for s in v[3:]})))
+def main(out, *only):
+    RAW.mkdir(exist_ok=True); old = {}
+    if only:
+        b = pathlib.Path(out).read_bytes(); n = 4 + struct.unpack("<I", b[:4])[0]; old = {k: [(b[n + a:n + a + m], s) for a, m, s in v] for k, v in json.loads(b[4:n]).items() if k not in only}
+    with ThreadPoolExecutor(4) as p: src = dict(p.map(fetch, sorted({s[0] for k, v in SOUNDS.items() if k not in old for s in v[3:]})))
     head, body = {}, b""
     for name, (lo, hi, opt, *cuts) in SOUNDS.items():
         head[name] = []
+        for mp3, n in old.get(name, ()): head[name].append([len(body), len(mp3), n]); body += mp3
+        if name in old: continue
         for s, a, b, *turn in cuts:
             x = src[s]; x = sosfiltfilt(butter(4, [lo, min(hi, RATE * .49)], "band", fs=RATE, output="sos"), x)[int(a * RATE):int(b * RATE)]; r = n = 0
             if "C" in opt: x = clean(x)
             if "L" in opt: x, r = loop(x, "S" not in opt, *turn); n = len(x) / RATE; x = level(x, -20); x = np.concatenate([x, x[:int(.3 * RATE)]])
             else:
-                x = level(x, -16); i = int((.004 if name in ("door", "clunk", "bump", "crash", "note", "bell", "alarm") else .03) * RATE); o = min(len(x) // 3, int(RATE * (3 if name in ("bell", "thunder") else .15)))
+                x = level(x, -16); i = int((.004 if name in ("door", "clunk", "bump", "crash", "note", "bell", "alarm", "burst") else .03) * RATE); o = min(len(x) // 3, int(RATE * (3 if name in ("bell", "thunder") else .15)))
                 x[:i] *= np.linspace(0, 1, i); x[-o:] *= np.linspace(1, 0, o) ** 2
             mp3 = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "64k", "-map_metadata", "-1", "-f", "mp3", "-"], input=x.astype("<f4").tobytes(), capture_output=True, check=True).stdout
             head[name].append([len(body), len(mp3), round(n, 5)]); body += mp3; print(f"{name:10} {s:14} {len(x) / RATE:5.1f} s" + (f"  loop {n:.2f} s, fit {r:.2f}" if n else ""))
     h = json.dumps(head, separators=(",", ":")).encode(); h += b" " * (-len(h) % 4); pathlib.Path(out).write_bytes(struct.pack("<I", len(h)) + h + body); print(len(body) // 1024, "KB")
 
 
-if __name__ == "__main__": main(sys.argv[1])
+if __name__ == "__main__": main(*sys.argv[1:])
