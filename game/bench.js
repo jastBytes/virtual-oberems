@@ -3,7 +3,7 @@
 'use strict';
 { const K = 'emsbachtal-bench', { SCENE, TIME, set, go, grab, melt, clear } = FLIGHT, X = window.__bench || 1, now = () => performance.now(), frame = () => new Promise(requestAnimationFrame);
   // Comparing (?coarse=0 or 1): only the scene that turns and the same place without turning, picture after picture without waiting for the display, and each one is waited for (readPixels). Otherwise a fast device shows 60 pictures per second either way
-  // ?upscale=0 or 1: all scenes with the resolution a device starts with, because the finest one leaves nothing to upscale
+  // ?upscale=0 or 1: all scenes with a resolution that leaves something to upscale: the one phones start with, on desktops factor .6
   const UPS = /[?&]upscale=/.test(location.search), CMP = /[?&]coarse=/.test(location.search), port = new MessageChannel(), one = new Uint8Array(4), beat = CMP ? () => new Promise(ok => { port.port1.onmessage = () => ok(now()); port.port2.postMessage(0); }) : frame;
   let st = null; try { st = JSON.parse(sessionStorage.getItem(K)); } catch (e) {}
   const put = () => { try { sessionStorage.setItem(K, JSON.stringify(st)); return true; } catch (e) { return false; } }, quit = () => { sessionStorage.removeItem(K); location.reload(); };
@@ -19,12 +19,6 @@
     if (put()) location.reload(); else { st = null; $('beP').textContent = tr('Geht hier nicht: Der Browser erlaubt der Seite keinen Speicher.'); }
   };
 
-  // Time the graphics chip itself needs, where the browser tells it: one question at a time, the answer comes some pictures later
-  const chip = () => { const gl = R.getContext(), x = gl.getExtension('EXT_disjoint_timer_query_webgl2'), L = []; let q = null, open = false;
-    return { from() { if (!x || q) return; q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); open = true; }, to() { if (open) gl.endQuery(x.TIME_ELAPSED_EXT); open = false; },
-      read() { if (!q || open || !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return; const v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(x.GPU_DISJOINT_EXT) && v > 0) L.push(v); gl.deleteQuery(q); q = null; },
-      forget() { L.length = 0; }, end() { if (q) gl.deleteQuery(q); q = null; L.sort((a, b) => a - b); return L.length ? +L[L.length >> 1].toFixed(1) : 'keine Angabe'; } }; };
-
   async function cell(name) {
     await set(name); const gl = R.getContext(), F = [], sum = [0, 0, 0, 0], when = hhmm(); let a = await beat(), t0 = 0, n = 0, hitch = 0, f0 = a, fn = 0; const s0 = a, G = chip();
     const picture = dt => { go(); const c0 = now(); step(dt); hud(dt); const c1 = now(); R.info.reset(); R.shadowMap.needsUpdate = true; G.read(); G.from(); paint(); G.to(); if (CMP) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return [c1 - c0, now() - c1, R.info.render.calls, R.info.render.triangles / 1000]; };
@@ -39,13 +33,13 @@
 
   // What slows this device down? The same picture again and again, each time with one thing changed. Not held back by the display, and each picture is waited for (readPixels), so only the differences count
   async function compare(name, row) {
-    await set(name); clear(); const gl = R.getContext(), o = R.getPixelRatio(), v0 = vi, less = f => () => { R.setPixelRatio(o * f); size(); }, tick = () => new Promise(ok => { port.port1.onmessage = ok; port.port2.postMessage(0); });
-    const V = [['wie gemessen'], ['halb so viele Pixel', less(Math.SQRT1_2)], ['ein Sechzehntel der Pixel', less(.25)], ...ql && !LOWEND && fx ? [['ohne MSAA', () => fx.msaa(false)]] : [], ...ql ? [['Schatten in jedem Bild neu', () => {}, 1], ['kurze Sicht', () => { vi = VMIN; }]] : [], ['wie gemessen, noch einmal']];
+    await set(name); clear(); const gl = R.getContext(), o = R.getPixelRatio(), v0 = vi, k0 = FINER.k, less = f => () => { R.setPixelRatio(o * f); size(); }, tick = () => new Promise(ok => { port.port1.onmessage = ok; port.port2.postMessage(0); });
+    const V = [['wie gemessen'], ['halb so viele Pixel', less(Math.SQRT1_2)], ['ein Sechzehntel der Pixel', less(.25)], ...ql && !LOWEND && fx ? [['Szene mit Faktor 0,7 hochgerechnet', () => { FINER.k = .7; }], ['Szene mit Faktor 0,5 hochgerechnet', () => { FINER.k = .5; }], ['ohne MSAA', () => fx.msaa(false)]] : [], ...ql ? [['Schatten in jedem Bild neu', () => {}, 1], ['kurze Sicht', () => { vi = VMIN; }]] : [], ['wie gemessen, noch einmal']];
     for (const [what, on, stale] of V) { if (on) on(); const T = [], C = [], D = [], K3 = [], G = chip(); let n = 0, t0 = 0; const s0 = now();
       for (;;) { go(.5); step(1 / 60); if (stale) SH.stale = true; R.info.reset(); R.shadowMap.needsUpdate = true; const a = now(); G.read(); G.from(); paint(); G.to(); const b = now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); const c = now(); await tick();
         if (!t0) { if (++n >= (X < 1 ? 1 : 8) && c - s0 > 700 * X) { t0 = c; G.forget(); } continue; } T.push(c - a); C.push(b - a); D.push(R.info.render.calls); K3.push(R.info.render.triangles / 1000); if (c - t0 > 1000 * X && T.length > (X < 1 ? 0 : 5)) break; }
       if (gl.isContextLost()) throw new Error('Grafikkontext verloren'); G.read(); const mid = L => +L.sort((x, y) => x - y)[L.length >> 1].toFixed(1);
-      row([name, what, mid(T), mid(C), G.end(), mid(D), Math.round(mid(K3)), inner(), viewDist()]); vi = v0; if (fx) fx.msaa(true); R.setPixelRatio(o); size(); }
+      row([name, what, mid(T), mid(C), G.end(), mid(D), Math.round(mid(K3)), inner(), viewDist()]); vi = v0; FINER.k = k0; if (fx) fx.msaa(true); R.setPixelRatio(o); size(); }
   }
 
   async function device() {
@@ -73,7 +67,7 @@
       let hid = false; document.addEventListener('visibilitychange', () => { hid = true; }); const w = now(); while (now() - w < 1000 || !PHOTO.ok && now() - w < 15000) await frame(); // shaders and the ground picture come a little later
       const G = []; let a = await frame(); for (let i = 0; i < 30; i++) { const t = await frame(); G.push(t - a); a = t; } G.sort((x, y) => x - y); r.hz = Math.round(1000 / G[15]);
       endTitle(); playing = true; paused = false; live = false; $('ui').classList.remove('off'); $('ui').style.visibility = $('msg').style.visibility = 'hidden'; R.info.autoReset = false; S = { ...S, st: Object.fromEntries(STAMPS.map(s => [s.n, 1])), tips: TIPS.length, blur: 1 }; delete S.vd; // only in memory: no stamps are collected on the way and no tips shown, both would save this copy, the page reloads afterwards
-      const q = LITE ? 0 : st.q, names = CMP ? ['Dorf', 'Schwenk'] : Object.keys(SCENE); pi = UPS ? PI0 : PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
+      const q = LITE ? 0 : st.q, names = CMP ? ['Dorf', 'Schwenk'] : Object.keys(SCENE); pi = UPS ? touch ? PI0 : PR.indexOf(.6) : PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
       const label = t => LITE ? t('Sparmodus') : t(QN[q]) + (q === 2 && !fxOn ? t(' (ohne Effekte)') : ''); r.name = label(s => s); // the report stays German
       for (const p of names) { r.now = p; put(); $('beP').textContent = tr('{0} von {1}: Grafik {2}, {3}', ++n, names.length, label(tr), tr(p)); let c; do { hid = false; c = await cell(p); } while (hid); c[12] = Math.max(c[12], Math.round(ready)); ready = 0; r.cells.push(c); }
       if (!CMP) { r.cmp = []; for (const p of ['Dorf', 'Nacht']) { r.now = 'Vergleich ' + p; put(); $('beF').textContent = ''; /* it does not follow the display here, so this would not be the rate of the game */ $('beP').textContent = tr('Vergleich: was bremst? {0}', tr(p)); await compare(p, c => { r.cmp.push(c); put(); }); } }

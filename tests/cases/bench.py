@@ -50,9 +50,9 @@ check("measured with the widest view and the finest resolution", all(r[11] == "3
 check("numbers are plausible", all(float(v) > 0 for r in rows for v in r[2:6] + r[8:10]))
 check("chip time, slow pictures and inner size", all(r[13] in ("7", "keine Angabe") and 0 <= int(r[14]) <= 100 and r[15] == r[10] for r in rows), rows[0])
 cmp = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 8 and not l.startswith("Szene")]; dorf = {r[1]: r for r in cmp if r[0] == "Dorf"}
-check("what slows it down: every change in both scenes", len(cmp) == 14 and len(dorf) == 7 and all(float(r[2]) > 0 for r in cmp) and any(r[4] == "7" for r in cmp), cmp)
+check("what slows it down: every change in both scenes", len(cmp) == 18 and len(dorf) == 9 and all(float(r[2]) > 0 for r in cmp) and any(r[4] == "7" for r in cmp), cmp)
 size = lambda n: int(dorf[n][7].split("x")[0]) * int(dorf[n][7].split("x")[1]); full = size("wie gemessen")
-check("each change does what it says and is taken back", abs(size("halb so viele Pixel") / full - .5) < .02 and abs(size("ein Sechzehntel der Pixel") / full - 1 / 16) < .01 and int(dorf["Schatten in jedem Bild neu"][6]) > min(int(r[6]) for r in dorf.values() if r[8] == "320") and dorf["kurze Sicht"][8] == "130" and dorf["wie gemessen, noch einmal"][7:] == dorf["wie gemessen"][7:], dorf)
+check("each change does what it says and is taken back", abs(size("halb so viele Pixel") / full - .5) < .02 and abs(size("Szene mit Faktor 0,5 hochgerechnet") / full - .25) < .01 and abs(size("ein Sechzehntel der Pixel") / full - 1 / 16) < .01 and int(dorf["Schatten in jedem Bild neu"][6]) > min(int(r[6]) for r in dorf.values() if r[8] == "320") and dorf["kurze Sicht"][8] == "130" and dorf["wie gemessen, noch einmal"][7:] == dorf["wie gemessen"][7:], dorf)
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
 pg.screenshot(path=str(OUT / "bench_report.png"), timeout=180000)  # waits for the frames of the last flight, which are still being drawn

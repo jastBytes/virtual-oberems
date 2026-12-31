@@ -1,4 +1,4 @@
-# Upscaling over time (phones): the scene is drawn coarser than the canvas, and many pictures make it fine
+# Upscaling over time: the scene is drawn coarser than the canvas, and many pictures make it fine
 SIZE = "[FINER.k, $('gl').width / innerWidth, R.getPixelRatio()]"
 
 
@@ -29,7 +29,25 @@ got = E(f"(async () => {{ playing = true; freeze(); const L = []; await photo();
 got = E(f"(() => {{ pi = PI0; res(); const v = vi; fn = 0; let n = 0; while (FINER.on && n++ < 400) adapt(40); return [{SIZE}, vi === v, ql, calm]; }})()"); check("too slow: without upscaling first", got == [[1, 1, 1], True, 1, True], got)
 pg.context.close()
 
-# Phones have it by themselves, the address switches it off, desktops go without
+# Phones have it by themselves, the address switches it off
 pg = phone(""); got = pg.evaluate(SIZE); check("on by itself on phones", got == [.5, 2, 2], got); pg.context.close()
 pg = phone("?upscale=0"); got = pg.evaluate(SIZE); check("off with the address", got == [1, 1, 1], got); pg.context.close()
-pg = page(240, 120); check("not on desktops", pg.evaluate("!FINER.on && FINER.k === 1"))
+
+# Desktops: full resolution first. When it is too slow only the scene gets coarser, in the same canvas and the same memory, so the change does not stop the game
+pg = page(480, 240, full=True); E = pg.evaluate; E("tod = .42; [P.x, P.z] = [-48.5, 17.2]; P.y = surf(P.x, P.z); yaw = .5; sim(.3); quality(2); BLUR.coarse = false; 0")
+got = E(SIZE + ".concat(GU.uMs.value)"); E("draw()"); check("desktop: starts in full resolution", got[:3] == [1, 1, 1], got)
+got = E("""(() => { const g = R.getContext(), W = 480, H = 240, read = () => { const a = new Uint8Array(W * H * 4), o = new Float32Array(W * H); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, a); for (let i = 0; i < W * H; i++) o[i] = a[i * 4 + 1]; return o; }, one = () => { R.shadowMap.needsUpdate = true; paint(); },
+  shot = (i, n) => { pi = i; res(); fx.reset(); while (n--) one(); return read(); }, off = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return Math.sqrt(s / a.length); };
+  const full = shot(PI0, 16), ms = [GU.uMs.value], fine = shot(0, 32); ms.push(GU.uMs.value); one(); const next = read(), raw = (() => { fx.reset(); one(); return read(); })(); let n = 0; const P = WebGL2RenderingContext.prototype, F = ['texStorage2D', 'texImage2D', 'renderbufferStorage', 'renderbufferStorageMultisample'], O = F.map(f => P[f]); F.forEach((f, i) => { P[f] = function (...a) { n++; return O[i].apply(this, a); }; });
+  for (const i of [1, 2, 3, 0]) { pi = i; res(); one(); } F.forEach((f, i) => { P[f] = O[i]; }); const e = g.getError(); pi = PI0; res(); one(); return { raw: off(raw, full), fine: off(fine, full), calm: off(next, fine), ms, n, e }; })()""")
+check("desktop: many coarse pictures come closer to the full resolution than one", got["fine"] < got["raw"] * .85 and got["calm"] < got["fine"] * .5, got); check("desktop: no new memory at a change of the level", got["n"] == 0 and got["ms"] == [1, 0] and got["e"] == 0, got)
+# A graphics chip that needs a fixed time and some for each pixel of the scene, shown at 60 Hz: the automatic finds a level that holds and stays there
+RUN = """([fix, px, ms, told, frames]) => { quality(2); pi = pc = PI0; vi = vc = VD.length - 1; fn = 0; fa = 16; res(); GT.forget(); const L = [], n0 = GT.L; let last = pi; for (let i = 0; i < frames; i++) { const k = FINER.k, g = fix + px * k * k; if (told && i % 10 === 0) GT.L.push(g); adapt(Math.max(ms, g > 15.5 ? 25 + (g > 30) * 8 : 16.7)); if (pi !== last) L.push([i, PR[last = pi]]); } return { L, k: FINER.k, ql, view: vi - VD.length + 1 }; }"""
+for told in (1, 0):
+    n = "with" if told else "without"
+    got = E(RUN, [6, 18, 0, told, 6000]); check(f"{n} chip time: laptop finds its resolution and stays there", .5 <= got["k"] <= .85 and got["ql"] == 2 and got["view"] == 0 and len(got["L"]) <= (3 if told else 9), got)
+    got = E(RUN, [3, 6, 0, told, 3000]); check(f"{n} chip time: a fast one keeps everything", got["k"] == 1 and got["ql"] == 2 and got["view"] == 0 and not got["L"], got)
+got = E(RUN, [3, 4, 23, 1, 3000]); check("processor too slow: shorter view, not coarser", got["k"] == 1 and got["view"] < 0 and got["ql"] == 2, got)
+got = E("(() => { quality(2); fa = 16; fn = 100; const o = pi; adapt(150); adapt(150); for (let i = 0; i < 60; i++) adapt(16.7); return pi === o; })()"); check("two long pictures change nothing", got)
+pg.context.close()
+pg = page(480, 240, link="?upscale=0"); got = pg.evaluate(f"(() => {{ quality(1); pi = 2; res(); return {SIZE}; }})()"); check("desktop: off with the address, the canvas gets coarser", got[0] == 1 and abs(got[2] - .7) < .01, got)
