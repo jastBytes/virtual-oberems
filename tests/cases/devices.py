@@ -21,6 +21,7 @@ second("pR", (200, 300)); two = ph.evaluate("[__n, (camMode - __cam + 3) % 3, jy
 second("bM"); check("phone: the menu opens while walking", ph.evaluate("paused && !$('menu').classList.contains('off')")); fingers("End", a=thumb); check("phone: letting go in the menu stops", ph.evaluate("jx === 0 && jy === 0")); ph.evaluate("menu()")
 ph.tap("#pC"); ph.tap("#pC"); one = ph.evaluate("[__n.pC, camMode === __cam]"); check("phone: a single finger still counts once", one == [3, True], one)
 ph.wait_for_function("!document.getElementById('pre')"); check("phone: the loading model was there and is gone, no evening before the start", ph.evaluate("!TI && PRE.n > 5000"), ph.evaluate("PRE.n"))
+check("phone: the loading model is drawn by the graphics chip, otherwise PowerVR loses the graphics", ph.evaluate("PRE.soft") is False, ph.evaluate("PRE.soft"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 PACE = """(() => { const k = [pad, requestAnimationFrame, last, __hold, paused]; let D; pad = d => D.push(Math.round(d * 1e4) / 10); window.requestAnimationFrame = () => 0; window.__hold = 0; paused = true; // pad is asked in every picture, and paused saves drawing them
   const o = [60, 90, 120].map(hz => { D = []; last = 0; for (let i = 1; i <= hz; i++) loop(i * 1000 / hz); return [D.length, ...new Set(D)]; }); [pad, window.requestAnimationFrame, last, window.__hold, paused] = k; return o; })()"""

@@ -97,9 +97,11 @@ function frame() {
   g.drawImage(base, 0, 0); for (let i = head; i < front; i++) piece(g, V[i], pop(grown(V[i])), false); return !end || panes.length > 0;
 }
 
-let timer = 0, how; const tick = () => { if (how === 'still' && goal >= 1) return; const a = performance.now(); timer = frame() ? setTimeout(tick, Math.max(5, (how === 'slow' ? 250 : 16) - performance.now() + a)) : 0; }; // how: for the diagnosis, see diag.js
+let timer = 0; const tick = () => { const a = performance.now(); timer = frame() ? setTimeout(tick, Math.max(5, 16 - performance.now() + a)) : 0; };
 onmessage = ({ data: m }) => {
   if (m.goal) goal = Math.max(goal, m.goal);
-  if (m.data) { c = m.canvas; how = m.how; base = new OffscreenCanvas(1, 1); [g, B] = [c, base].map((e, i) => e.getContext('2d', { alpha: how === 'alpha' && !i, willReadFrequently: how !== 'gpu' || !!i })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage(items.length); }
+  if (m.data) { c = m.canvas; base = new OffscreenCanvas(1, 1);
+    // willReadFrequently keeps a canvas in main memory. Never for the one that is shown on phones: with it PowerVR chips in Chrome lose the graphics as soon as the game compiles its shaders (measured with a C-Series CXTP-48-1536, Chrome 159)
+    [g, B] = [!m.phone, true].map((soft, i) => [c, base][i].getContext('2d', { alpha: false, willReadFrequently: soft })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage([items.length, !!g.getContextAttributes().willReadFrequently]); }
   if (m.size) { fit(m.size); clearTimeout(timer); tick(); }
 };
