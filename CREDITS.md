@@ -92,6 +92,7 @@ Alle Geräusche in `game/sounds.bin` sind echte Aufnahmen, geschnitten, gefilter
 | Eigenes Auto und Verkehr: Motor bei drei Drehzahlen | [401552](https://freesound.org/s/401552/) (GiocoSound), [401555](https://freesound.org/s/401555/) (GiocoSound), [401551](https://freesound.org/s/401551/) (GiocoSound) |
 | Motor von Bus, Kipper und Löschfahrzeug; Traktor | [268526](https://freesound.org/s/268526/) (Filmscore), [162188](https://freesound.org/s/162188/) (tsidilin) |
 | Reifen auf Asphalt; auf Schotter und Wiese | [280204](https://freesound.org/s/280204/) (memuse), [97605](https://freesound.org/s/97605/) (cognito perceptu) |
+| Quietschende Reifen | [178889](https://freesound.org/s/178889/) (martian) |
 | Hupe; Autotür | [164626](https://freesound.org/s/164626/) (Adam_N), [173009](https://freesound.org/s/173009/) (ninebilly), [387981](https://freesound.org/s/387981/) (DCPoke) |
 | Rempler; Aufprall; Haube und Seil des Segelflugzeugs | [332058](https://freesound.org/s/332058/) (qubodup), [346299](https://freesound.org/s/346299/) (PauliusI), [50697](https://freesound.org/s/50697/) (RutgerMuller) |
 | Verkehrsflugzeuge | [251962](https://freesound.org/s/251962/) (cliftonmcarlson) |

@@ -66,7 +66,7 @@ function makeFire(scene, late, LF10) {
   const api = { homes, spots, get open() { return open; }, get stage() { return stage; }, get dead() { return dead; }, get total() { return total; }, get house() { return house; }, get siren() { return sir; }, get wet() { return water; }, inside, loc, at,
     // the hose is in the hand: on foot, near the fire, with the engine close by
     get hose() { return !!cur && cur.fire && stage === 1 && !ride && Math.hypot(LF10.x - house.x, LF10.z - house.z) < 60 && Math.hypot(P.x - LF10.x, P.z - LF10.z) < 62; },
-    toggle() { sir = (sir + 1) % 3; say(tr(['Blaulicht aus', 'Blaulicht und Sirene an', 'Nur Blaulicht'][sir]), 1.6); }, label: () => tr(['Sirene', 'Leise', 'Aus'][sir]),
+    toggle() { sir = (sir + 1) % 3; say(tr(['Blaulicht aus', 'Blaulicht und Sirene an', 'Nur Blaulicht'][sir]), 1.6); }, label: () => [['siren', 'mute', 'off'][sir], tr(['Sirene', 'Leise', 'Aus'][sir])] /* icon and name of the button on the phone: what it does next */,
     begin(h) { if (!inside(loc(LF10))) resetV(LF10); ignite(h || homes[Math.floor(Math.random() * homes.length)]); sfx('alarm', .3); say(tr('Alarm! Es brennt in der Straße „{0}“. Das Tor geht auf, steig ins Löschfahrzeug.', house.n), 7); },
     stop(ok) { stage = 0; if (!ok) { spots.length = 0; house = null; total = dead = 0; } else white = 1; },
     tgt() { return ride === LF10 || Math.hypot(LF10.x - house.x, LF10.z - house.z) < 60 ? { x: house.dx, z: house.dz, y: 0 } : LF10; },

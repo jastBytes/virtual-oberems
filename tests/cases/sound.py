@@ -26,6 +26,11 @@ g = drive("ride = VEH.find(v => v.t === 'tractor'); 0"); check("tractor sounds l
 g = drive("ride = VEH.find(v => v.t === 'truck'); 0"); check("tipper is a diesel", g["diesel"] > .05 and g["idle"] < .03, g)
 g = drive("ride = LF10; 0"); check("fire engine is a diesel", g["diesel"] > .05 and g["tractor"] < .03, g)
 E("window.EV = VEH.find(v => v.ev)"); g = drive("ride = EV; ride.v = 12; 0"); check("electric car: only the tyres", g["tyre"] + g["gravel"] > .01 and all(g[k] < .02 for k in ("idle", "mid", "high", "diesel", "tractor")), g)
+E("window.road = (() => { for (const r of ROADS) if (r.k !== 'p') for (const p of resample(r.p, 4)) if (!collide({ x: p[0], z: p[1] }, 6)) return p; })(); window.slide = s => { ride = VEH[0]; for (let i = 0; i < 9; i++) { [ride.x, ride.z] = road; ride.v = 12; key.Space = s; step(1 / 30); } key.Space = 0; }; 0")
+def skid(s):
+    for _ in range(6): E(f"slide({s})"); pg.wait_for_timeout(60)
+    return E("gains().skid")
+a, b = skid(1), skid(0); check("sliding tyres squeal, rolling ones do not", a > .05 and b < .02, [a, b])
 E("ride = null; P.g.visible = true; for (const v of VEH) resetV(v)")
 # In the traffic too: the same car once with and once without an engine
 r = E("""(() => { const n = NPC.find(n => n.g.ev), c = CARS[0], real = c.mid.g.gain.setTargetAtTime; for (const o of CARS) o.of = null; const p = [n.x, n.z, n.v]; for (const o of NPC) if (o !== n) o.x += 1e5; n.v = 10; n.x = camP.x + 8; n.z = camP.z; n.g.position.y = camP.y; const vol = {}; for (const k of ['mid', 'tyre']) c[k].g.gain.setTargetAtTime = function (v, ...q) { vol[k] = v; return real.call(this, v, ...q); };

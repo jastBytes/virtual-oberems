@@ -8,6 +8,8 @@
 
 Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütten, Taunus) spielt. Gelände, Häuser, Straßen und Bäume stammen aus öffentlichen Geodaten.
 
+**📷 Fotos gesucht:** Hilf mit, Häuser, Bänke und Plätze genauer nachzubauen, und [schick Fotos aus Oberems per Mail](#fotos-schicken).
+
 *A 3D open-world browser game set in the real German village of Oberems, built from open geodata. No build step, no server code, no tracking (it asks one service for the weather, see the privacy note in the game). The game is in German and English: it follows the language of your browser, and you can change it in the menu under Settings (“Einstellungen”). Code and developer docs are English.*
 
 ![Startbild: die Hauptstraße in einer Regennacht](docs/images/title.jpg)
@@ -98,7 +100,7 @@ Dann <http://localhost:8000> öffnen.
 |---|---|
 | Maus | Umsehen |
 | W A S D | Bewegen, Lenken |
-| Umschalt / Leertaste | Rennen / Springen, Bremsen |
+| Umschalt / Leertaste | Rennen / Springen, Bremsen, in der Kurve driften |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
 | C / H | Kamera (nah, weit, aus den Augen) / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
 | Leertaste oder Maustaste halten | Mit dem Feuerwehrschlauch löschen |
@@ -110,7 +112,7 @@ Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreise
 
 Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch:
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm: Auge = Kamera, Sprechblase oder Horn = rufen und hupen, Pfeil = springen (im Auto bremsen), Hand = Aktion. Ein Gamepad geht auch:
 
 | Gamepad | Im Spiel | Im Fotomodus |
 |---|---|---|
@@ -153,11 +155,22 @@ make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 
 ## Bekannte Grenzen
 
-- Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht.
+- Fenster, Türen und Farben der meisten Häuser sind erfunden. An der Durchgangsstraße (Frankfurter Straße, Hauptstraße) folgen Farben und Materialien einer Aufnahme vom Dezember 2026, die genaue Lage der Fenster nicht. Mit [deinen Fotos](#fotos-schicken) wird es genauer.
 - An engen Stellen ist die Straße schmaler gezeichnet, zum Beispiel in der Friedhofstraße.
 - Der Busfahrplan hat den Stand vom Dezember 2026, mit eigenen Zeiten für Samstage und für Sonn- und Feiertage. Werktags gelten die Zeiten eines Schultags, in den Ferien weichen sie ab. Es fahren höchstens zwei Busse gleichzeitig.
 - Die Flugzeuge sind keine echten Flüge. Der Realität entspricht, dass in Frankfurt meist nach Westen gestartet und gelandet wird, bei Ostwind umgekehrt, und dass von 23 bis 5 Uhr Nachtruhe herrscht. Wege, Höhen und Zeiten über Oberems sind angenommen, und die Flugzeuge sind größer gezeichnet, als du sie in echt sehen würdest.
 - Die automatischen Tests laufen nur mit Software-Grafik, nicht auf echten Grafikkarten und Handys.
+
+## Fotos schicken
+
+Du kennst Oberems oder wohnst dort? Hilf mit, das Dorf genauer nachzubauen: Schick Fotos von Häusern, Bänken, Plätzen und anderen Dingen an **[virtual-oberems@jast-bytes.de](mailto:virtual-oberems@jast-bytes.de?subject=Fotos%20aus%20Oberems)**. Mit Hilfe von KI werden sie im Spiel nachgebaut.
+
+- **Hilfreich:** selbst aufgenommen, in voller Größe, von vorn und schräg von der Seite. Schreib dazu, wo das ist, falls möglich mit der genauen Adresse, und ungefähr, wann das Foto entstanden ist.
+- **Bitte nicht:** Personen, Kennzeichen, Bilder aus Google Maps oder Street View. Privathäuser nur, wenn es dein eigenes ist oder die Bewohner einverstanden sind.
+- **Was mit den Fotos passiert:** Sie dienen nur als Vorlage und werden dafür von einem KI-Dienst ausgewertet. Sie werden nicht veröffentlicht. Mail und Fotos werden nach dem Nachbauen gelöscht.
+- **Auf Wunsch wirst du genannt:** Schreib dazu, mit welchem Namen oder Spitznamen du in den Quellen stehen möchtest. Ohne Wunsch bleibst du ungenannt. Die Quellen sind öffentlich, im Spiel und auf GitHub.
+
+Im Spiel findest du den Aufruf auf dem Startbildschirm und im Menü unter Hilfe, beide Male als „Fotos schicken“.
 
 ## Fehler melden und mitmachen
 
@@ -165,7 +178,7 @@ Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? Am einfach
 
 Du kannst den Fehler auch [direkt bei GitHub melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen dich durch die nötigen Angaben. Am meisten helfen:
 
-1. **Ein Bild:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
+1. **Ein Bild:** Taste F oder der Knopf mit dem Fotoapparat, dann auslösen. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
 2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
 4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“. Beide haben am Ende den Knopf „An GitHub melden“.

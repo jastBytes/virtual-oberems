@@ -28,6 +28,7 @@ guide = E("(() => { FIRE.stop(); cur = MIS[6]; FIRE.begin(FIRE.homes[0]); sim(.1
 E("setWx('regen'); menu()")
 for t in ("mMap", "mMis", "mSet", "mHelp"):
     pg.click(f"[data-t={t}]"); left = E(LEFT); check(f"no German text left: {t}", left == [], left); pg.screenshot(path=str(OUT / f"lang_{t}.png"))
+pg.click("#bSend2"); left = E(LEFT); check("no German text left: call for photos", left == [] and "subject=Photos%20of%20Oberems&body=Exact%20address" in E("$('seA').href"), left); pg.screenshot(path=str(OUT / "lang_send.png")); pg.click("#seX")
 
 # Report of a bug: the page is English, what goes into the German form is German
 E("window.open = u => { window.OPENED = u; }; 0"); pg.click("#bRep"); pg.wait_for_selector("#rep:not(.off)", timeout=30000); left = E(LEFT); check("no German text left: report", left == [], left); pg.screenshot(path=str(OUT / "lang_report.png")); pg.click("#reG")

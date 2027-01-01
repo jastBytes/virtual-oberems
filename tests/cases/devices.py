@@ -2,15 +2,26 @@
 ph = page(390, 780, phone=True, full=True)
 IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.height >= 40 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })"
 for w, h in ((320, 568), (780, 360), (390, 780)):
-    ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bCred'].every({IN})"))
+    ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bSend', 'bCred'].every({IN})"))
     ph.tap("#bSet"); ph.screenshot(path=str(OUT / f"start_settings_{w}.png")); check(f"start screen {w}x{h}: settings fit", ph.evaluate(f"{IN}('bGo') && $('mSet').scrollWidth <= $('mSet').clientWidth && $('mSet').clientHeight > 200")); ph.tap("#bGo")
+    ph.tap("#bSend"); ph.screenshot(path=str(OUT / f"send_{w}.png")); ph.evaluate("$('seX').scrollIntoView()"); check(f"start screen {w}x{h}: call for photos fits", ph.evaluate(f"['seX', 'seC', 'seG'].every({IN}) && $('send').firstElementChild.scrollWidth <= $('send').firstElementChild.clientWidth")); ph.tap("#seX")
 for new in (True, False):
     ph.set_viewport_size({"width": 568, "height": 320}); low = ph.evaluate("n => { $('sNew').classList.toggle('off', !n); return [$('start').querySelector('small').getBoundingClientRect().bottom, innerHeight]; }", new); check(f"phone 568x320: the sources are in sight, new version: {new}", low[0] <= low[1], low)
 ph.set_viewport_size({"width": 390, "height": 780})
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
-check("phone: neither loading model nor evening before the start", ph.evaluate("!TI && !document.getElementById('pre') || !TI && PRE.n === 0"))
+# A second finger gets no click from the browser: the buttons have to work with a thumb on the stick, once for each touch
+cdp = ph.context.new_cdp_session(ph); mid = lambda i: ph.evaluate("i => { const r = $(i).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", i)
+fingers = lambda t, **q: cdp.send("Input.dispatchTouchEvent", {"type": "touch" + t, "touchPoints": [{"x": q[k][0], "y": q[k][1], "id": "ab".index(k)} for k in q]})  # a = thumb, b = second finger. End wants those that are lifted
+def second(i, to=None): at = mid(i); fingers("Start", a=thumb, b=at); to and fingers("Move", a=thumb, b=to); fingers("End", b=to or at); ph.wait_for_timeout(60)
+x, y = mid("stick"); thumb = (x, y - 40); ph.evaluate("window.__n = {}; for (const i of ['pC', 'pR', 'pE', 'bF']) $(i).addEventListener('click', () => { __n[i] = (__n[i] || 0) + 1; }); window.__cam = camMode"); fingers("Start", a=thumb)
+for i in ("pC", "pR", "pE"): second(i)
+second("pR", (200, 300)); two = ph.evaluate("[__n, (camMode - __cam + 3) % 3, jy > .8]"); check("phone: camera, horn and action work while walking, not when the finger slides off", two == [{"pC": 1, "pR": 1, "pE": 1}, 1, True], two)
+second("bM"); check("phone: the menu opens while walking", ph.evaluate("paused && !$('menu').classList.contains('off')")); fingers("End", a=thumb); check("phone: letting go in the menu stops", ph.evaluate("jx === 0 && jy === 0")); ph.evaluate("menu()")
+ph.tap("#pC"); ph.tap("#pC"); one = ph.evaluate("[__n.pC, camMode === __cam]"); check("phone: a single finger still counts once", one == [3, True], one)
+ph.wait_for_function("!document.getElementById('pre')"); check("phone: the loading model was there and is gone, no evening before the start", ph.evaluate("!TI && PRE.n > 5000"), ph.evaluate("PRE.n"))
+check("phone: the loading model is drawn by the graphics chip, otherwise PowerVR loses the graphics", ph.evaluate("PRE.soft") is False, ph.evaluate("PRE.soft"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 PACE = """(() => { const k = [pad, requestAnimationFrame, last, __hold, paused]; let D; pad = d => D.push(Math.round(d * 1e4) / 10); window.requestAnimationFrame = () => 0; window.__hold = 0; paused = true; // pad is asked in every picture, and paused saves drawing them
   const o = [60, 90, 120].map(hz => { D = []; last = 0; for (let i = 1; i <= hz; i++) loop(i * 1000 / hz); return [D.length, ...new Set(D)]; }); [pad, window.requestAnimationFrame, last, window.__hold, paused] = k; return o; })()"""
@@ -99,7 +110,7 @@ ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod
 check("phone: economy mode", ph.evaluate("touch && LITE"))
 check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
-reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
+reload(lambda: ph.reload()); check("phone: mode is kept, without the loading model", ph.evaluate("LITE && PRE.n === 0"))
 ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))

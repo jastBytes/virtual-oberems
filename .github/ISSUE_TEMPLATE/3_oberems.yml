@@ -9,7 +9,7 @@ body:
         Ortskenntnis ist Gold wert, danke! Zwei Dinge vorweg:
 
         - Fenster, Türen und Farben der meisten Häuser sind **erfunden**, das ist Absicht und kein Fehler. Mehr unter [Bekannte Grenzen](https://github.com/jastBytes/virtual-oberems#bekannte-grenzen).
-        - Diese Meldung ist öffentlich. Bitte **keine Namen von Bewohnern und keine Fotos von Privathäusern**. Eine Beschreibung in Worten reicht.
+        - Diese Meldung ist öffentlich. Bitte **keine Namen von Bewohnern und keine Fotos von Privathäusern**. Eine Beschreibung in Worten reicht. Fotos kannst du [per Mail schicken](https://github.com/jastBytes/virtual-oberems#fotos-schicken).
   - type: textarea
     id: where
     attributes:

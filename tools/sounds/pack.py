@@ -18,7 +18,7 @@ from scipy.signal import butter, istft, sosfiltfilt, stft
 HERE = pathlib.Path(__file__).parent; RAW = HERE / "raw"; RATE = 32000
 FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{}/{}.wav"
 COMMONS = {"wWWS-Fireenginesiren.ogg": "https://upload.wikimedia.org/wikipedia/commons/4/47/WWS_Fireenginesiren.ogg", "wDe-hallo.ogg": "https://upload.wikimedia.org/wikipedia/commons/8/87/De-hallo.ogg"}
-EVAL = {"f97605", "f276279", "f240476"}  # these are in the second part of FSD50K
+EVAL = {"f97605", "f178889", "f276279", "f240476"}  # these are in the second part of FSD50K
 
 # name: (from Hz, to Hz, options, (source, from s, to s), ...). Options: L = loop, C = clean the background noise, S = keep the course of the loudness in a loop. A fourth number is the length of the loop, for a rhythm that must not stumble
 SOUNDS = {
@@ -30,6 +30,7 @@ SOUNDS = {
     "tractor": (20, 5000, "L", ("f162188", .6, 5.8)),
     "tyre": (60, 8000, "L", ("f280204", 6, 12)),
     "gravel": (60, 10000, "L", ("f97605", 9, 15)),
+    "skid": (350, 9000, "L", ("f178889", 4.55, 6.15)),
     "horn": (100, 9000, "", ("f164626", .78, 1.6)),
     "siren": (250, 8000, "LS", ("wWWS-Fireenginesiren.ogg", 19, 22.6, 3.2)),
     "door": (30, 10000, "", ("f173009", .25, .8), ("f387981", 2.3, 2.7)),

@@ -14,7 +14,7 @@ Recurring tasks are in the `Makefile`, `make` lists them. Use it instead of typi
 make play                          # play at http://localhost:8000
 make check                         # before every commit: syntax, names (TypeScript as a checker only), translation, licences
 make test                          # all browser tests, two at a time (JOBS=2), installs what they need into .venv
-make test CASES="start sky"        # start picture blur upscale night devices loading sound flights bench bench_phone bench_views sky fireworks traffic roads missions models cars view views people readme diag photo photo_views address lang hud gamepad
+make test CASES="start sky"        # start picture blur upscale night devices loading sound flights bench bench_phone bench_views sky fireworks traffic roads missions models cars drive view views people readme diag photo photo_views address lang hud gamepad
 make test CHROME=/path/to/chrome   # use an installed Chrome
 make view X=-203 Z=-1              # pictures of one place, desktop and phone: tests/out/view_*.jpg. Optional LX LZ (look at), EYE, TOD, SEASON
 ```
@@ -22,7 +22,7 @@ make view X=-203 Z=-1              # pictures of one place, desktop and phone: t
 ## Conventions
 
 - Code, comments, identifiers and commit messages are in English. Everything the player reads is written in German and goes through `tr('…')` (texts in `index.html` are found by themselves); its English version stands in `game/en.js` under the German text. Join sentences with `{0}`, not with `+`. Names that are also keys, such as stamps in the save, are translated only where they are shown. Painted signs and names of streets, fields and hills stay German. `make lang` and the `lang` test find what is missing.
-- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, cars, world, far, houses, gfx, fields, fx, places, stars, bus, sound, ambient, birds, wild, planes, weather, fire, fireworks, game, flights, bench`. Do not add modules, a bundler or a framework without asking. Files loaded by hand (`new Image`, `fetch`, `Worker`) go through `ver()`, which adds the checksum on the published page (`tools/stamp.py`); `TextureLoader` does it by itself. Three exceptions: `en.js` is loaded first, only for English, `preview.js` is a worker of its own, started by the loader, and `diag.js` is loaded before the rest, only with `?diagnose`.
+- Files are classic scripts that share one global scope, loaded in the order listed at the end of `game/index.html`: `season, real, models, cars, world, far, houses, gfx, fields, fx, places, stars, bus, sound, ambient, birds, wild, planes, weather, fire, fireworks, skid, game, flights, bench`. Do not add modules, a bundler or a framework without asking. Files loaded by hand (`new Image`, `fetch`, `Worker`) go through `ver()`, which adds the checksum on the published page (`tools/stamp.py`); `TextureLoader` does it by itself. Three exceptions: `en.js` is loaded first, only for English, `preview.js` is a worker of its own, started by the loader, and `diag.js` is loaded before the rest, only with `?diagnose`.
 - The style is compact, long lines are normal. Match the file you are in and keep diffs small. Do not reformat files.
 - The page must not request anything from other hosts, with one exception: `api.brightsky.dev` for the real weather (`weather.js`). Every test checks this. Whatever is asked there has to be named under „Datenschutz“ in `game/index.html` (`#credits`) and „Privacy“ in `game/en.js`, and the game must work without an answer. Fonts and libraries are in the repo.
 - Player state lives in `localStorage` under `emsbachtal` (the former name of the game, do not rename it). Old saves must keep working. Reads and writes stay in try/catch.
@@ -37,7 +37,7 @@ make view X=-203 Z=-1              # pictures of one place, desktop and phone: t
 
 ## Building from photos
 
-Pictures sent by the user are for measuring, not for guessing sizes by eye. Only use pictures the user supplied or that are freely licensed (see below), and never commit them or crops of them.
+Pictures sent by the user are for measuring, not for guessing sizes by eye. Only use pictures the user supplied or that are freely licensed (see below), and never commit them or crops of them. Photos that people mailed after the call in the game and the README (`#send` in `game/index.html`) count as supplied once the user passes them on. The call promises that they are only used as a reference and deleted after rebuilding: keep no copies, and name the source in `CREDITS.md` as „nach zugesandten Fotos“. Senders are named only if the user says that they asked for it, with the name they chose, all together under „Danke für Fotos“ in `CREDITS.md`, `#credits` and `EN_CREDITS` (add it with the first name), never next to a house or an address.
 
 1. **Look at all pictures first** and work out for each where the camera stands and which wall it shows. A wall that runs towards the camera has slanting edges, one that faces it has level ones. This decides whether a part continues a wall or stands at a right angle to it. If it stays unclear, or the picture contradicts what is built, ask before moving anything.
 2. **Work with the files at full size.** The preview in the chat is scaled down, so its pixel positions do not fit the file. Draw a grid with pixel numbers over a crop and read the points from that.
@@ -68,7 +68,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 - Every new source goes into three places: `CREDITS.md`, the credits page in both languages (`#credits` in `game/index.html`, `EN_CREDITS` in `game/en.js`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
 - `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the recordings are CC0 but for the siren (CC BY 4.0) and the hello (CC BY-SA 4.0); the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
 - Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
-- No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
+- No photos of real houses, no names of residents (but for senders of photos who asked to be named, see above). Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
 - Say what is invented. Do not present guesses as facts (bus times, facades).
 
 ## Definition of done
