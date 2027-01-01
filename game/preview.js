@@ -100,6 +100,8 @@ function frame() {
 let timer = 0; const tick = () => { const a = performance.now(); timer = frame() ? setTimeout(tick, Math.max(5, 16 - performance.now() + a)) : 0; };
 onmessage = ({ data: m }) => {
   if (m.goal) goal = Math.max(goal, m.goal);
-  if (m.data) { c = m.canvas; base = new OffscreenCanvas(1, 1); [g, B] = [c, base].map(e => e.getContext('2d', { alpha: false, willReadFrequently: true })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage(items.length); }
+  if (m.data) { c = m.canvas; base = new OffscreenCanvas(1, 1);
+    // willReadFrequently keeps a canvas in main memory. Never for the one that is shown on phones: with it PowerVR chips in Chrome lose the graphics as soon as the game compiles its shaders (measured with a C-Series CXTP-48-1536, Chrome 159)
+    [g, B] = [!m.phone, true].map((soft, i) => [c, base][i].getContext('2d', { alpha: false, willReadFrequently: soft })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage([items.length, !!g.getContextAttributes().willReadFrequently]); }
   if (m.size) { fit(m.size); clearTimeout(timer); tick(); }
 };

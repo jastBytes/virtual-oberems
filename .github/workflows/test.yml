@@ -30,7 +30,8 @@ jobs:
         include:
           - { name: start, cases: start hud }
           - { name: picture, cases: picture sound gamepad }
-          - { name: blur, cases: blur upscale }
+          - { name: blur, cases: blur }
+          - { name: upscale, cases: upscale }
           - { name: night, cases: night diag }
           - { name: devices, cases: devices drive }
           - { name: loading, cases: loading }

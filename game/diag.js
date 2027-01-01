@@ -1,5 +1,5 @@
 // Diagnosis for devices that lose the graphics while the game starts. Opened with ?diagnose, loaded by index.html before the rest of the game.
-// A Pixel 11 Pro XL (PowerVR, Android 17) lost them in the normal mode right after loading, but held 60 fps in the benchmark, which skips the loading model and the evening title. Phones go without both until the cause is known.
+// A Pixel 11 Pro XL (PowerVR, Android 17) lost them in the normal mode right after loading, but held 60 fps in the benchmark, which skips the loading model and the evening title. On a phone with such a chip the report named the loading model: see getContext in preview.js.
 // Each load adds one step to those that went well. A step that loses the graphics is noted and left out from then on. The state is in sessionStorage, the save of the player stays as it is, nothing is sent.
 'use strict';
 { const K = 'emsbachtal-diag', NAME = { lite: 'Sparmodus', norm: 'normaler Modus, mittags', max: 'Grafik maximal', pre: 'Dorfmodell beim Laden', dusk: 'Abend mit Laternen', wet: 'nasse Straße am Abend' };
@@ -19,7 +19,7 @@
   else { const on = steps.slice(0, st.i + 1).filter(k => !st.bad.includes(k)); start.has = k => on.includes(k); start.q = on.includes('max') ? 2 : 1; st.at = 1; put(); addEventListener('pagehide', () => { if (!over) { st.at = 0; put(); } }); // left on purpose: the step is made again
     text.textContent = tr('Schritt {0} von {1}: {2}. Bitte Bildschirm anlassen, die Seite lädt mehrmals neu.', st.i + 1, steps.length, tr(NAME[steps[st.i]]));
     const err = console.error; console.error = (...a) => { if (errs.length < 3) errs.push(a.map(String).join(' ').slice(0, 300)); err(...a); }; let ready = 0;
-    addEventListener('webglcontextlost', e => { e.stopPropagation(); e.preventDefault(); next(0, 'Grafik verloren nach ' + sec() + (ready ? ', im Spiel' : ', beim Laden') + (e.statusMessage ? ', ' + e.statusMessage : '')); }, true);
+    addEventListener('webglcontextlost', e => { e.stopPropagation(); e.preventDefault(); next(0, 'Grafik verloren nach ' + sec() + (ready ? ', im Spiel' : ', bei „' + document.getElementById('go').textContent + '“') + (e.statusMessage ? ', ' + e.statusMessage : '')); }, true);
     start.ready = () => { ready = 1; setTimeout(() => next(1, 'geladen nach ' + sec()), SEC * 1000); };
     // the browser may refuse graphics for a while after a loss: try the same step again later
     start.fail = e => { if (over) return; if (st.wait++ < 5) { st.at = 0; put(); text.textContent = tr('Der Browser gibt die Grafik gerade nicht frei. Neuer Versuch in 30 Sekunden …'); setTimeout(() => location.reload(), 3e4); } else next(0, 'startet nicht: ' + e.message); }; } }
