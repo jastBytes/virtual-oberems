@@ -10,7 +10,7 @@ ph.set_viewport_size({"width": 390, "height": 780})
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
-check("phone: neither loading model nor evening before the start", ph.evaluate("!TI && !document.getElementById('pre') || !TI && PRE.n === 0"))
+ph.wait_for_function("!document.getElementById('pre')"); check("phone: the loading model was there and is gone, no evening before the start", ph.evaluate("!TI && PRE.n > 5000"), ph.evaluate("PRE.n"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 PACE = """(() => { const k = [pad, requestAnimationFrame, last, __hold, paused]; let D; pad = d => D.push(Math.round(d * 1e4) / 10); window.requestAnimationFrame = () => 0; window.__hold = 0; paused = true; // pad is asked in every picture, and paused saves drawing them
   const o = [60, 90, 120].map(hz => { D = []; last = 0; for (let i = 1; i <= hz; i++) loop(i * 1000 / hz); return [D.length, ...new Set(D)]; }); [pad, window.requestAnimationFrame, last, window.__hold, paused] = k; return o; })()"""
@@ -99,7 +99,7 @@ ph.evaluate(HELPERS); ph.evaluate("live=false"); ph.tap("#go"); ph.evaluate("tod
 check("phone: economy mode", ph.evaluate("touch && LITE"))
 check("phone: triangle budget in economy mode", ph.evaluate("R.info.render.triangles") < 600000, round(ph.evaluate("R.info.render.triangles")))
 ph.screenshot(path=str(OUT / "phone.png"))
-reload(lambda: ph.reload()); check("phone: mode is kept", ph.evaluate("LITE"))
+reload(lambda: ph.reload()); check("phone: mode is kept, without the loading model", ph.evaluate("LITE && PRE.n === 0"))
 ph.evaluate("S.lite = 0; save()"); reload(lambda: ph.reload())
 ph.evaluate("removeEventListener('pagehide', LOOKOK); localStorage.setItem('emsbachtal-try', '1')")
 reload(lambda: ph.reload()); check("phone: economy mode after a failed start", ph.evaluate("LITE && S.lite === 1 && localStorage.getItem('emsbachtal-try') === null"), ph.evaluate("$('qT').textContent"))
