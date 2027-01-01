@@ -20,4 +20,4 @@ body:
     id: more
     attributes:
       label: Ort, Skizzen, Quellen
-      description: Gehört die Idee zu einer Stelle im Dorf? Bilder und Daten nur, wenn sie frei verwendbar sind, mit Link und Lizenz. Bitte nichts aus Google Maps, Google Earth oder Street View, keine Fotos von Privathäusern und keine Namen von Bewohnern.
+      description: Gehört die Idee zu einer Stelle im Dorf? Bilder und Daten nur, wenn sie frei verwendbar sind, mit Link und Lizenz. Bitte nichts aus Google Maps, Google Earth oder Street View, keine Fotos von Privathäusern und keine Namen von Bewohnern. Eigene Fotos aus Oberems kannst du [per Mail schicken](https://github.com/jastBytes/virtual-oberems#fotos-schicken).

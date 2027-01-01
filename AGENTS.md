@@ -37,7 +37,7 @@ make view X=-203 Z=-1              # pictures of one place, desktop and phone: t
 
 ## Building from photos
 
-Pictures sent by the user are for measuring, not for guessing sizes by eye. Only use pictures the user supplied or that are freely licensed (see below), and never commit them or crops of them.
+Pictures sent by the user are for measuring, not for guessing sizes by eye. Only use pictures the user supplied or that are freely licensed (see below), and never commit them or crops of them. Photos that people mailed after the call in the game and the README (`#send` in `game/index.html`) count as supplied once the user passes them on. The call promises that they are only used as a reference and deleted after rebuilding: keep no copies, and name the source in `CREDITS.md` as „nach zugesandten Fotos“. Senders are named only if the user says that they asked for it, with the name they chose, all together under „Danke für Fotos“ in `CREDITS.md`, `#credits` and `EN_CREDITS` (add it with the first name), never next to a house or an address.
 
 1. **Look at all pictures first** and work out for each where the camera stands and which wall it shows. A wall that runs towards the camera has slanting edges, one that faces it has level ones. This decides whether a part continues a wall or stands at a right angle to it. If it stays unclear, or the picture contradicts what is built, ask before moving anything.
 2. **Work with the files at full size.** The preview in the chat is scaled down, so its pixel positions do not fit the file. Draw a grid with pixel numbers over a crop and read the points from that.
@@ -68,7 +68,7 @@ Pictures sent by the user are for measuring, not for guessing sizes by eye. Only
 - Every new source goes into three places: `CREDITS.md`, the credits page in both languages (`#credits` in `game/index.html`, `EN_CREDITS` in `game/en.js`) and `REUSE.toml`. The attribution line on the start screen must stay visible.
 - `data.json`, `osm.json` and `fields.json` are ODbL, ground maps, far land and animals CC BY 4.0, code MIT; the recordings are CC0 but for the siren (CC BY 4.0) and the hello (CC BY-SA 4.0); the rest is in `REUSE.toml`. Do not mix in sources that forbid this.
 - Do not take anything from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
-- No photos of real houses, no names of residents. Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
+- No photos of real houses, no names of residents (but for senders of photos who asked to be named, see above). Cadastral data is used without parcel numbers and owners. Do not commit raw OpenStreetMap extracts, they contain user names.
 - Say what is invented. Do not present guesses as facts (bus times, facades).
 
 ## Definition of done

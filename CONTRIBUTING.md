@@ -2,7 +2,7 @@
 
 Thank you for helping! German is welcome in issues and pull requests. Code, comments and commit messages are in English, everything the player reads is in German, with an English version in `game/en.js` (`make lang` names what is missing).
 
-*Nur etwas melden oder vorschlagen? Dafür gibt es [Formulare auf Deutsch](https://github.com/jastBytes/virtual-oberems/issues/new/choose), programmieren muss man dafür nicht können.*
+*Nur etwas melden oder vorschlagen? Dafür gibt es [Formulare auf Deutsch](https://github.com/jastBytes/virtual-oberems/issues/new/choose), programmieren muss man dafür nicht können. Fotos aus Oberems bitte [per Mail](README.md#fotos-schicken).*
 
 ## Start
 
@@ -30,7 +30,7 @@ Once it is merged and the tests on `main` are green, it can be played in the [pr
 ## Please keep in mind
 
 - Nothing from Google Maps, Google Earth or Street View, neither pictures nor facts read from them.
-- No photos of real houses, no names of residents. Say what is invented.
+- No photos of real houses in the repo, in issues or in pull requests, they are public. [Send them by mail](README.md#fotos-schicken) instead. No names of residents. Say what is invented.
 - New data, models or pictures need a free licence and an entry in `CREDITS.md`, in the credits in `game/index.html` and in `REUSE.toml`.
 - `game/data.json`, `osm.json`, `fields.json` and the `.bin` files are generated. Change the scripts in `tools/`, not the files.
 - No frameworks, modules or bundlers, and no requests to other hosts.

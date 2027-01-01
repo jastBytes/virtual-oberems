@@ -8,7 +8,7 @@ import collections, html.parser, json, pathlib, re, subprocess, sys
 
 GAME = pathlib.Path(__file__).resolve().parent.parent / "game"
 # the same in both languages, or shown in both
-SAME = {"Virtual Oberems", "Pause", "Version", "Zoom", "Mission", *"WASDECHFTNM", "Escape", "HVBG", "BKG", "· © GeoBasis-DE /", "CC BY 4.0", "Sprache / Language", "Deutsch", "English"}
+SAME = {"Virtual Oberems", "Pause", "Version", "Zoom", "Mission", *"WASDECHFTNM", "Escape", "HVBG", "BKG", "· © GeoBasis-DE /", "CC BY 4.0", "Sprache / Language", "Deutsch", "English", "virtual-oberems@jast-bytes.de"}
 STRING = re.compile(r"'((?:[^'\\]|\\.)*)'")
 
 
