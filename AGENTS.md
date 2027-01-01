@@ -14,7 +14,7 @@ Recurring tasks are in the `Makefile`, `make` lists them. Use it instead of typi
 make play                          # play at http://localhost:8000
 make check                         # before every commit: syntax, names (TypeScript as a checker only), translation, licences
 make test                          # all browser tests, two at a time (JOBS=2), installs what they need into .venv
-make test CASES="start sky"        # start picture blur upscale night devices loading sound flights bench bench_phone bench_views sky fireworks traffic roads missions models cars view views people readme diag photo photo_views address lang hud gamepad
+make test CASES="start sky"        # start picture blur upscale night devices loading sound flights bench bench_phone bench_views sky fireworks traffic roads missions models cars drive view views people readme diag photo photo_views address lang hud gamepad
 make test CHROME=/path/to/chrome   # use an installed Chrome
 make view X=-203 Z=-1              # pictures of one place, desktop and phone: tests/out/view_*.jpg. Optional LX LZ (look at), EYE, TOD, SEASON
 ```
