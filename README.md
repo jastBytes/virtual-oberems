@@ -98,7 +98,7 @@ Dann <http://localhost:8000> öffnen.
 |---|---|
 | Maus | Umsehen |
 | W A S D | Bewegen, Lenken |
-| Umschalt / Leertaste | Rennen / Springen, Bremsen |
+| Umschalt / Leertaste | Rennen / Springen, Bremsen, in der Kurve driften |
 | E | Aktion: einsteigen, Mission starten, ansprechen, Fahrplan lesen |
 | C / H | Kamera (nah, weit, aus den Augen) / Hupe, zu Fuß rufen, im Löschfahrzeug Blaulicht und Sirene |
 | Leertaste oder Maustaste halten | Mit dem Feuerwehrschlauch löschen |

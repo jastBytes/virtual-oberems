@@ -32,7 +32,7 @@ jobs:
           - { name: picture, cases: picture sound gamepad }
           - { name: blur, cases: blur upscale }
           - { name: night, cases: night diag }
-          - { name: devices, cases: devices }
+          - { name: devices, cases: devices drive }
           - { name: loading, cases: loading }
           - { name: bench, cases: bench cars }
           - { name: flights, cases: flights lang }
