@@ -567,7 +567,7 @@ let hudT = 0; function hud(dt) {
 const distT = d => d < 1e3 ? Math.round(d) + ' m' : (d / 1e3).toFixed(1).replace('.', LANG === 'de' ? ',' : '.') + ' km';
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
 // Picture quality: 0 = saver (no shadows, no grass), 1 = standard, 2 = desktop (occlusion, finer shadows, bloom)
-const PR = [.5, .6, .7, .85, 1, 1.25, 1.5, 2].filter(v => v <= Math.max(1, Math.min(devicePixelRatio, 2)) && (!touch || v >= .7)); const PI0 = Math.min(PR.length - 1, touch ? 2 : 6), OUT = 5e6; let pi = PI0, fa = 16, fn = 0, fxs = [], fx = null, fxOn = false, ql = 0, calm = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
+const PR = [.6, .7, .85, 1, 1.25, 1.5, 2].filter(v => v <= Math.max(1, Math.min(devicePixelRatio, 2)) && (!touch || v >= .7)); const PI0 = Math.min(PR.length - 1, touch ? 2 : 5), OUT = 5e6; let pi = PI0, fa = 16, fn = 0, fxs = [], fx = null, fxOn = false, ql = 0, calm = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
 const QN = ['sparsam', 'schön', 'maximal']; if (S.q === undefined) S.q = S.eco ? 0 : touch ? 1 : 2;
 // fx = how the picture is finished: with all effects, only calmed (several pictures averaged), or null = drawn directly
 function picture() { fx = null; GU.uMs.value = 1; GU.uDot.value = S.eco || !calm ? 0 : 1; if (S.eco || !calm) { fxOn = false; return; } const k = fxOn ? 1 : 0; try { fx = fxs[k] = fxs[k] || makeFx(R, scene, cam, !!k, MOVERS.length ? MOVERS : (MOVERS.push(P, ...VEH, ...NPC, ...FOLK, ...SHEEP, ...WILD.all), MOVERS), late); fx.reset(); } catch (e) { calm = fxOn = false; } }
@@ -599,14 +599,14 @@ const chip = () => { const gl = R.getContext(), x = gl.getExtension('EXT_disjoin
   return { L, from() { if (!x || q) return; q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); open = true; }, to() { if (open) gl.endQuery(x.TIME_ELAPSED_EXT); open = false; },
     read() { if (!q || open || !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return; const v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(x.GPU_DISJOINT_EXT) && v > 0) L.push(v); gl.deleteQuery(q); q = null; },
     forget() { L.length = 0; }, end() { if (q) gl.deleteQuery(q); q = null; L.sort((a, b) => a - b); return L.length ? +L[L.length >> 1].toFixed(1) : 'keine Angabe'; } }; };
-// Desktops aim at 60 pictures per second. Too slow = the scene gets coarser, at once by as much as the time of the graphics chip asks for, then the view shorter; if that is not enough, the effects go and at last the shadows (saver level). If the chip has time left and it is slow all the same, the processor is the limit, and only the view helps.
+// Desktops aim at 60 pictures per second. Too slow = the scene gets coarser, at once by as much as the time of the graphics chip asks for, but not below factor .6, which looks soft. If that is not enough, the effects go and at last the shadows (saver level). A shorter view saves the chip hardly anything, so it only comes before that if the processor is the limit (the chip has time left) or the time of the chip is not known.
 // Fast for a while = back up, but only if the chip has time for it. A level that was too slow (above pc) is tried again after half a minute
 const GT = chip(); let pc = PR.length - 1, gn = 0; const gpu = () => { const L = GT.L.slice(-5).sort((a, b) => a - b); if (GT.L.length > 50) GT.L.splice(0, 40); return L.length > 2 ? L[L.length >> 1] : 0; };
 function adaptDesk(ms) {
   fa += (Math.min(ms, 50) - fa) * .04; /* one long picture says nothing */ if (++fn < 40) return; const g = gpu(), now = FINER.k * R.getPixelRatio(), low = FINER.on && fx ? 0 : PR.indexOf(.7), fits = i => g * (.4 + .6 * (PR[i] / now) ** 2) < 13.5; /* a part of the time does not depend on the pixels of the scene */
   if (fa > 18) {
     if (pi > low && !(g && g < 11)) { do pi--; while (pi > low && (PR[pi] >= now || g > 14 && !fits(pi))); pc = pi; GT.forget(); fn = 0; fa = 16; return res(); }
-    if (!S.vd && vi > VMIN) { vc = --vi; fn = 0; return; } if (fa < 24) return;
+    if (!(g >= 11) && !S.vd && vi > VMIN) { vc = --vi; fn = 0; return; } if (fa < 24) return;
     const keep = S.q; if (fxOn) { fn = -60; fa = 16; quality(1); S.q = keep; qLabel(tr('automatisch gesenkt')); } else if (fn > 150) change(0, () => { S.q = keep; qLabel(tr('automatisch gesenkt')); }); /* there is no way back up, so wait until fa has forgotten the level before */ return;
   }
   if (fn < 150) return; if (!S.vd && vi < VD.length - 1 && (vi < vc || fn > 1800) && g < 12.5) { vc = Math.max(vc, ++vi); fn = -100; return; }
