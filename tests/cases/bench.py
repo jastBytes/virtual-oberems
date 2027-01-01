@@ -29,11 +29,11 @@ for n in SCENES:
 pg.set_viewport_size({"width": 320, "height": 300})
 pg.evaluate("shot = null; playing = false; P.g.visible = true; setWx('klar')")
 pg.add_init_script("window.__bench = .01")
-# There is no graphics chip here that tells its time, so one is played: 7 ms for each picture, known two questions later. A second question at once, or an answer read too early, stops the run
-pg.add_init_script("""(() => { const G = WebGL2RenderingContext.prototype, X = { TIME_ELAPSED_EXT: 0x88BF, GPU_DISJOINT_EXT: 0x8FBB }, { getExtension, getParameter } = G; let run = null;
+# There is no graphics chip here that tells its time, so one is played: 7 ms for each picture, known two questions later, or when a whole picture of steps has been asked for since. A second question at once, or an answer read too early, stops the run
+pg.add_init_script("""(() => { const G = WebGL2RenderingContext.prototype, X = { TIME_ELAPSED_EXT: 0x88BF, GPU_DISJOINT_EXT: 0x8FBB }, { getExtension, getParameter } = G; let run = null, made = 0;
   G.getExtension = function (n) { return n === 'EXT_disjoint_timer_query_webgl2' ? X : getExtension.call(this, n); }; G.getParameter = function (n) { return n === X.GPU_DISJOINT_EXT ? false : getParameter.call(this, n); };
-  G.createQuery = () => ({ left: 1 }); G.deleteQuery = q => { if (q === run) throw new Error('query deleted while it runs'); }; G.beginQuery = (t, q) => { if (run) throw new Error('two queries at once'); run = q; }; G.endQuery = () => { if (!run) throw new Error('no query to end'); run = null; };
-  G.getQueryParameter = function (q, n) { if (n === this.QUERY_RESULT_AVAILABLE) return q.left-- <= 0; if (q.left >= 0) throw new Error('read too early'); return 7e6; }; })()""")
+  G.createQuery = () => ({ left: 1, n: ++made }); G.deleteQuery = q => { if (q === run) throw new Error('query deleted while it runs'); }; G.beginQuery = (t, q) => { if (run) throw new Error('two queries at once'); run = q; }; G.endQuery = () => { if (!run) throw new Error('no query to end'); run = null; };
+  G.getQueryParameter = function (q, n) { if (n === this.QUERY_RESULT_AVAILABLE) return q.left-- <= 0 || (q.old = made > q.n + 8); if (q.left >= 0 && !q.old) throw new Error('read too early'); return 7e6; }; })()""")
 pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu(); S.tips = 0; save()")  # with the tips of the first game still to come
 pg.click("[data-t=mSet]"); pg.click("#bBench"); check("level in use is picked", pg.input_value("#beQ") == "2", pg.input_value("#beQ")); pg.select_option("#beQ", "1"); pg.locator("#beDev").press_sequentially("Testgerät m")
 before = pg.evaluate(SAVE)
@@ -53,6 +53,8 @@ cmp = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 8 and not l
 check("what slows it down: every change in both scenes", len(cmp) == 18 and len(dorf) == 9 and all(float(r[2]) > 0 for r in cmp) and any(r[4] == "7" for r in cmp), cmp)
 size = lambda n: int(dorf[n][7].split("x")[0]) * int(dorf[n][7].split("x")[1]); full = size("wie gemessen")
 check("each change does what it says and is taken back", abs(size("halb so viele Pixel") / full - .5) < .02 and abs(size("Szene mit Faktor 0,5 hochgerechnet") / full - .25) < .01 and abs(size("ein Sechzehntel der Pixel") / full - 1 / 16) < .01 and int(dorf["Schatten in jedem Bild neu"][6]) > min(int(r[6]) for r in dorf.values() if r[8] == "320") and dorf["kurze Sicht"][8] == "130" and dorf["wie gemessen, noch einmal"][7:] == dorf["wie gemessen"][7:], dorf)
+split = [l.split(" | ") for l in text.split("\n") if l.count(" | ") == 10 and not l.startswith("Szene")]
+check("where the time goes: each step in three scenes, the forest also without its plants", [r[0] for r in split] == ["Dorf", "Nacht", "Wald", "Wald, ohne nahe Bäume", "Wald, ohne ferne Bäume", "Wald, ohne Gras"] and all(r[1] == "192x180" and r[2:7] == ["7", "7", "7", "0", "7"] and float(r[10]) >= 35 for r in split), split)
 check("device name is in the report", "Gerät: Testgerät m\n" in text)
 check("save is untouched", pg.evaluate(SAVE) == before)
 pg.screenshot(path=str(OUT / "bench_report.png"), timeout=180000)  # waits for the frames of the last flight, which are still being drawn

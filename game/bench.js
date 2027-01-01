@@ -42,6 +42,20 @@
       row([name, what, mid(T), mid(C), G.end(), mid(D), Math.round(mid(K3)), inner(), viewDist()]); vi = v0; FINER.k = k0; if (fx) fx.msaa(true); R.setPixelRatio(o); size(); }
   }
 
+  // Where does the time of the graphics chip go? Each step of a picture is timed on its own (mark in fx.js), in the forest also without the plants, one kind at a time. On desktops with the coarse scene they play with when they are too slow
+  const STEPS = ['ferne Schatten, Spiegelbild der Autos', 'Schatten', 'Szene', 'Verdeckung', 'Mittelung', 'Leuchten, Spiegelung', 'Unschärfe', 'Regen, Schnee, Lichtkegel'];
+  async function split(name, row) {
+    const gl = R.getContext(), x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (!x || !fx) return; await set(name); clear(); const k0 = FINER.k; if (!LOWEND && k0 === 1) FINER.k = .6;
+    const grass = []; scene.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey().startsWith('grass')) grass.push(o); });
+    for (const [what, L] of [['', []], ...name === 'Wald' ? [[', ohne nahe Bäume', Object.values(world.forest.pools)], [', ohne ferne Bäume', world.forest.tiles], [', ohne Gras', grass]] : []]) {
+      for (const o of L) o.layers.disable(0); const T = STEPS.map(() => []), Q = []; let open = false, n = 0, warm = true; const s0 = now(), close = () => { if (open) gl.endQuery(x.TIME_ELAPSED_EXT); open = false; };
+      STEP = i => { close(); const q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); open = true; Q.push([i, q, warm]); };
+      try { while (now() - s0 < 1700 * X || n < (X < 1 ? 4 : 20)) { warm = ++n < (X < 1 ? 2 : 9); go(.5); step(1 / 60); R.shadowMap.needsUpdate = true; STEP(0); paint(); close(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); await frame(); const bad = gl.getParameter(x.GPU_DISJOINT_EXT);
+        while (Q.length && gl.getQueryParameter(Q[0][1], gl.QUERY_RESULT_AVAILABLE)) { const [i, q, w] = Q.shift(); if (!bad && !w) T[i].push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(q); } } } finally { close(); STEP = null; for (const [, q] of Q) gl.deleteQuery(q); for (const o of L) o.layers.enable(0); }
+      if (gl.isContextLost()) throw new Error('Grafikkontext verloren'); const ms = T.map(t => t.sort((a, b) => a - b)[t.length >> 1] || 0); row([name + what, inner(), ...ms.map(v => +v.toFixed(1)), +ms.reduce((a, b) => a + b, 0).toFixed(1)]); }
+    FINER.k = k0;
+  }
+
   async function device() {
     const gl = R.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'), n = navigator, u = n.userAgentData; let h = {}, b = null; try { if (u) h = await u.getHighEntropyValues(['platform', 'platformVersion', 'model', 'architecture', 'bitness']); } catch (_) {} try { if (n.getBattery) b = await n.getBattery(); } catch (_) {}
     return ['Browser: ' + n.userAgent, 'System: ' + ([h.platform, h.platformVersion, h.model, h.architecture, h.bitness && h.bitness + ' Bit'].filter(Boolean).join(' ') || 'keine Angabe'),
@@ -50,10 +64,11 @@
       `Anzeige: Bildschirm ${screen.width}x${screen.height}, Fenster ${innerWidth}x${innerHeight}, Pixelfaktor ${+devicePixelRatio.toFixed(2)}, Touch ${touch ? 'ja' : 'nein'}`, 'Akku: ' + (b ? Math.round(b.level * 100) + ' %, ' + (b.charging ? 'am Strom' : 'nicht am Strom') : 'keine Angabe')];
   }
 
-  const report = (info, r) => ['Virtual Oberems Leistungsbericht 8, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + VERSION + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Gemessen: Grafik ' + (r.name || (r.look === 'lite' ? 'Sparmodus' : QN[st.q])) + ', Jahreszeit ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + (LITE || !st.q ? '' : `, ${UPS ? `Szene mit Faktor ${PR[UPI]}, ${FINER.on ? 'hochgerechnet' : 'nicht hochgerechnet'}` : 'feinste Auflösung'} und größte Sichtweite`) + (CMP ? ', bei schneller Drehung ' + (BLUR.coarse ? 'gröber' : 'nicht gröber') + ', ohne Bildschirmtakt' : ''),
+  const report = (info, r) => ['Virtual Oberems Leistungsbericht 9, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, Version ' + VERSION + ', Spiel vom ' + document.lastModified, 'Gerät: ' + (st.dev || 'keine Angabe'), ...info, 'Im Spiel vor der Messung: ' + st.game, 'Gemessen: Grafik ' + (r.name || (r.look === 'lite' ? 'Sparmodus' : QN[st.q])) + ', Jahreszeit ' + ['Winter', 'Frühling', 'Sommer', 'Herbst'][SEA] + (LITE || !st.q ? '' : `, ${UPS ? `Szene mit Faktor ${PR[UPI]}, ${FINER.on ? 'hochgerechnet' : 'nicht hochgerechnet'}` : 'feinste Auflösung'} und größte Sichtweite`) + (CMP ? ', bei schneller Drehung ' + (BLUR.coarse ? 'gröber' : 'nicht gröber') + ', ohne Bildschirmtakt' : ''),
     ...(r.load ? [`Geladen in ${r.load} s, Bildschirm ${r.hz} Hz` + (r.mem ? `, JS-Speicher ${r.mem} MB` : '')] : []), ...(r.err ? ['ABGEBROCHEN: ' + r.err] : []),
     ...(r.cells.length ? ['', 'Szene | Uhrzeit | Bilder/s | ms Mittel | ms 95% | ms max | ms Logik | ms Zeichnen (CPU) | Zeichenaufrufe | Tsd. Dreiecke | Auflösung | m Sichtweite | ms Ruckler am Anfang | ms Grafikchip | % der Bilder über 20 ms | Szene innen', ...r.cells.map(c => c.join(' | '))] : []),
-    ...((r.cmp || []).length ? ['', 'Was bremst? Stehendes Bild, ohne Bildschirmtakt, nur die Unterschiede zählen', 'Szene | Änderung | ms Bild | ms Zeichnen (CPU) | ms Grafikchip | Zeichenaufrufe | Tsd. Dreiecke | Szene innen | m Sichtweite', ...r.cmp.map(c => c.join(' | '))] : [])].join('\n');
+    ...((r.cmp || []).length ? ['', 'Was bremst? Stehendes Bild, ohne Bildschirmtakt, nur die Unterschiede zählen', 'Szene | Änderung | ms Bild | ms Zeichnen (CPU) | ms Grafikchip | Zeichenaufrufe | Tsd. Dreiecke | Szene innen | m Sichtweite', ...r.cmp.map(c => c.join(' | '))] : []),
+    ...((r.split || []).length ? ['', 'Wohin geht die Zeit? Stehendes Bild, ms Grafikchip für jeden Schritt', ['Szene', 'Szene innen', ...STEPS, 'zusammen'].join(' | '), ...r.split.map(c => c.join(' | '))] : [])].join('\n');
   const finish = () => { $('beT').value = st.text; $('beT').classList.remove('off'); $('beI').classList.remove('off'); $('bench').classList.remove('run'); show(tr('Messung fertig'), tr('Bericht kopieren und einfügen, wo du ihn brauchst, oder direkt melden. Bei GitHub ist er öffentlich, und du brauchst dort ein Konto.'), tr('Kopieren'), tr('Zurück zum Spiel')); };
 
   async function run() {
@@ -70,7 +85,8 @@
       const q = LITE ? 0 : st.q, names = CMP ? ['Dorf', 'Schwenk'] : Object.keys(SCENE); pi = UPS ? UPI : PR.length - 1; vi = VD.length - 1; let ready = await shaders(q), n = 0; quality(q); // the finest resolution and widest view that the automatic can reach, always the same, so that reports can be compared
       const label = t => LITE ? t('Sparmodus') : t(QN[q]) + (q === 2 && !fxOn ? t(' (ohne Effekte)') : ''); r.name = label(s => s); // the report stays German
       for (const p of names) { r.now = p; put(); $('beP').textContent = tr('{0} von {1}: Grafik {2}, {3}', ++n, names.length, label(tr), tr(p)); let c; do { hid = false; c = await cell(p); } while (hid); c[12] = Math.max(c[12], Math.round(ready)); ready = 0; r.cells.push(c); }
-      if (!CMP) { r.cmp = []; for (const p of ['Dorf', 'Nacht']) { r.now = 'Vergleich ' + p; put(); $('beF').textContent = ''; /* it does not follow the display here, so this would not be the rate of the game */ $('beP').textContent = tr('Vergleich: was bremst? {0}', tr(p)); await compare(p, c => { r.cmp.push(c); put(); }); } }
+      if (!CMP) { r.cmp = []; for (const p of ['Dorf', 'Nacht']) { r.now = 'Vergleich ' + p; put(); $('beF').textContent = ''; /* it does not follow the display here, so this would not be the rate of the game */ $('beP').textContent = tr('Vergleich: was bremst? {0}', tr(p)); await compare(p, c => { r.cmp.push(c); put(); }); }
+        r.split = []; for (const p of ['Dorf', 'Nacht', 'Wald']) { r.now = 'Aufteilung ' + p; put(); $('beP').textContent = tr('Wohin geht die Zeit? {0}', tr(p)); await split(p, c => { r.split.push(c); put(); }); } }
       if (performance.memory) r.mem = Math.round(performance.memory.usedJSHeapSize / 1048576);
     } catch (e) { r.err = e.message + ' bei ' + r.now; }
     return next(r);
