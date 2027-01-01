@@ -10,6 +10,15 @@ ph.set_viewport_size({"width": 390, "height": 780})
 ph.tap("#go"); ph.evaluate("tod=.42;sim(1);draw()")
 stick = ph.evaluate("(() => { const r = $('stick').getBoundingClientRect(), x = r.left + r.width / 2; return [...[[x, r.top - 12], [r.right + 12, r.top + r.height / 2]].map(p => document.elementFromPoint(...p).id), dead(.12, .12), dead(.13, .12) < .02, dead(-1, .12)]; })()")
 check("phone: a thumb just beside the stick still steers, steering starts at 0", stick == ["stick", "stick", 0, True, -1], stick)
+# A second finger gets no click from the browser: the buttons have to work with a thumb on the stick, once for each touch
+cdp = ph.context.new_cdp_session(ph); mid = lambda i: ph.evaluate("i => { const r = $(i).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", i)
+fingers = lambda t, **q: cdp.send("Input.dispatchTouchEvent", {"type": "touch" + t, "touchPoints": [{"x": q[k][0], "y": q[k][1], "id": "ab".index(k)} for k in q]})  # a = thumb, b = second finger. End wants those that are lifted
+def second(i, to=None): at = mid(i); fingers("Start", a=thumb, b=at); to and fingers("Move", a=thumb, b=to); fingers("End", b=to or at); ph.wait_for_timeout(60)
+x, y = mid("stick"); thumb = (x, y - 40); ph.evaluate("window.__n = {}; for (const i of ['pC', 'pR', 'pE', 'bF']) $(i).addEventListener('click', () => { __n[i] = (__n[i] || 0) + 1; }); window.__cam = camMode"); fingers("Start", a=thumb)
+for i in ("pC", "pR", "pE"): second(i)
+second("pR", (200, 300)); two = ph.evaluate("[__n, (camMode - __cam + 3) % 3, jy > .8]"); check("phone: camera, horn and action work while walking, not when the finger slides off", two == [{"pC": 1, "pR": 1, "pE": 1}, 1, True], two)
+second("bM"); check("phone: the menu opens while walking", ph.evaluate("paused && !$('menu').classList.contains('off')")); fingers("End", a=thumb); check("phone: letting go in the menu stops", ph.evaluate("jx === 0 && jy === 0")); ph.evaluate("menu()")
+ph.tap("#pC"); ph.tap("#pC"); one = ph.evaluate("[__n.pC, camMode === __cam]"); check("phone: a single finger still counts once", one == [3, True], one)
 ph.wait_for_function("!document.getElementById('pre')"); check("phone: the loading model was there and is gone, no evening before the start", ph.evaluate("!TI && PRE.n > 5000"), ph.evaluate("PRE.n"))
 check("phone: normal mode, no capture", ph.evaluate("touch && !LITE && !locked()"))
 PACE = """(() => { const k = [pad, requestAnimationFrame, last, __hold, paused]; let D; pad = d => D.push(Math.round(d * 1e4) / 10); window.requestAnimationFrame = () => 0; window.__hold = 0; paused = true; // pad is asked in every picture, and paused saves drawing them
