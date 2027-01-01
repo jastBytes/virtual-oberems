@@ -5,14 +5,22 @@ import re
 real = lambda s: sum((ROOT / "game" / f).stat().st_size for f in ["data.json", *(n + ".webp" for n in ["mat_d" + s, "mat_n" + s, "leaf", "sky"]), "cars.bin", f"people{s}.bin", "animals.bin", "street.bin", "props.bin"])
 said = [float(v) for v in re.findall(r"TOTAL = ([\d.e]+)", (ROOT / "game" / "index.html").read_text())]; check("progress knows the size of the files, full and with half materials", len(said) == 2 and all(abs(a / real(s) - 1) < .03 for a, s in zip(said, ("", "_s"))), [said, real(""), real("_s")])
 
-# Title picture while loading: the model of the village appears before the materials are there, stands where the game shows the village, and goes away
+# Title picture while loading: the plan and then the model of the village appears before the materials are there, stands where the game shows the village, and goes away
 pg = page(480, 300); home, ctx = pg.evaluate("location.href"), pg.context; pg.close(); pg = ctx.new_page(); pg.set_viewport_size({"width": 320, "height": 200}); bad, held = [], []
 pg.on("pageerror", lambda e: bad.append(str(e))); pg.on("console", lambda m: m.text.startswith("preview") and bad.append(m.text)); pg.route("**/mat_d.webp", lambda r: held.append(r))
 lost = []  # the first request for these files fails, as with a short gap in the mobile network
 def gap(f): pg.route("**/" + f, lambda r: r.continue_() if f in lost else (lost.append(f), r.abort()))
 for f in ("data.json", "osm.json", "wild.js"): gap(f)
 pg.goto(home)
-pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI")); held[0].continue_()
+pg.wait_for_function("window.PRE && PRE.n > 5000 && document.getElementById('pre').style.opacity === '1'", timeout=30000); check("model of the village is there before the materials", pg.evaluate("document.getElementById('go').disabled && !window.TEXI"))
+import io; from PIL import Image, ImageStat
+light = lambda: ImageStat.Stat(Image.open(io.BytesIO(pg.screenshot())).convert("L").crop((0, 130, 320, 200))).mean[0]  # the front, which is built last
+pg.evaluate("document.getElementById('start').style.opacity = 0"); pg.wait_for_timeout(1500); plan = light(); pg.evaluate("PRE.go(1)"); pg.wait_for_timeout(7000); built = light(); pg.evaluate("document.getElementById('start').style.opacity = ''"); check("first the dark plan, then the village on it", built > plan + 15, [plan, built])
+# Smooth only as long as each piece is painted for good once, and the worker rests when all lights are on
+once = pg.evaluate('''async () => { const src = await (await fetch('preview.js')).text() + ";{ const p = piece, f = frame; let n = 0; piece = (q, o, k, kept) => { n += kept ? 1 : 0; p(q, o, k, kept); }; frame = () => { const more = f(); if (!more) postMessage({ n, all: V.length, lit: panes.length }); return more; }; }";
+  const c = document.createElement('canvas'); [c.width, c.height] = [320, 200]; const o = c.transferControlToOffscreen(), w = new Worker(URL.createObjectURL(new Blob([src]))), O = OBEREMS;
+  const r = await new Promise((ok, no) => { w.onerror = e => no(e.message); w.onmessage = e => e.data.all && ok(e.data); setTimeout(no, 60000, 'never done'); w.postMessage({ canvas: o, start: PRE.at, data: { h: O.h, r: O.r, w: O.w, B: O.B, t: O.t, S: O.S } }, [o]); w.postMessage({ goal: 1 }); }); w.terminate(); return r; }''')
+check("village: every piece is painted for good once, then the worker rests", once["n"] == once["all"] > 5000 and not once["lit"], once); held[0].continue_()
 pg.wait_for_function("!document.getElementById('go').disabled", timeout=180000); check("loading goes on after a short gap in the network", len(lost) == 3, lost); check("model stands where the game looks", pg.evaluate("Math.hypot(PRE.at[0] - START[0], PRE.at[1] - START[1]) < .2"), pg.evaluate("START"))
 pg.wait_for_function("TI && NIGHT_ > .3", timeout=60000); check("behind the start screen: the first flight, a wet night", pg.evaluate("GU.uWet.value > .9 && !live && FLIGHT.name === 'Regennacht'"))
 pg.click("#go", timeout=180000)  # may fall into the first picture, which takes over 30 s without a graphics card
