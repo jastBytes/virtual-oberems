@@ -16,3 +16,9 @@ ph.evaluate("window.open = u => { window.OPENED = [...new URL(u).searchParams]; 
 check("the save is untouched", ph.evaluate("localStorage.getItem('emsbachtal')") == before)
 ph.click(".sheet:last-of-type button >> text=Beenden"); ph.wait_for_function("document.getElementById('go') && !document.getElementById('go').disabled", timeout=180000)
 check("back in the game", ph.evaluate("!LITE && !window.DIAG && sessionStorage.getItem('emsbachtal-diag') === null && !location.search"))
+
+# ?diagnose=dorf: the parts of the loading model one by one, each without the others
+pd = page(320, 480, phone=True); url = pd.url.split("?")[0]; pd.evaluate("sessionStorage.clear()"); pd.add_init_script("window.__diagSec = .1; addEventListener('load', () => { const t = setInterval(() => { if (!window.DIAG || !window.PRE) return; if (PRE.n || DIAG.has('pre') === false) { clearInterval(t); const q = JSON.parse(sessionStorage.getItem('seen') || '[]'); q.push([DIAG.how || 'norm', PRE.n > 5000]); sessionStorage.setItem('seen', JSON.stringify(q)); } }, 20); });")
+pd.goto(url + "?diagnose=dorf"); pd.wait_for_function("window.DIAG && DIAG.done", timeout=300000); seen = pd.evaluate("JSON.parse(sessionStorage.getItem('seen'))")
+check("parts of the loading model: each one runs by itself", seen == [["norm", False]] + [[k, True] for k in ("hide", "still", "slow", "gpu", "alpha", "pre")], seen)
+text = pd.input_value("textarea[readonly]:not(#beT)"); check("parts of the loading model: all in the report", text.count("geht:") == 7 and "nicht gezeigt" in text, text)

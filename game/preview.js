@@ -97,9 +97,9 @@ function frame() {
   g.drawImage(base, 0, 0); for (let i = head; i < front; i++) piece(g, V[i], pop(grown(V[i])), false); return !end || panes.length > 0;
 }
 
-let timer = 0; const tick = () => { const a = performance.now(); timer = frame() ? setTimeout(tick, Math.max(5, 16 - performance.now() + a)) : 0; };
+let timer = 0, how; const tick = () => { if (how === 'still' && goal >= 1) return; const a = performance.now(); timer = frame() ? setTimeout(tick, Math.max(5, (how === 'slow' ? 250 : 16) - performance.now() + a)) : 0; }; // how: for the diagnosis, see diag.js
 onmessage = ({ data: m }) => {
   if (m.goal) goal = Math.max(goal, m.goal);
-  if (m.data) { c = m.canvas; base = new OffscreenCanvas(1, 1); [g, B] = [c, base].map(e => e.getContext('2d', { alpha: false, willReadFrequently: true })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage(items.length); }
+  if (m.data) { c = m.canvas; how = m.how; base = new OffscreenCanvas(1, 1); [g, B] = [c, base].map((e, i) => e.getContext('2d', { alpha: how === 'alpha' && !i, willReadFrequently: how !== 'gpu' || !!i })); start = m.start; build(m.data); lines.sort((a, b) => a.b - b.b); fit([c.width, c.height]); last = Date.now(); tick(); postMessage(items.length); }
   if (m.size) { fit(m.size); clearTimeout(timer); tick(); }
 };
