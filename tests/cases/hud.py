@@ -59,6 +59,12 @@ ph.set_viewport_size({"width": 390, "height": 780}); MAIN = "$('pE').classList.c
 ph.evaluate("if (cur) finish(false, 'x'); lost = null; if (paused) menu(); msgEnd(); [P.x, P.z] = spot([300, 350], .6, .3); P.y = H(P.x, P.z); sim(.4); hudT = 0; hud(1)"); check("phone: action is quiet with nothing to do", not ph.evaluate(MAIN) and ph.evaluate("!near"), ph.evaluate("$('hint').textContent"))
 ph.evaluate("P.x = VEH[0].x + 2; P.z = VEH[0].z; P.y = H(P.x, P.z); sim(.4); hudT = 0; hud(1)"); check("phone: action is yellow beside a car", ph.evaluate(MAIN)); ph.evaluate("picNow()"); ph.screenshot(path=str(OUT / "hud_phone_action.png"))
 
+FACE = "['pC', 'pR', 'pJ', 'pE', 'bM', 'bF'].map(i => [$(i).querySelector('use').getAttribute('href').slice(3), $(i).getAttribute('aria-label')].join(' ')).join()"
+faces = [ph.evaluate(f"(r => {{ ride = r; hudT = 0; hud(1); const f = {FACE}; ride = null; return f; }})({r})") for r in ("null", "VEH[0]", "LF10")]
+check("phone: icons with names, and what they do in a car and in the fire engine", faces == ["eye Camera,call Call,jump Jump,hand Action,menu Menu,photo Photo", "eye Camera,horn Horn,brake Brake,hand Action,menu Menu,photo Photo", "eye Camera,siren Siren,brake Brake,hand Action,menu Menu,photo Photo"], faces)
+check("every icon is there", ph.evaluate("[...document.querySelectorAll('use')].every(u => document.querySelector(u.getAttribute('href')))"))
+ph.evaluate("menu()"); ph.tap("#mTabs [data-t=mSet] span"); check("phone: the name in a tab opens the page", ph.evaluate("tab === 'mSet' && !$('mSet').classList.contains('off')")); ph.evaluate("menu()")
+
 # Looking around: speed and direction, for mouse, finger and stick alike
 E(NEW + "$('gl').requestPointerLock = null; $('go').click(); msgEnd()"); LOOK = "((lk, inv) => { $('selLk').value = lk; $('selLk').onchange({ target: $('selLk') }); $('selInv').value = inv; $('selInv').onchange({ target: $('selInv') }); yaw = 0; pitch = .3; lookBy(.1, .1); return [-yaw, pitch - .3].map(v => +v.toFixed(3)); })"
 v = [E(LOOK + a) for a in ("('', '')", "('0', '')", "('2', '1')")]; check("looking: normal, slow, fast and inverted", v == [[.1, .1], [.055, .055], [.17, -.17]], v); check("looking: kept in the save", E("(q => q.lk === 2 && q.inv === 1)(JSON.parse(localStorage.emsbachtal))"))

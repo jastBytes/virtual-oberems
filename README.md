@@ -110,7 +110,7 @@ Das Menü hat vier Seiten: Karte (Punkte antippen oder Adresse wählen, hinreise
 
 Beim ersten Spielen erklären kurze Tipps die Steuerung, einer nach dem anderen. Im Menü unter Hilfe lassen sie sich noch einmal zeigen.
 
-Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm. Ein Gamepad geht auch:
+Am Handy erscheinen Stick und Knöpfe auf dem Bildschirm: Auge = Kamera, Sprechblase oder Horn = rufen und hupen, Pfeil = springen (im Auto bremsen), Hand = Aktion. Ein Gamepad geht auch:
 
 | Gamepad | Im Spiel | Im Fotomodus |
 |---|---|---|
@@ -165,7 +165,7 @@ Etwas ist kaputt, sieht falsch aus oder ist im echten Oberems anders? Am einfach
 
 Du kannst den Fehler auch [direkt bei GitHub melden](https://github.com/jastBytes/virtual-oberems/issues/new/choose), die Formulare führen dich durch die nötigen Angaben. Am meisten helfen:
 
-1. **Ein Bild:** Taste F oder „Foto“, dann „Auslösen“. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
+1. **Ein Bild:** Taste F oder der Knopf mit dem Fotoapparat, dann auslösen. Auf der Postkarte stehen Ort und Uhrzeit schon drauf. Bei Knöpfen und Menüs ein normaler Screenshot.
 2. **Der Ort:** ein Screenshot der Karte im Menü mit dem Punkt „Du“.
 3. **Die Schritte** bis zum Fehler, dazu Gerät, Browser und Grafikstufe.
 4. **Bei Abstürzen** der Bericht von [dieser Diagnoseseite](https://jastbytes.github.io/virtual-oberems/?diagnose), bei Ruckeln der aus Menü → Einstellungen → „Leistung messen“. Beide haben am Ende den Knopf „An GitHub melden“.
