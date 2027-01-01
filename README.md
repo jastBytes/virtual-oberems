@@ -165,7 +165,7 @@ make view X=-203 Z=-1         # Bilder von einem Ort, liegen danach in tests/out
 
 Du kennst Oberems oder wohnst dort? Hilf mit, das Dorf genauer nachzubauen: Schick Fotos von Häusern, Bänken, Plätzen und anderen Dingen an **[virtual-oberems@jast-bytes.de](mailto:virtual-oberems@jast-bytes.de?subject=Fotos%20aus%20Oberems)**. Mit Hilfe von KI werden sie im Spiel nachgebaut.
 
-- **Hilfreich:** selbst aufgenommen, in voller Größe, von vorn und schräg von der Seite. Schreib dazu, wo das ist und ungefähr, wann das Foto entstanden ist.
+- **Hilfreich:** selbst aufgenommen, in voller Größe, von vorn und schräg von der Seite. Schreib dazu, wo das ist, falls möglich mit der genauen Adresse, und ungefähr, wann das Foto entstanden ist.
 - **Bitte nicht:** Personen, Kennzeichen, Bilder aus Google Maps oder Street View. Privathäuser nur, wenn es dein eigenes ist oder die Bewohner einverstanden sind.
 - **Was mit den Fotos passiert:** Sie dienen nur als Vorlage und werden dafür von einem KI-Dienst ausgewertet. Sie werden nicht veröffentlicht. Mail und Fotos werden nach dem Nachbauen gelöscht.
 - **Auf Wunsch wirst du genannt:** Schreib dazu, mit welchem Namen oder Spitznamen du in den Quellen stehen möchtest. Ohne Wunsch bleibst du ungenannt. Die Quellen sind öffentlich, im Spiel und auf GitHub.

@@ -10,7 +10,7 @@ pg.screenshot(path=str(OUT / "credits.png"))
 pg.keyboard.press("Escape")
 check("credits close", E("$('credits').classList.contains('off') && !playing"))
 # The call for photos: a mail to the right address, and nothing starts behind the window
-pg.click("#bSend"); check("call for photos: open, with a mail and its template", E("!$('send').classList.contains('off') && $('seA').href.startsWith('mailto:virtual-oberems@jast-bytes.de?subject=Fotos%20aus%20Oberems&body=Ort') && $('seA').textContent") == "virtual-oberems@jast-bytes.de", E("$('seA').href")); pg.screenshot(path=str(OUT / "send.png"))
+pg.click("#bSend"); check("call for photos: open, with a mail and its template", E("!$('send').classList.contains('off') && $('seA').href.startsWith('mailto:virtual-oberems@jast-bytes.de?subject=Fotos%20aus%20Oberems&body=Genaue%20Adresse') && $('seA').textContent") == "virtual-oberems@jast-bytes.de", E("$('seA').href")); pg.screenshot(path=str(OUT / "send.png"))
 E("navigator.clipboard.writeText = async t => { window.COPIED = t; }; 0"); pg.click("#seC"); pg.wait_for_function("$('seC').textContent === 'Kopiert'"); check("call for photos: the address is copied", E("COPIED") == "virtual-oberems@jast-bytes.de")
 pg.keyboard.press("Escape"); check("call for photos: Escape closes it", E("$('send').classList.contains('off') && !playing")); pg.click("#bSend"); pg.click("#seX"); check("call for photos: so does the button", E("$('send').classList.contains('off') && !playing"))
 # Installable as an app: the browser reads the manifest, and the icons have the size it names
