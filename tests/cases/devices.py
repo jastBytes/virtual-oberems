@@ -2,8 +2,9 @@
 ph = page(390, 780, phone=True, full=True)
 IN = "(i => { const r = $(i).getBoundingClientRect(); return r.width > 0 && r.height >= 40 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })"
 for w, h in ((320, 568), (780, 360), (390, 780)):
-    ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bCred'].every({IN})"))
+    ph.set_viewport_size({"width": w, "height": h}); ph.screenshot(path=str(OUT / f"start_{w}.png")); check(f"start screen {w}x{h}: buttons in sight", ph.evaluate(f"['go', 'bSet', 'bSend', 'bCred'].every({IN})"))
     ph.tap("#bSet"); ph.screenshot(path=str(OUT / f"start_settings_{w}.png")); check(f"start screen {w}x{h}: settings fit", ph.evaluate(f"{IN}('bGo') && $('mSet').scrollWidth <= $('mSet').clientWidth && $('mSet').clientHeight > 200")); ph.tap("#bGo")
+    ph.tap("#bSend"); ph.screenshot(path=str(OUT / f"send_{w}.png")); ph.evaluate("$('seX').scrollIntoView()"); check(f"start screen {w}x{h}: call for photos fits", ph.evaluate(f"['seX', 'seC', 'seG'].every({IN}) && $('send').firstElementChild.scrollWidth <= $('send').firstElementChild.clientWidth")); ph.tap("#seX")
 for new in (True, False):
     ph.set_viewport_size({"width": 568, "height": 320}); low = ph.evaluate("n => { $('sNew').classList.toggle('off', !n); return [$('start').querySelector('small').getBoundingClientRect().bottom, innerHeight]; }", new); check(f"phone 568x320: the sources are in sight, new version: {new}", low[0] <= low[1], low)
 ph.set_viewport_size({"width": 390, "height": 780})

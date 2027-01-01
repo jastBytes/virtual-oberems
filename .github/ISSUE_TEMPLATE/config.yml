@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Fotos aus Oberems schicken
+    url: https://github.com/jastBytes/virtual-oberems#fotos-schicken
+    about: Bitte per Mail und nicht hier, weil Meldungen öffentlich sind. Mit deinen Fotos werden Häuser, Bänke und Plätze genauer nachgebaut.
   - name: Bekannte Grenzen
     url: https://github.com/jastBytes/virtual-oberems#bekannte-grenzen
     about: Was bereits bekannt oder Absicht ist, zum Beispiel erfundene Fenster oder schmale Straßen. Bitte vor dem Melden kurz ansehen.
