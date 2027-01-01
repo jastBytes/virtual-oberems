@@ -70,5 +70,5 @@ pg.wait_for_function("document.getElementById('go') && !document.getElementById(
 check("back in the game", pg.evaluate("sessionStorage.getItem('emsbachtal-bench') === null && !LITE"))
 
 # Comparing with ?coarse=: only the village and the scene that turns, measured without waiting for the display
-pg = page(320, 300, full=True, link="?coarse=1"); pg.add_init_script("window.__bench = .01"); pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mSet]"); pg.click("#bBench"); pg.select_option("#beQ", "2"); pg.click("#beGo"); text = report(pg)
-check("comparing measures two scenes", [l.split(" | ")[0] for l in text.split("\n") if l.count(" | ") == 15][1:] == ["Dorf", "Schwenk"] and "bei schneller Drehung gröber, ohne Bildschirmtakt" in text and "ABGEBROCHEN" not in text, text)
+pg = page(320, 300, full=True, link="?coarse=1&upscale=1"); pg.add_init_script("window.__bench = .01"); pg.click("#go"); pg.evaluate("document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mSet]"); pg.click("#bBench"); pg.select_option("#beQ", "2"); pg.click("#beGo"); text = report(pg)
+check("comparing measures two scenes", [l.split(" | ")[0] for l in text.split("\n") if l.count(" | ") == 15][1:] == ["Dorf", "Schwenk"] and "bei schneller Drehung gröber, ohne Bildschirmtakt" in text and "Szene mit Faktor 0.6, hochgerechnet" in text and "192x180" in text and "ABGEBROCHEN" not in text, text)
