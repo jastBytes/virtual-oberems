@@ -37,6 +37,7 @@ r = E("""(() => { const n = NPC.find(n => n.g.ev), c = CARS[0], real = c.mid.g.g
   traffic(P, AC.currentTime); const a = { ...vol }; n.g.ev = 0; traffic(P, AC.currentTime); const b = { ...vol }; n.g.ev = 1; for (const k of ['mid', 'tyre']) delete c[k].g.gain.setTargetAtTime; [n.x, n.z, n.v] = p; for (const o of NPC) if (o !== n) o.x -= 1e5; return [a, b]; })()""")
 check("electric car in the traffic: only the tyres", r[0]["mid"] == 0 and r[0]["tyre"] > .02 and r[1]["mid"] > .05, r)
 n = E("SOUND.log.hello || 0"); E("horn()"); check("on foot it is a hello", E("SOUND.log.hello") == n + 1); E("ride = VEH[0]; horn(); ride = null; P.g.visible = true"); check("in a car it is the horn", E("SOUND.log.horn") == 1)
+r = E("(() => { const n = NPC.find(n => !n.bus), v = n.v, o = []; n.v = 8; for (const on of [1, 1, 0, 1]) { honk(n, on); o.push(SOUND.log.horn); } n.v = v; n.hk = 0; return o; })()"); check("a driver sounds the horn once for somebody in the way, and again the next time", r == [2, 2, 2, 3], r)
 E("thudT = -1; thud(8); thud(8); thud(8)"); check("a wall is one knock, not one per picture", E("SOUND.log.bump") == 1)
 
 # Direction: what is on the right is louder in the right ear, and in the left one after turning round. Nothing else sounds meanwhile
