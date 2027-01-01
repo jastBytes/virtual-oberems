@@ -10,6 +10,8 @@ const EYE = { v: 1, to: 1, l: 0, night: 0, cut: true,
 const BLUR = { on: 0, dt: 0, F: 5, k: 0, from: 250, near: 0, low: false, coarse: !/[?&]coarse=0/.test(location.search) };
 // Upscaling over time: the scene is drawn with k of the width and height of the canvas, and the averaging puts the fine picture together from many coarse ones, each shifted a little. res() in game.js sets k. Phones start with it, desktops use it when they are too slow for the full resolution. ?upscale=0 and ?upscale=1 in the address switch it off and on anywhere, for comparing with the benchmark
 const FINER = { on: !/[?&]upscale=0/.test(location.search), k: 1 };
+// For the benchmark: is told which step of a picture begins, see STEPS in bench.js
+let STEP = null; const mark = i => { if (STEP) STEP(i); };
 function makeFx(R, scene, cam, full, movers, late) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; S.add(quad);
   const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mat = (fs, un) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
@@ -98,12 +100,12 @@ ${LOWEND ? '' : `      // wet streets mirror what stands around them: the alpha 
     if (at.distanceTo(cam.position) > 15) { fresh = true; EYE.cut = true; } at.copy(cam.position); fr++; BLUR.low = !!full && !!BLUR.on && BLUR.coarse && !fresh && speed() > (BLUR.low ? .7 : 1.2);
     const part = BLUR.low ? Math.max(fk * .7, Math.min(fk, .5)) /* coarser than half looks soft even in a turn */ : fk, rw = Math.round(W * part), rh = Math.round(X * part); /* only a part of the target is used, a new size would stop the game for a moment */ rt.viewport.set(0, 0, rw, rh); rt.scissor.set(0, 0, rw, rh); rt.scissorTest = part < 1; U.ap.value.set(2 / rw, 2 / rh); U.sc.value.set(rw / W, rh / X); const up = T.up.value = FINER.k < 1 ? rw / w : 1, turns = up < 1 ? Math.min(32, Math.ceil(8 / up / up)) : 8; /* finer pictures need more places within a pixel */ GU.uBi.value = Math.log2(up); /* materials as fine as in the picture that comes out */ U.dp.value.set(1 / rw, 1 / rh);
     const k = fresh ? 0 : fr % turns + 1; GU.uFr.value = k * .618 % 1; const E = cam.projectionMatrix.elements, e8 = E[8], e9 = E[9]; if (k) { E[8] += hal(k, 2) * 2 / rw; E[9] += hal(k, 3) * 2 / rh; } if (BLUR.low || up < 1) T.jo.value.set(-hal(k, 2) / rw, -hal(k, 3) / rh); else T.jo.value.set(0, 0);
-    R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); const cut = fresh; T.rs.value = fresh ? 1 : 0; fresh = false; if (lit) { lit.viewport.set(0, 0, rw, rh); ao.viewport.set(0, 0, rw >> 1, rh >> 1); pass(mAO, ao); pass(mLit, lit); } T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
-    if (full) { pass(mB1, b1); pass(mB2, b2); if (BLUR.on) {
+    mark(2); R.setRenderTarget(rt); R.render(scene, cam); E[8] = e8; E[9] = e9; const sm = R.shadowMap.needsUpdate; ways(); const cut = fresh; T.rs.value = fresh ? 1 : 0; fresh = false; if (lit) { mark(3); lit.viewport.set(0, 0, rw, rh); ao.viewport.set(0, 0, rw >> 1, rh >> 1); pass(mAO, ao); pass(mLit, lit); } mark(4); T.h.value = hi[cu].texture; cu ^= 1; pass(mT, hi[cu]); U.t.value = hi[cu].texture; meter();
+    mark(5); if (full) { pass(mB1, b1); pass(mB2, b2); if (BLUR.on) {
       if (fin.width !== w || fin.height !== h) { fin.setSize(w, h); mv.setSize(w >> 1, h >> 1); bl.setSize(w >> 1, h >> 1); }
-      B.sh.value = cut || !BLUR.dt ? 0 : Math.min(1, .01 / BLUR.dt); /* the shutter is open for a hundredth of a second at any frame rate */ B.ln.value.set(BLUR.F, BLUR.k, BLUR.from, BLUR.near); pass(mOut, fin); pass(mV, mv); pass(mD, bl); pass(mEnd, null); } else pass(mOut, null); } else pass(mPlain, null);
+      B.sh.value = cut || !BLUR.dt ? 0 : Math.min(1, .01 / BLUR.dt); /* the shutter is open for a hundredth of a second at any frame rate */ B.ln.value.set(BLUR.F, BLUR.k, BLUR.from, BLUR.near); pass(mOut, fin); mark(6); pass(mV, mv); pass(mD, bl); pass(mEnd, null); } else pass(mOut, null); } else pass(mPlain, null);
     // rain and snow come last: they are too fast to be averaged. The canvas has no depth here, so they compare with the depth of the picture
-    GU.uLd.value = rt.depthTexture; GU.uLp2.value.set(1 / w * U.sc.value.x, 1 / h * U.sc.value.y, 1); R.autoClear = false; R.render(late, cam); R.autoClear = true; GU.uLp2.value.z = 0; R.shadowMap.needsUpdate = sm;
+    mark(7); GU.uLd.value = rt.depthTexture; GU.uLp2.value.set(1 / w * U.sc.value.x, 1 / h * U.sc.value.y, 1); R.autoClear = false; R.render(late, cam); R.autoClear = true; GU.uLp2.value.z = 0; R.shadowMap.needsUpdate = sm;
   };
   draw.reset = () => { fresh = true; }; draw.msaa = on => { aa = on; }; /* for the benchmark: several samples per pixel or not */ return draw;
 }
