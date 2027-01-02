@@ -1,4 +1,4 @@
-// Cars, vans, buses and the tractor, their cabins and who sits in them. Made with Blender by tools/models/blender: cars.bin has the shapes for a few metres away and beyond, car_*.bin each vehicle close up with its cabin, loaded when one is near or gets in.
+// Cars, vans, buses, the tractor and the glider, their cabins and who sits in them. Made with Blender by tools/models/blender: cars.bin has the shapes for a few metres away and beyond, car_*.bin each vehicle close up with its cabin, loaded when one is near or gets in.
 // No pictures: every corner has a colour, and its fourth value says what it is made of: 1 paint (takes the colour of the car), .85 metal, .7 gloss, .55 glass, .4 lamp, .25 rear light, 0 matt
 'use strict';
 const CARH = RM.C.h.cars, CARM = {}, CARG = {}, CNEAR = {}, CARN = { hatch: 'Kleinwagen', estate: 'Kombi', hybrid: 'Limousine', sport: 'Sportwagen', suv: 'Geländewagen', van: 'Transporter', truck: 'Kipper' }, CARV = { hatch: [50, 9], estate: [52.5, 9], hybrid: [54, 10], sport: [55.5, 13], suv: [47, 9], van: [44, 7], truck: [25, 4] }, CARB = { truck: { L: 1.93, R: .53, K: [2.2, .5, -1.1, -2.3], cr: 1.05 } }; // names; top speed in m/s (180, 189, 194, 200, 169, 158, 90 km/h: usual for such cars, but never more than 200), acceleration; big ones: half the distance of the axles, radius of the wheels, circles along the middle that bump into things and their radius
@@ -30,7 +30,7 @@ const carPart = (k, l, n) => l ? CARG[k + n + l] = CARG[k + n + l] || carGeo(RM.
 const carWhole = (k, l) => CARG[k + 'all' + l] = CARG[k + 'all' + l] || carJoin([[carPart(k, l, 'b')], ...CARH[k].w.map(p => [carPart(k, l, 'w'), p, p[0] < 0 ? Math.PI : 0]), ...(l ? [] : [[CNEAR[k].s, CARH[k].in.wheel, 0, CARH[k].in.wheel[3]]])]);
 // The shape with the cabin: null until it is there, asked for again after a failure
 function carNear(k) {
-  const q = CNEAR[k]; if (q) return q.b ? q : null; const w = CNEAR[k] = {}; REALM.car(k).then(buf => { const F = RM.open(buf), h = CARH[k].in, G = n => F.h[n] && carGeo(F, F.h[n]); w.g = G('g'); w.w = G('w'); w.s = G(h.big ? 'buswheel' : 'steering'); w.b = carJoin([[G('b')], ...h.put.map(([n, ...at]) => [G(n), at])]); }).catch(() => setTimeout(() => { delete CNEAR[k]; }, 2e4)); return null;
+  const q = CNEAR[k]; if (q) return q.b ? q : null; const w = CNEAR[k] = {}; REALM.car(k).then(buf => { const F = RM.open(buf), h = CARH[k].in, G = n => F.h[n] && carGeo(F, F.h[n]); w.g = G('g'); w.w = G('w'); w.s = h.wheel && G(h.big ? 'buswheel' : 'steering'); w.part = {}; for (const n in h.parts) w.part[n] = G(n); w.b = carJoin([[G('b')], ...h.put.map(([n, ...at]) => [G(n), at])]); }).catch(() => setTimeout(() => { delete CNEAR[k]; }, 2e4)); return null;
 }
 const realKind = col => ['hatch', 'estate', 'hybrid'][parseInt(col.slice(1), 16) % 3];
 // g.W = wheels, g.lights = middle of the left head lamp and of the left rear light (the other side mirrors x, see shine() in game.js), g.lod(l) picks the shape
@@ -79,6 +79,49 @@ function realTractor(col) {
   S.add(G); const m = new THREE.Mesh(S.make(), PAINT); m.castShadow = true; g.add(m); return g;
 }
 
+// ---- glider ----------------------------------------------------------------------
+// Single-seat glider, 15 m, not after a certain type. Close up rudders, stick, doors of the wheel and the wool thread move (`parts` in the file: joint and axis)
+function realGlider() {
+  const k = 'glider', g = new THREE.Group(), mesh = (q, to = g) => { const o = new THREE.Mesh(q, carMat('#ffffff')); o.castShadow = true; o.layers.mask = g.body ? g.body.layers.mask : 1; to.add(o); return o; }; g.body = mesh(carPart(k, 1, 'b')); g.gear = mesh(carPart(k, 1, 'w')); g.W = []; g.kind = k; g.lv = 1; g.sit = true; g.down = 1; g.part = {}; g.light = () => {};
+  g.lod = l => { if (l === g.lv || !l && !carNear(k)) return g.lv; g.lv = l; g.body.geometry = carPart(k, l, 'b'); g.gear.geometry = carPart(k, l, 'w');
+    if (!l && !g.pane) { const n = CNEAR[k], h = CARH[k].in; g.pane = new THREE.Mesh(n.g, paneMat()); g.pane.renderOrder = 2; g.add(g.pane); for (const q in h.parts) { const [at, d] = h.parts[q], o = g.part[q] = mesh(n.part[q]); o.position.set(...at); if (q === 'stick') o.position.set(...h.stick); o.ax = new THREE.Vector3(...d); } g.stick = g.part.stick;
+      g.dialM = new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(PANEL.c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 }), transparent: true }); g.dial = plate(g, h.dial, g.dialM); g.near = [g.pane, g.dial, ...Object.values(g.part)]; seatPlayer(g); }
+    for (const o of g.near || []) o.visible = !l; return l; }; return g;
+}
+// The player in the seat, only while somebody flies. Needs the shape close up
+function seatPlayer(g) { const o = g.pilot; if (!g.stick) return; if (o) g.remove(o); const at = [g.position.clone(), g.quaternion.clone()]; g.position.set(0, 0, 0); g.quaternion.identity(); g.pilot = driver(g, PLAYER, CARH.glider.in); g.pilot.visible = !!o && o.visible; g.position.copy(at[0]); g.quaternion.copy(at[1]); }
+// Instruments: air speed, height above the sea, climb, compass, radio and a small map. Places as DIALS and MAP in tools/models/blender/glider.py. The frequency is invented
+const PANEL = (() => {
+  const K = 2560, c = document.createElement('canvas'), b = document.createElement('canvas'); c.width = b.width = .3 * K; c.height = b.height = Math.round(.21 * K); const q = c.getContext('2d'), p = b.getContext('2d'), X = x => (.15 - x) * K, Y = y => (.125 - y) * K, F = '"Baloo 2",sans-serif', TAU = 2 * Math.PI; let first = true;
+  const txt = (o, s, x, y, size, col = '#e8ecee', w = 600) => { o.font = `${w} ${size}px ${F}`; o.fillStyle = col; o.fillText(s, x, y); }, turn = (o, x, y, a, f) => { o.save(); o.translate(X(x), Y(y)); o.rotate(a); f(); o.restore(); };
+  // dial: n steps of a marks each between the angles a0 and a1 (0 = up, clockwise), every m-th one is long and has a number
+  const face = (x, y, r, a0, a1, n, m, name, num) => { const R = r * K; p.fillStyle = '#0b0c0d'; p.beginPath(); p.arc(X(x), Y(y), R, 0, TAU); p.fill(); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, long = i % m === 0; turn(p, x, y, a, () => { p.fillStyle = '#e8ecee'; p.fillRect(long ? -1.6 : -.9, -R * .95, long ? 3.2 : 1.8, R * (long ? .17 : .1)); }); if (long && num(i / m) !== '') txt(p, num(i / m), X(x) + Math.sin(a) * R * .64, Y(y) - Math.cos(a) * R * .64 + 1, R * .2); } txt(p, name, X(x), Y(y) + R * .32, R * .13, '#98a1a8', 500); };
+  const band = (x, y, r, a, b, col, w) => { p.strokeStyle = col; p.lineWidth = w; p.beginPath(); p.arc(X(x), Y(y), r * K, a - TAU / 4, b - TAU / 4); p.stroke(); };
+  const hand = (x, y, a, l, w, col = '#f4f6f7') => turn(q, x, y, a, () => { q.fillStyle = col; q.beginPath(); q.moveTo(-w, l * K * .2); q.lineTo(-w * .7, -l * K * .8); q.lineTo(0, -l * K); q.lineTo(w * .7, -l * K * .8); q.lineTo(w, l * K * .2); q.fill(); });
+  const cap = (x, y, r) => { q.fillStyle = '#1b1d1f'; q.beginPath(); q.arc(X(x), Y(y), r, 0, TAU); q.fill(); }, S0 = .5, sp = k => S0 + clamp(k - 40, 0, 230) / 230 * 5.3, VA = v => -TAU / 4 + clamp(v, -5, 5) / 5 * 2.5;
+  const [s, a, v, m, f] = [[.098, .062, .04], [0, .078, .04], [-.098, .062, .04], [.088, -.032, .03], [-.088, -.032, .03]];
+  const back = () => { p.textAlign = 'center'; p.textBaseline = 'middle'; face(...s, S0, S0 + 5.3, 23, 2, 'km/h', i => i % 2 ? '' : 40 + i * 20); band(s[0], s[1], .0384, sp(80), sp(170), '#35b257', 4); band(s[0], s[1], .0384, sp(170), sp(250), '#e6bf2e', 4); turn(p, s[0], s[1], sp(250), () => { p.fillStyle = '#e03222'; p.fillRect(-2.5, -.04 * K, 5, .012 * K); });
+    face(...a, 0, TAU, 50, 5, 'm × 100', i => i < 10 ? i : ''); face(...v, VA(-5), VA(5), 20, 2, 'm/s', i => Math.abs(i - 5)); txt(p, '+', X(v[0]) - 26, Y(v[1]) - 28, 24); txt(p, '–', X(v[0]) - 26, Y(v[1]) + 28, 24);
+    for (const o of [m, f]) { p.fillStyle = '#0b0c0d'; p.beginPath(); p.arc(X(o[0]), Y(o[1]), o[2] * K, 0, TAU); p.fill(); } };
+  // d: speed in m/s, height, climb in m/s, heading, hour
+  return { c, draw(d) { if (first) { back(); first = false; } q.clearRect(0, 0, c.width, c.height); q.drawImage(b, 0, 0); q.textAlign = 'center'; q.textBaseline = 'middle';
+    hand(s[0], s[1], sp(d.v * 3.6), .034, 4); cap(s[0], s[1], 8); q.fillStyle = '#050606'; q.fillRect(X(a[0]) - 27, Y(a[1]) - 52, 54, 22); txt(q, Math.round(d.h), X(a[0]), Y(a[1]) - 40, 20, '#ffcf6b'); hand(a[0], a[1], d.h / 1e4 * TAU, .019, 6); hand(a[0], a[1], d.h / 1e3 * TAU, .035, 3.5); cap(a[0], a[1], 8); hand(v[0], v[1], VA(d.up), .034, 4); cap(v[0], v[1], 8);
+    // compass: the card turns below the mark
+    for (let i = 0; i < 24; i++) turn(q, m[0], m[1], i * TAU / 24 - d.dir, () => { const R = m[2] * K; q.fillStyle = '#e8ecee'; q.fillRect(-1, -R * .95, 2, R * (i % 2 ? .1 : .16)); if (i % 2 === 0) { const t = { 0: 'N', 6: tr('O'), 12: 'S', 18: 'W' }[i]; txt(q, t || i * 1.5, 0, -R * .63, R * (t ? .3 : .2), t === 'N' ? '#ff6a4a' : '#e8ecee'); } }); q.fillStyle = '#ffb02e'; q.beginPath(); q.moveTo(X(m[0]) - 7, Y(m[1]) - m[2] * K); q.lineTo(X(m[0]) + 7, Y(m[1]) - m[2] * K); q.lineTo(X(m[0]), Y(m[1]) - m[2] * K * .78); q.fill();
+    q.fillStyle = '#2a1206'; q.beginPath(); q.roundRect(X(f[0]) - 62, Y(f[1]) - 24, 124, 48, 6); q.fill(); txt(q, '123.450', X(f[0]), Y(f[1]) - 7, 27, '#ff9a3c', 700); txt(q, d.time, X(f[0]), Y(f[1]) + 14, 14, '#ff9a3c'); 
+    // map: the one of the corner of the screen
+    const w = .088 * K, h = .1 * K, x = X(0) - w / 2, y = Y(-.03) - h / 2, o = $('mini'), n = o.width; q.save(); q.beginPath(); q.roundRect(x, y, w, h, 8); q.clip(); q.fillStyle = '#10161a'; q.fillRect(x, y, w, h); q.drawImage(o, n * .2, n * .16, n * .6, n * .6, x, y, w, w); q.fillStyle = '#10161a'; q.fillRect(x, y + w, w, h - w); txt(q, `${Math.round(d.v * 3.6)} km/h  ${d.up < -.05 ? '–' : '+'}${Math.abs(d.up).toFixed(1)}`, x + w / 2, y + w + (h - w) / 2 + 1, 19, '#7fe0a0', 700); q.restore(); } };
+})();
+let panelT = 0, strT = 0;
+// Everything that moves on the glider. GL is always the same one
+function gliderStep(v, fp, dt) {
+  const g = v.g, there = !g.lv, own = ride === v, P = g.part, flying = own && v.air; g.body.visible = there || !fp; if (!own) v.cx = v.cy = 0;
+  g.down = clamp(g.down + (flying && !(v.w > 0) && !v.low ? -dt : dt) / 1.6, 0, 1); const d = sstep(0, 1, g.down); g.gear.position.y = .24 * (1 - d); g.gear.visible = g.down > .02 && (there || !fp); if (!there) return;
+  const x = v.cx || 0, y = v.cy || 0, set = (o, a) => o.quaternion.setFromAxisAngle(o.ax, a); set(P.ail, -x * .32); set(P.ail2, -x * .32); set(P.rud, x * .35); set(P.elev, -y * .3); set(P.door, d * 1.5); set(P.door2, -d * 1.5); g.stick.rotation.set(y * .2, 0, x * .22);
+  strT += dt * (v.v > 8 ? 1 : 0); set(P.string, -x * .3 + Math.sin(strT * 23) * .05 + Math.sin(strT * 37) * .03); g.pilot.visible = own; if (own) { g.pilot.hold(g.stick); g.pilot.head.scale.setScalar(fp ? .001 : 1); }
+  const up = own && dt > 0 && v.y0 !== undefined ? clamp((v.y - v.y0) / dt, -20, 20) : 0; v.y0 = v.y; v.up = lerp(v.up || 0, flying ? up : 0, 1 - Math.exp(-dt * 2)); g.dialM.color.setScalar(NIGHT_ > .3 ? .5 : .95); if ((panelT -= dt) < 0 && (own || panelT < -1)) { panelT = .07; PANEL.draw({ v: v.v, h: v.y, up: v.up, dir: Math.PI - v.a, time: hhmm() }); g.dialM.map.needsUpdate = true; }
+}
+
 // ---- who sits inside -------------------------------------------------------------
 const SIT = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), p: new THREE.Vector3(), t: new THREE.Vector3(), q: new THREE.Quaternion(), r: new THREE.Quaternion(), m: new THREE.Matrix4() };
 // turns a bone so that what points along u (world) points along v
@@ -93,13 +136,16 @@ function driver(g, n, h) {
   const p = realPerson(n), B = Object.fromEntries(p.children[0].skeleton.bones.map(b => [b.name.slice(6) || 'root', b])), v = new THREE.Vector3(), w = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), way = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(g.matrixWorld), turn = (b, r) => { const e = new THREE.Vector3(1, 0, 0).transformDirection(g.matrixWorld); b.parent.getWorldQuaternion(SIT.q); b.quaternion.premultiply(SIT.q.clone().invert().multiply(SIT.r.setFromAxisAngle(e, r)).multiply(SIT.q)); b.updateWorldMatrix(false, true); };
   g.add(p); g.updateWorldMatrix(true, true); const [sx, sy, sz] = h.seat; g.worldToLocal(B.Pelvis.getWorldPosition(v)); const put = () => { g.updateWorldMatrix(true, false); p.updateWorldMatrix(false, true); g.worldToLocal(B.Pelvis.getWorldPosition(v)); p.position.x += sx - v.x; p.position.y += sy + .05 - v.y; p.position.z += sz + .03 - v.z; p.updateWorldMatrix(true, true); };
   // lean back until the head is where the eyes of the driver are, tall people sit a little smaller
-  put(); const top = () => g.worldToLocal(B.Head.getWorldPosition(w)).y - h.eye[1] + .06; let lean0 = 0; while (top() > 0 && lean0 < .4) { turn(B.Spine, -.04); lean0 += .04; } turn(B.Neck, lean0 * .8); for (let i = 0; i < 12 && top() > 0; i++) { p.scale.multiplyScalar(.985); put(); }
+  put(); const top = () => g.worldToLocal(B.Head.getWorldPosition(w)).y - h.eye[1] + .06; let lean0 = 0; if (h.stick) { turn(B.Pelvis, -.42); put(); } while (top() > 0 && lean0 < .4) { turn(B.Spine, -.04); lean0 += .04; } turn(B.Neck, lean0 * .8); for (let i = 0; i < 12 && top() > 0; i++) { p.scale.multiplyScalar(.985); put(); }
   for (const s of [1, -1]) { const k = s > 0 ? 'L_' : 'R_', t = g.localToWorld(v.set(sx + s * .11, h.foot[0], h.foot[1])); reach(B[k + 'Thigh'], B[k + 'Calf'], B[k + 'Foot'], t, way(s * .25, 1, .3)); }
-  const [cx, cy, cz, lean, r = .185] = h.wheel, hand = [1, -1].map(s => { const k = s > 0 ? 'L_' : 'R_', H = B[k + 'Hand'], th = B[k + 'Finger0'].position.clone(); th.x = 0; th.normalize(); const pa = new THREE.Vector3().crossVectors(X, th); for (const f of [1, 2, 3, 4]) for (const [q, a] of [['', 1], ['1', 1.25]]) { const b = B[k + 'Finger' + f + q]; b.quaternion.identity().setFromAxisAngle(th, -s * a); } return { s, k, H, own: SIT.m.clone().makeBasis(X, th, pa).invert() }; });
+  const [cx, cy, cz, lean, r = .185] = h.wheel || [], hand = [1, -1].map(s => { const k = s > 0 ? 'L_' : 'R_', H = B[k + 'Hand'], th = B[k + 'Finger0'].position.clone(); th.x = 0; th.normalize(); const pa = new THREE.Vector3().crossVectors(X, th); for (const f of [1, 2, 3, 4]) for (const [q, a] of [['', 1], ['1', 1.25]]) { const b = B[k + 'Finger' + f + q]; b.quaternion.identity().setFromAxisAngle(th, -s * a); } return { s, k, H, own: SIT.m.clone().makeBasis(X, th, pa).invert() }; });
+  // Hand to a place (v, world). x = where the fingers point, y = where the thumb points
+  const grip = ({ s, k, H, own }, x, y, pole) => { w.copy(v).addScaledVector(x, -.085); reach(B[k + 'UpperArm'], B[k + 'Forearm'], H, w, pole); (p.miss = p.miss || [])[s > 0 ? 0 : 1] = H.getWorldPosition(new THREE.Vector3()).distanceTo(w);
+    y.addScaledVector(x, -y.dot(x)).normalize(); const z = new THREE.Vector3().crossVectors(x, y); SIT.m.makeBasis(x, y, z).multiply(own); SIT.r.setFromRotationMatrix(SIT.m); H.parent.getWorldQuaternion(SIT.q); H.quaternion.copy(SIT.q.invert().multiply(SIT.r)); H.updateWorldMatrix(false, true); };
+  if (h.stick) p.hold = o => { g.updateWorldMatrix(true, false); o.updateWorldMatrix(false, false); p.updateWorldMatrix(false, true); g.localToWorld(v.set(h.brake[0] - .01, h.brake[1] + .045, h.brake[2])); grip(hand[0], way(.25, -.3, .9), way(-.8, .2, .4), way(.1, -1, -.3)); o.localToWorld(v.set(...h.grip)).addScaledVector(way(-1, 0, 0), .024); grip(hand[1], way(.3, -.05, 1), way(.1, 1, -.2), way(-.7, -1, -.2)); }; else
   p.hold = a => { g.updateWorldMatrix(true, false); p.updateWorldMatrix(false, true); a = clamp(a, -1.1, 1.1); const cl = Math.cos(lean), sl = Math.sin(lean), at = (x, y, z) => v.set(cx + x, cy + y * cl - z * sl, cz + y * sl + z * cl); // place on the wheel, z = away from the driver
-    for (const { s, k, H, own } of hand) { const t = (s > 0 ? .2 : Math.PI - .2) + a * s * s, c = Math.cos(t), e = Math.sin(t), x = way(-s * .3 , .42, 1), y = way(-s * .35, 1, -.25); g.localToWorld(at(c * r * 1.06, e * r * 1.06, -.035)); w.copy(v).addScaledVector(x, -.085); reach(B[k + 'UpperArm'], B[k + 'Forearm'], H, w, way(s * .55, -1, -.1)); (p.miss = p.miss || [])[s > 0 ? 0 : 1] = H.getWorldPosition(new THREE.Vector3()).distanceTo(w);
-      y.addScaledVector(x, -y.dot(x)).normalize(); const z = new THREE.Vector3().crossVectors(x, y); SIT.m.makeBasis(x, y, z).multiply(own); SIT.r.setFromRotationMatrix(SIT.m); H.parent.getWorldQuaternion(SIT.q); H.quaternion.copy(SIT.q.invert().multiply(SIT.r)); H.updateWorldMatrix(false, true); } };
-  p.hold(0); p.head = B.Head; p.n = n; p.children[0].layers.enable(1); return p;
+    for (const q of hand) { const { s } = q, t = (s > 0 ? .2 : Math.PI - .2) + a * s * s, c = Math.cos(t), e = Math.sin(t); g.localToWorld(at(c * r * 1.06, e * r * 1.06, -.035)); grip(q, way(-s * .3, .42, 1), way(-s * .35, 1, -.25), way(s * .55, -1, -.1)); } };
+  p.hold(h.stick ? g.stick : 0); p.head = B.Head; p.n = n; p.children[0].layers.enable(1); return p;
 }
 
 // ---- cockpit: the vehicle the player sits in -------------------------------------------
@@ -122,8 +168,8 @@ function sit(v) {
   const h = CARH[v.k || v.t].in, g = v.g; K.who = driver(g, RM.manT.indexOf(P.g.children[0].material.map), h); K.who.headless = false;
   K.dialM = K.dialM || new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(DIAL.c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 }), transparent: true }); if (h.dial) K.dial = plate(g, h.dial, K.dialM); if (h.screen) { if (!K.mapM) { const t = new THREE.CanvasTexture($('mini')); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1, .54); t.offset.set(0, .23); K.mapM = new THREE.MeshBasicMaterial({ map: t }); } K.map = plate(g, h.screen, K.mapM); } K.V = -1;
 }
-// Eyes at the head of the driver; the glider keeps its own place
-const eyeOf = v => v.t === 'glider' ? [0, 1.1, 1.2] : v.bus ? [-.86, 1.72, 1.3] /* window seat behind the front door */ : CARH[v.k || v.t].in.eye;
+// Eyes at the head of the driver. In the glider the head comes forward when it looks down, otherwise the own chest is in the way
+const eyeOf = v => v.t === 'glider' ? (([x, y, z]) => [x, y, z + .2 * sstep(.2, 1.1, pitch)])(CARH.glider.in.eye) : v.bus ? [-.86, 1.72, 1.3] /* window seat behind the front door */ : CARH[v.k || v.t].in.eye;
 // Is there a cabin to look at? Until it is loaded, the vehicle stays hidden while looking through the eyes of the driver
 function cockpit(v, fp, dt) {
   const K = COCK, car = v && v.t !== 'glider' && !v.bus ? v : null, n = car && carNear(car.k || car.t); if (K.v && K.v !== car) { shell(K.v, false, true); sit(null); } if (!car) return;
@@ -160,5 +206,5 @@ let carT = 0, carN = 0; function carsStep(fp, dt) {
   for (const v of VEH) if (v.g.kind) { v.g.lod(v === ride ? 0 : lvl(at(v))); v.g.light(v === ride ? lit + (v.brake ? 2 : 0) : 0); } else if (v.t === 'tractor' && at(v) < 40 && carNear('tractor')) inner(v);
   for (const n of NPC) if (n.g.visible) { const g = n.g, d = at(n), l = g.lod(n === ride ? 0 : lvl(d)); if (n.bus) { const on = !(l && fp && n === ride); /* false: the cabin is not there yet */ if (g.body.visible !== on) for (const o of [g.body, ...g.W]) o.visible = on; } g.light(lit + (n.v < n.max * .5 && !n.bus || n.bus && n.v < 1 ? 2 : 0)); if (!l) { if (!g.who) { const w = RM.manT[g.whoN = g.whoN === undefined ? FOLK[(NPC.indexOf(n) * 3 + 1) % FOLK.length].n : g.whoN]; if (w.image) { g.who = driver(g, g.whoN, CARH[g.kind].in); } else RM.man(g.whoN).catch(() => {}); } else { g.steer.rotation.z = -(n.st || 0); g.who.visible = !!RM.manT[g.whoN].image; } } else if (g.who) g.who.visible = false; }
   if (tick) for (const q of PARKED) { const d = at(q), l = lvl(d); if (l === q.l || !l && !carNear(q.k)) continue; q.l = l; q.m.geometry = carWhole(q.k, l); if (!l && !q.pane && CNEAR[q.k].g) { q.pane = new THREE.Mesh(CNEAR[q.k].g, paneMat()); q.pane.renderOrder = 2; q.m.add(q.pane); } if (q.pane) q.pane.visible = !l; if (!l && q.ev && !q.E) q.m.add(q.E = plateE(q.k)); if (q.E) q.E.visible = !l; }
-  cockpit(ride, fp, dt); const v = ride && ride.loan ? ride : null; if (v) Object.assign(LOANL, { x: v.x, z: v.z, a: v.a });
+  cockpit(ride, fp, dt); gliderStep(GL, fp && ride === GL, dt); const v = ride && ride.loan ? ride : null; if (v) Object.assign(LOANL, { x: v.x, z: v.z, a: v.a });
 }
