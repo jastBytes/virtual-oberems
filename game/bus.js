@@ -28,7 +28,7 @@ function makeBus(scene, way, pace) {
   // minutes from either end of the way to the first stop
   const lead = d => { const N = way.length, f = n.run.find(s => s[1] === d); let len = 0; for (let i = d > 0 ? 1 : N - 1; d > 0 ? i < f[0] : i > f[0]; i += d) len += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]) / Math.min(16.5, pace[i]); return (len + 4) / 60; }, LEAD = { 1: lead(1), [-1]: lead(-1) };
   // sets out on trip q in direction d from point i of the way
-  n.start = (q, d, i) => { GONE.push(q); if (GONE.length > 9) GONE.shift(); const e = way[i + d]; g.visible = false; Object.assign(n, { idle: 0, i: i + d * .5, d, turn: q[4] === 2, v: 9, k: n.run.findIndex(s => s[1] === d && (s[0] - i) * d > 0), wait: 0, y: surf(...way[i]), a: Math.atan2(e[0] - way[i][0], e[1] - way[i][1]) }); n.trip = q; g.sign(q[2], q[3]); };
+  n.start = (q, d, i) => { GONE.push(q); if (GONE.length > 9) GONE.shift(); const e = way[i + d]; g.visible = false; Object.assign(n, { idle: 0, i: i + d * .5, d, turn: q[4] === 2, v: Math.min(9, pace[i]), k: n.run.findIndex(s => s[1] === d && (s[0] - i) * d > 0), wait: 0, y: surf(...way[i]), a: Math.atan2(e[0] - way[i][0], e[1] - way[i][1]) }); n.trip = q; g.sign(q[2], q[3]); };
   // the stop ahead, or none after the last one of the trip
   n.next = () => { const s = n.run[n.k]; return s && (s[1] === n.d || n.turn && n.d > 0) ? s : null; };
   // nobody can ride on from stop number j of OSM.stops: after it the bus leaves the map

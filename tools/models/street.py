@@ -701,7 +701,7 @@ def workLight():
 def torch():
     """In the hand of the police: 26 cm long, y = 0 and z = 0 is where the hand holds it, it shines to +z"""
     M = Matrix.Rotation(pi / 2, 4, "X"); lathe("torch", BLACK, [(0, -.1), (.016, -.1), (.016, .09), (.026, .12), (.027, .158), (.022, .158)], seg(16), M); lathe("torch", "#e9ecef", [(.022, .153), (0, .155)], seg(16), M)
-def roadBlocks(): barrier(); foot2(); warnLamp("lampRed", RB_YEL, "#c8140e"); warnLamp("lampYel", RB_YEL, "#f0a008"); cone75(); workLight(); torch()
+def roadBlocks(): barrier(); foot2(); warnLamp("lampRed", RB_YEL, "#c8140e"); cone75(); workLight(); torch()
 
 def build():
     mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture(); playgrounds(); roadBlocks()
