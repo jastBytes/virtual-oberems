@@ -200,6 +200,7 @@ function carBeside() { let b = 3.4, q = null; for (const o of PARKED) { const d 
 // Shapes, lamps and drivers by distance. A car close up has eight times the triangles of the next shape, so only the nearest few get it (carN = how near that is, their files are loaded a little earlier), at the lowest quality only what the player drives.
 // CARD = for level 0, 1, 2: how many close up, how near at most, and up to where the medium shape goes
 const CARD = LOWEND ? [[0, 0, 26], [2, 14, 50], [4, 24, 100]] : [[0, 0, 45], [6, 18, 80], [10, 32, 160]];
+// The shadow of a parked car stays that of the earlier shape until the map is drawn anew for another reason: the outlines hardly differ, and drawing all lamps again for each car that one passes would stop the picture
 let carT = 0, carN = 0; function carsStep(fp, dt) {
   const [most, close, far] = CARD[ql], tick = (carT -= dt) < 0; if (tick) { carT = .12; carN = 0; if (most) { const L = []; for (const l of [PARKED, VEH, NPC]) for (const o of l) { const k = o.g ? (l === VEH || o.g.visible) && o.g.kind : o.k, d = o === ride ? 0 : Math.hypot(o.x - camP.x, o.z - camP.z); if (k && d < close + 11) L.push([d, k]); } L.sort((a, b) => a[0] - b[0]); for (const q of L.slice(0, most)) carNear(q[1]); carN = Math.min(close, L[most] ? L[most][0] : close); } }
   const lvl = d => d < carN ? 0 : d < far ? 1 : 2, lit = NIGHT_ > .2 ? 1 : 0, at = o => Math.hypot(o.x - camP.x, o.z - camP.z);

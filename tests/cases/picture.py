@@ -3,14 +3,14 @@ pg = page(480, 300)  # the picture counts here, a small one will do
 E = pg.evaluate
 pg.click("#go"); E("live = false; tod = .4; [P.x, P.z] = [CHURCH.x + 5, CHURCH.z]; P.y = surf(P.x, P.z); sim(.2); quality(2)")
 
-# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
-E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
+# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away, at most three pictures later (never together with the fine map)
+E("window.M1 = () => GU.uFM.value.elements.join(); window.DRAW4 = () => { for (let i = 0; i < 4; i++) { sim(.1); draw(); } }; DRAW4(); window.A1 = M1(); P.x += 5; DRAW4()")
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
-E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
+E("P.x += 300; DRAW4()"); check("far shadows follow the player", E("A1 !== M1()"))
 
 # Fine shadows: when the player moves on, the map moves by whole pixels, otherwise the edges of all shadows jump
 got = E("""(() => { const at = () => { light(); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); const v = new THREE.Vector3(P.x0, H(P.x0, P.z0), P.z0).project(sun.shadow.camera), n = sun.shadow.mapSize.x / 2; return [v.x * n, v.y * n]; };
-  P.x0 = P.x; P.z0 = P.z; const x = P.x, z = P.z, y = P.y, a = at(), L = []; for (const [i, j, k] of [[5, 0, 0], [0, 9, 0], [-13, 7, 0], [21, -17, 9]]) { P.x = x + i; P.z = z + j; P.y = y + k; const b = at(); L.push(Math.hypot(b[0] - a[0], b[1] - a[1]) > 9, ...b.map((v, n) => Math.abs(v - a[n] - Math.round(v - a[n])) < .02)); } P.x = x; P.z = z; P.y = y; light(); return L; })()""")
+  P.x0 = P.x; P.z0 = P.z; const x = P.x, z = P.z, y = P.y, a = (SH.stale = true, at()) /* with the sun of this moment, like those after it */, L = []; for (const [i, j, k] of [[5, 0, 0], [0, 9, 0], [-13, 7, 0], [21, -17, 9]]) { P.x = x + i; P.z = z + j; P.y = y + k; const b = at(); L.push(Math.hypot(b[0] - a[0], b[1] - a[1]) > 9, ...b.map((v, n) => Math.abs(v - a[n] - Math.round(v - a[n])) < .02)); } P.x = x; P.z = z; P.y = y; light(); return L; })()""")
 check("fine shadows move by whole pixels", all(got), got)
 
 # Calm picture: on at normal quality, off when saving power, the camera matrix is left as it was, all triangles are still counted
@@ -54,3 +54,9 @@ got = E("""(() => { const G = new Geo(), H = [[1, 2, 1, 2.2, .3], [1, 2, 3, 4, .
   let area = 0; const v = G.v, hit = (x, y) => { let n = 0; for (let i = 0; i < v.length; i += 9) { const c = (a, b) => (v[b] - v[a]) * (y - v[a + 1]) - (v[b + 1] - v[a + 1]) * (x - v[a]); if (c(i, i + 3) > 0 && c(i + 3, i + 6) > 0 && c(i + 6, i) > 0) n++; } return n; };
   for (let i = 0; i < v.length; i += 9) area += ((v[i + 3] - v[i]) * (v[i + 7] - v[i + 1]) - (v[i + 4] - v[i + 1]) * (v[i + 6] - v[i])) / 2; return [area, hit(1.51, 1.63), hit(4.52, .13), hit(5.51, 3.71), hit(1.53, 2.57), hit(8.03, 2.01)]; })()""")
 check("walls have openings and no gaps", abs(got[0] - (65 - 1.2 - 1 - 3 - 1.8)) < .01 and got[1:] == [0, 0, 0, 1, 1], got)
+# The occlusion is multiplied into the picture of the scene, whose texture is a new one after each change of size or samples. Without it (own = false) the picture has to be brighter every time
+got = E("""(() => { [P.x, P.z] = [CHURCH.x + 5, CHURCH.z]; P.y = surf(P.x, P.z); live = false; tod = .4; quality(2); sim(.2); const g = R.getContext(), own = R.render, k0 = FINER.k, ratio = R.getPixelRatio(), out = []; while (g.getError()); BLUR.coarse = false;
+  const sum = () => { fx.reset(); for (let i = 0; i < 3; i++) { R.shadowMap.needsUpdate = true; paint(); } const w = g.drawingBufferWidth, h = g.drawingBufferHeight, b = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); let s = 0; for (let i = 0; i < b.length; i += 4) s += b[i + 1]; return s / w / h; };
+  for (const [k, r] of [[1, 1], [.7, 1], [.7, .8], [1, .8], [1, 1]]) { FINER.k = k; R.setPixelRatio(r); size(); const a = sum(); R.render = function (s, c) { if (s.children.length === 1 && s.children[0].material.blending === THREE.MultiplyBlending) return; own.call(R, s, c); }; const b = sum(); R.render = own; out.push([a, b]); }
+  FINER.k = k0; R.setPixelRatio(ratio); size(); BLUR.coarse = true; return [out, g.getError()]; })()""")
+check("occlusion darkens the picture at every size", got[1] == 0 and all(30 < a < b * .99 for a, b in got[0]) and max(a for a, _ in got[0]) < min(a for a, _ in got[0]) * 1.06, got)

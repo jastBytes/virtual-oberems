@@ -203,13 +203,13 @@ function makeLampGlow(late, lamps, add) {
   return { on(k) { Q.visible = k > 0; GU.uLg.value.w = k; m.uniforms.uH.value = $('gl').height / 2; }, put(i, x, y, z, c, s) { P.set([x, y, z], (n + i) * 3); K.set([c[0], c[1], c[2], s], (n + i) * 4); }, done() { g.attributes.position.needsUpdate = g.attributes.aC.needsUpdate = true; } };
 }
 // Shadows of the street lamps nearest to the player: each lamp looks straight down into its part of one map (two columns, SR rows), so the ground gets the same detail everywhere and what is higher than the lamp stays lit.
-// light = never in the scene, it only carries the map for R.shadowMap.render in game.js. pick() returns true when the lamps have changed; the furthest one is always faded out, so none jumps in
+// light = never in the scene, it only carries the map for R.shadowMap.render in game.js. pick() returns the places (0 .. SN - 1) that got another lamp, the others keep theirs; the furthest one is always faded out, so none jumps in
 function makeLampShadows(lamps) {
   const light = new THREE.SpotLight(), sh = light.shadow, L = lamps.map(l => { const h = lampHead(l); return [h[0], h[1] - .12, h[2]]; }), C = [], F = [], U = GU.uLs.value; let now = [];
   sh.mapSize.set(SM, SM); sh._frameExtents.set(2, SR); sh._viewportCount = SN; sh._viewports = []; for (let i = 0; i < SN; i++) { const c = new THREE.PerspectiveCamera(150, 1, .7, 30); c.rotation.x = -Math.PI / 2; C.push(c); F.push(new THREE.Frustum()); sh._viewports.push(new THREE.Vector4(i & 1, i >> 1, 1, 1)); }
   sh.updateMatrices = () => {}; sh.getCamera = i => C[i]; sh.getFrustum = i => F[i];
-  return { light, pick(on, x, z) { if (!on || L.length <= SN) { U[0].w = -1; return false; } const d = L.map((l, i) => [Math.hypot(l[0] - x, l[2] - z), i]).sort((a, b) => a[0] - b[0]), R0 = d[SN][0], N = d.slice(0, SN).map(q => q[1]), fresh = N.some(i => !now.includes(i));
-    if (fresh) { now = N; N.forEach((k, i) => { const l = L[k], c = C[i]; c.position.set(...l); c.fov = 2 * Math.atan(clamp(21 / (l[1] - H(l[0], l[2])), 2, 5.7)) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); sh._updateMatrix(c, GU.uLm.value[i], F[i], sh._viewports[i]); }); }
+  return { light, fresh: [] /* places that have to be drawn anew */, pick(on, x, z) { if (!on || L.length <= SN) { U[0].w = -1; return []; } const d = L.map((l, i) => [Math.hypot(l[0] - x, l[2] - z), i]).sort((a, b) => a[0] - b[0]), R0 = d[SN][0], N = d.slice(0, SN).map(q => q[1]), add = N.filter(k => !now.includes(k)), fresh = add.length ? C.map((c, i) => i).filter(i => !N.includes(now[i])) : [];
+    fresh.forEach((i, n) => { const k = now[i] = add[n], l = L[k], c = C[i]; c.position.set(...l); c.fov = 2 * Math.atan(clamp(21 / (l[1] - H(l[0], l[2])), 2, 5.7)) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); sh._updateMatrix(c, GU.uLm.value[i], F[i], sh._viewports[i]); });
     now.forEach((k, i) => { const l = L[k]; U[i].set(...l, on * sstep(R0, R0 * .75, Math.hypot(l[0] - x, l[2] - z))); }); return fresh; } };
 }
 // Shadow of one pair of headlights (uHp[0]: the car in use, or the nearest one): both lamps count as one between them, 48 m ahead. aim() returns true when it has moved, then everything is drawn again
