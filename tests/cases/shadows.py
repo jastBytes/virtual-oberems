@@ -18,7 +18,8 @@ E("""live = false; tod = .5; quality(2); [P.x, P.z] = [-14, -60]; P.y = surf(P.x
 day = E("SAME(12, [sun])")
 check("by day: the map is the same as drawn anew", day["wrong"] == [0] and all(day["some"]), day)
 check("by day: only a part is copied", 0 < day["area"] < .6, day["area"])
-E("tod = .96; { const l = world.lamps.find(q => inVill(q.x, q.z)); P.x = l.x + 2; P.z = l.z + 2; P.y = surf(P.x, P.z); } sim(.5); 0")
+# Parked cars keep their shape from here on (carT): a finer one arrives at any time, and its shadow is not drawn anew for that, see cars.js
+E("carT = 1e9; SH.stale = true; tod = .96; { const l = world.lamps.find(q => inVill(q.x, q.z)); P.x = l.x + 2; P.z = l.z + 2; P.y = surf(P.x, P.z); } sim(.5); 0")
 night = E("SAME(12, [sun, lampCast.light])")
 check("at night: the maps are the same as drawn anew", night["wrong"] == [0, 0] and all(night["some"]), night)
 check("at night: only a part is copied", night["area"] < .7, night["area"])
