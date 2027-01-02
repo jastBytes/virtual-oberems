@@ -42,7 +42,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 ### Fahren und Missionen
 
-- Neun Missionen und 22 Stempelstellen
+- Neun Missionen, 22 Stempelstellen und fünf Fotoaufträge
 - Autos, Geländewagen, Traktor, Kipper, Segelflugzeug und ein Löschfahrzeug der Feuerwehr
 - Auch jedes parkende Auto lässt sich fahren. Vom Fahrersitz siehst du Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
 - Jedes zweite Auto ist ein E-Auto, erkennbar am E auf dem Kennzeichen (die Auswahl ist erfunden)
@@ -69,7 +69,7 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 ### Fotos
 
 - Fotomodus: Die Welt steht still, die Kamera fliegt frei. Uhrzeit, Wetter und Zoom sind wählbar, auf „maximal“ auch Unschärfe und Schärfepunkt wie bei einer Kamera. Danach geht es genau dort weiter, wo du aufgehört hast
-- Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern
+- Foto als Postkarte „Gruß aus Oberems“, zum Teilen am Handy oder zum Speichern. Ein erfüllter Fotoauftrag steht mit auf der Karte
 
 ### Grafik und Technik
 
