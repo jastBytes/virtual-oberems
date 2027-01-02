@@ -123,6 +123,13 @@ check("trees as high as measured", 28000 < trees["n"] < 34000 and 17 < trees["mi
 # The streets beyond the edge (far.bin) stay outside the map. Read from the wrong place they once ran through the middle of the village
 L = pg.evaluate("(() => { const p = LAND.lines.flatMap(l => l.p); return { n: LAND.lines.length, inside: p.filter(q => landEdge(...q) === 0 && q[0] > BX0 + 1 && q[0] < BX1 - 1 && q[1] > BZ0 + 1 && q[1] < BZ1 - 1).length, wide: LAND.lines.filter(l => l.w < 2.5 || l.w > 8).length }; })()")
 check("streets of the land around stay outside", L["n"] > 200 and L["inside"] == 0 and L["wide"] == 0, L)
+# The houses out there (far_houses.py) stand outside, on the ground, not on a main road, and no tree grows in them
+L = pg.evaluate("""(() => { const H = LAND.houses, T = landTrees().concat(landGardens()), big = LAND.lines.filter(l => l.w > 5).flatMap(l => resample(l.p, 6)), at = new Set(big.map(p => Math.floor(p[0] / 3) + ',' + Math.floor(p[1] / 3)));
+  return { n: H.length, kinds: new Set(H.map(q => q[6])).size, out: H.every(q => landEdge(q[0], q[1]) > 0 && landEdge(q[0], q[1]) < 1550), size: H.every(q => q[2] >= q[3] - .5 && q[3] > 2 && q[5] > 2 && q[5] < 30), y: H.every(q => Number.isFinite(landH(q[0], q[1]))), road: H.filter(q => at.has(Math.floor(q[0] / 3) + ',' + Math.floor(q[1] / 3))).length, trees: T.filter(t => LAND.busy(t[0], t[1], 0)).length, wood: Math.max(...H.filter(q => landEdge(q[0], q[1]) < 1000).map(q => landTop(q[0], q[1]))) }; })()""")
+check("houses of the places around", L["n"] > 2500 and L["kinds"] == 4 and L["out"] and L["size"] and L["y"] and L["road"] < 5 and L["trees"] == 0 and L["wood"] < 16, L)
+# and the main roads go on where the map ends
+L = pg.evaluate("LAND.lines.filter(l => l.w > 5).flatMap(l => [l.p[0], l.p[l.p.length - 1]]).filter(p => landEdge(...p) < 2).map(p => Math.min(...ROADS.filter(r => r.k !== 'p').flatMap(r => [r.p[0], r.p[r.p.length - 1]]).map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))))")
+check("main roads go on beyond the edge", len(L) >= 7 and max(L) < 7, [round(v, 1) for v in L])
 wide = pg.evaluate("world.TL.filter(t => t[5] && t[6] > t[2] * .56 && roadAt(t[0], t[1]).d < t[6] * 2).length")
 check("firs beside a road are slim, their branches do not block it", wide == 0, wide)
 # Signs of the bus stops: beside the road and near the recorded place, also at the mouth of a side street, three for each direction

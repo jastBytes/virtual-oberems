@@ -423,7 +423,7 @@ function buildWorld(scene) {
     const vil = inVill(x, z), clearT = (x, z) => roadAt(x, z, q => q.k !== 'p').d > (vil ? 1.3 : 1) && !(vil && onPave(x, z, .5)) && roadAt(x, z).d > .5 && !collide({ x, z }, vil ? .9 : .3); if (!clearT(x, z)) { let ok = 0; for (let q = .7; q < 6 && !ok; q += .7) for (let k = 0; k < 16 && !ok; k++) { const X = x + Math.sin(k * .3927) * q, Z = z + Math.cos(k * .3927) * q; if (clearT(X, Z) && !fieldAt(X, Z)) { x = X; z = Z; ok = 1; } } if (!ok) continue; }
     // height and crown as measured (the models are 8.9 and 7.65 high, their crowns 2.35 and 2.9 wide); s = scale upwards, w = sideways
     const s = (h + .3) / (f ? 8.9 : 7.65); let w = clamp(cr / (f ? 2.35 : 2.9), s * .5, s); if (vil) while (w > s * (h > 10 ? .8 : .4) && collide({ x, z }, w * (f ? 1.5 : 1.73), 1)) w *= .85; if (f) while (w > s * .55 && roadAt(x, z).d < w * 2.1) w *= .85; /* no fir branches across the road */ TL.push([x, z, s, rnd() * 6.3, H(x, z) - .3, f, w, red]); addCol({ x, z, r: .22 * w }); }
-  if (!LITE) woodMap(TL);
+  const LT = landTrees(); if (!LITE) woodMap(TL.concat(LT));
   seed = 1664625804; // gardens do not depend on the number of trees
   out.parked = buildGardens(scene, out.houses, cell, near, out.lane);
 
@@ -464,7 +464,7 @@ function buildWorld(scene) {
   for (const [k, m, old, at] of [['foot', metal, 0, 0], ['pole', metal, 0, 1.2], ['footL', metal, 2, 0], ['poleL', metal, 2, 1.2], ['head', metal, 3, -1], ['light', out.lampMat, 3, -1], ['old', metal, 1, 0], ['oldGlass', pane, 1, 0], ['oldBulb', out.lampMat, 1, 0]]) { const L = out.lamps.filter(l => l.old ? old === 1 : old === 3 || old === (l.h > .92 ? 2 : 0)), I = new THREE.InstancedMesh(streetGeo(k), m, L.length); L.forEach((l, i) => { D.position.set(l.x, l.y + (at < 0 ? l.h * 5 : at), l.z); D.rotation.set(0, l.r, 0); D.scale.set(1, at > 0 ? l.h * 5 - at : 1, 1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); }); I.frustumCulled = false; scene.add(I); }
 
   // trees where the aerial photo shows them, grouped in tiles so that off-screen ones are skipped
-  out.forest = makeForest(scene, R, TL.concat(landTrees())); out.trees = TL.length; out.TL = TL; out.land = makeLand(scene);
+  out.forest = makeForest(scene, R, TL.concat(LT, landGardens())); out.trees = TL.length; out.TL = TL; out.land = makeLand(scene, out);
   // garden shrubs
   { const L = []; for (const [x, z, r] of D0.S) if (roadAt(x, z).d > r * .7 && !collide({ x, z }, .3, 1)) L.push([x, z, r / .75]); const cl = new THREE.Color(), BG = TREES.bush(), BM = MATS.leaf('card'), T = new Map(); L.forEach((q, i) => { q[3] = i; const k = Math.floor(q[0] / 128) + ',' + Math.floor(q[1] / 128); (T.get(k) || T.set(k, []).get(k)).push(q); }); for (const Q of T.values()) { const g = new THREE.BufferGeometry(), B = new THREE.Box3(), V = new THREE.Vector3(); for (const a in BG.attributes) g.setAttribute(a, BG.attributes[a]); const I = new THREE.InstancedMesh(g, BM, Q.length); Q.forEach((q, n) => { const i = q[3], y = H(q[0], q[1]) - .1; D.position.set(q[0], y, q[1]); D.rotation.set(0, i, 0); D.scale.setScalar(q[2]); D.updateMatrix(); I.setMatrixAt(n, D.matrix); B.expandByPoint(V.copy(D.position)); const t = i % 9; I.setColorAt(n, t === 0 ? cl.setRGB(1.5, .8, 1.1) : t === 1 ? cl.setRGB(1.5, 1.1, .7) : cl.setRGB(.8 + i % 5 * .09, .95, .85)); }); g.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 3; I.boundingSphere = g.boundingSphere; I.castShadow = !LOWEND; scene.add(I); near(I); } }
   return out;

@@ -40,6 +40,8 @@ Sources and required notices: [CREDITS.md](../CREDITS.md).
 
 Made by `far.py` for the land up to 9.6 km around the map. `far.bin` has three height grids (32, 96 and 256 m) from the Terrain Tiles, for each node the share of forest and of conifers (basemap.de) and for each 12 m cell of the strip next to the map whether a tree stands there, then streets and tracks close to the map as lines. `far.webp` holds the colours: orthophotos of the HVBG, matched to the painted ground inside. Its axes are true to scale inside the map and squeezed outside. Clearings in the photo count as open land. The exact layout is described at the top of the script.
 
+The houses of the places around (up to 1.5 km) stand at the end of `far.bin`, added by `far_houses.py`: outlines from basemap.de as one to three rectangles each, with their kind. The source gives only one height per kind (9 m for dwellings). Eaves, roofs, colours, windows and garden trees are invented in `far.js`.
+
 ## Rebuilding
 
 The committed files are the source of truth for the game. The scripts document how they were made. They grew step by step, some contain corrections found by eye, so this is **not** a one-command build. `osm.py`, `roads.py` and `tools/stars.py` have been checked to reproduce the committed files exactly. The earlier steps have not been rerun since they moved into this repo.
@@ -73,6 +75,7 @@ python3 ../build.py                # and so on
 | 7c5 | `bus_times.py` | Departures of the buses (free GTFS feed of gtfs.de, 263 MB) -> prints `BUST` for `bus.js`. Needs no other step, repeat after a change of the timetable |
 | 7e | `fields.py` | Arable land -> `fields.json` (needs `alkis/NutzungAll.xml` and the finished game data; repeat after changes to roads or trees) |
 | 7f | `far.py` | Land around the map -> `far.bin`, `far.webp` (fetches its own sources into `far/`) |
+| 7f2 | `far_houses.py` | Houses around the map -> end of `far.bin`. Run it after every run of `far.py`, which writes the file without them |
 | 7g | `strip.py north land`, `strip.py north paint`, the same with `south`, then with `limes` | The strips z -1424 to -848, z 688 to 1072 and z 1072 to 1648, added to the finished first map: heights, roads, simple houses, forest; painted ground `n0`-`n3.jpg`, `s0`-`s3.jpg` and `l0`-`l3.jpg`, top and bottom of `map.jpg`. The order with the other scripts (`stream.py`, `trees.py -848`, `fields.py -848`, `trails.py -848`, `far.py`, in the south with 688, for `limes` with 1072) is at the top of the script |
 | 8 | `roadpos.py`, `roads.py` | Moves road axes into the cadastral road parcels, starting from `stages/before_roads.json` |
 | 8a | `streets.py` | Axes, widths, pavements, mouths, markings and lamps read in the photo (`stages/streets.json`) -> `r`, `main`, `bund`, `wk`, `jn`, `kb`, `mk`, `ar`, `lp`, signs. Starts from `stages/before_streets.json.gz`, so it can be repeated |
