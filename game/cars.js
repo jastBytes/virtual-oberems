@@ -136,23 +136,21 @@ function inner(v) { const g = v.g, k = v.t, n = CNEAR[k]; if (g.cab) return; g.c
 // What is seen of the vehicle: fp = from the driver's seat
 function shell(v, fp, there) { const g = v.g; if (g.kind) { g.body.visible = there || !fp; for (const w of g.W) w.visible = there || !fp; return; } const hide = fp && !there; g.children.forEach(o => { if (o === g.cab || o === g.steer || o === COCK.who || o === COCK.dial || o === COCK.map || o.isSprite || o === g.pool || o === g.pane) return; o.visible = !hide; }); }
 
-// ---- every car can be driven ---------------------------------------------------------
+// ---- every parked car can be driven ---------------------------------------------------------
 // PARKED = cars beside the road and in the driveways: { m: mesh, k, col, ev, c: what one bumps into, x, z }. One that is borrowed leaves this list and becomes one of VEH, with loan = where it goes back to
 const PARKED = [], LOANS = [], MOVERS = [], LOANL = { g: Object.assign(new THREE.Group(), { lights: CARH.hatch.lamps }), x: 0, z: 0, a: 0 };
 let evDue = 0; function park(scene, near, k, col, x, y, z, rot, c) { const n = PARKED.length; evDue += n + (n >> 3) & 1; /* shifts every eight, as the kinds come in pairs too */ const ev = evDue && k !== 'sport' ? 1 : 0; /* that one has exhaust pipes, the next car takes its turn */ evDue -= ev; const m = new THREE.Mesh(carWhole(k, 2), carMat(col)); m.position.set(x, y, z); m.rotation.copy(rot); m.castShadow = true; scene.add(m); near(m, 110); PARKED.push({ m, k, col, ev, c, x, y, z, l: 2 }); }
 const dropCol = c => { for (const L of GRID.values()) { const i = L.indexOf(c); if (i >= 0) L.splice(i, 1); } };
 function borrow(q) {
-  const n = q.npc, k = n ? n.g.kind : q.k, col = n ? n.g.col : q.col, ev = n ? n.g.ev : q.ev, g = realCar(k, col, ev), v = { t: CARB[k] || k === 'van' ? k : 'car', ...CARB[k], k, n: CARN[k], col, ...evOf(...CARV[k], ev), g, v: 0, st: 0, p: n ? n.p : q.m.rotation.x, b: n ? n.b : q.m.rotation.z, x: n ? n.x : q.x, z: n ? n.z : q.z, y: n ? n.y : q.y, a: n ? n.a : q.m.rotation.y, loan: q };
+  const { k, col, ev, x, y, z } = q, g = realCar(k, col, ev), { x: p, y: a, z: b } = q.m.rotation, v = { t: CARB[k] || k === 'van' ? k : 'car', ...CARB[k], k, n: CARN[k], col, ...evOf(...CARV[k], ev), g, v: 0, st: 0, p, b, x, z, y, a, loan: q };
   Object.assign(v, { hx: v.x, hz: v.z, ha: v.a }); g.traverse(m => m.layers.enable(1)); scene.add(g); VEH.push(v); LOANS.push(v); MOVERS.push(v); g.lod(Math.min(1, q.l || 1));
-  if (n) away(n); else { q.m.visible = false; scene.remove(q.m); q.near = world.near.find(o => o.m === q.m); world.near.splice(world.near.indexOf(q.near), 1); PARKED.splice(PARKED.indexOf(q), 1); dropCol(q.c); SH.stale = true; }
+  q.m.visible = false; scene.remove(q.m); q.near = world.near.find(o => o.m === q.m); world.near.splice(world.near.indexOf(q.near), 1); PARKED.splice(PARKED.indexOf(q), 1); dropCol(q.c); SH.stale = true;
   if (LOANS.length > 5) { const o = LOANS.find(o => o !== v && Math.hypot(o.x - v.x, o.z - v.z) > 120); if (o) giveBack(o); } return v;
 }
-// back to its place, or gone if it came out of the traffic
-function giveBack(v) { const q = v.loan; for (const L of [VEH, LOANS, MOVERS]) L.splice(L.indexOf(v), 1); if (COCK.v === v) sit(null); scene.remove(v.g); if (!q.m) return; scene.add(q.m); FADE.on.delete(q.near); q.near.f = null; /* it may still have been fading in */ q.m.material = carMat(q.col); q.m.visible = false; world.near.push(q.near); PARKED.push(q); addCol(q.c); SH.stale = true; }
-// The next car of the traffic comes from far away
-function away(n) { const N = n.way.length, me = ride || P; let b = n.i, best = -1; for (let i = 4; i < N - 4; i += 6) { const p = n.way[i], d = Math.min(Math.hypot(p[0] - me.x, p[1] - me.z), 400), o = NPC.some(o => o !== n && Math.hypot(o.x - p[0], o.z - p[1]) < 40); if (!o && d > best) { best = d; b = i; } } n.i = b; n.v = n.max; n.g.visible = false; n.w = 0; [n.x, n.z] = n.way[Math.floor(b)]; }
-// the car next to the player that nobody has got into yet
-function carBeside() { let b = 3.4, q = null; for (const o of PARKED) { const d = Math.hypot(P.x - o.x, P.z - o.z); if (d < b) { b = d; q = o; } } b = q ? b : 5.2; for (const n of NPC) if (!n.bus && !n.idle && n.v < 1.6) { const d = Math.hypot(P.x - n.x, P.z - n.z); if (d < b) { b = d; q = { npc: n }; } } return q; }
+// back to its place
+function giveBack(v) { const q = v.loan; for (const L of [VEH, LOANS, MOVERS]) L.splice(L.indexOf(v), 1); if (COCK.v === v) sit(null); scene.remove(v.g); scene.add(q.m); FADE.on.delete(q.near); q.near.f = null; /* it may still have been fading in */ q.m.material = carMat(q.col); q.m.visible = false; world.near.push(q.near); PARKED.push(q); addCol(q.c); SH.stale = true; }
+// the parked car next to the player that nobody has got into yet. Those of the traffic have somebody at the wheel
+function carBeside() { let b = 3.4, q = null; for (const o of PARKED) { const d = Math.hypot(P.x - o.x, P.z - o.z); if (d < b) { b = d; q = o; } } return q; }
 // Shapes, lamps and drivers by distance. A car close up has eight times the triangles of the next shape, so only the nearest few get it (carN = how near that is, their files are loaded a little earlier), at the lowest quality only what the player drives.
 // CARD = for level 0, 1, 2: how many close up, how near at most, and up to where the medium shape goes
 const CARD = LOWEND ? [[0, 0, 26], [2, 14, 50], [4, 24, 100]] : [[0, 0, 45], [6, 18, 80], [10, 32, 160]];

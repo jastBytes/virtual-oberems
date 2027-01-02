@@ -44,10 +44,10 @@ Ein Open-World-Spiel im Browser, das im echten Dorf Oberems (Gemeinde Glashütte
 
 - Neun Missionen und 22 Stempelstellen
 - Autos, Geländewagen, Traktor, Kipper, Segelflugzeug und ein Löschfahrzeug der Feuerwehr
-- Jedes Auto lässt sich fahren, auch parkende und solche, die im Verkehr für dich anhalten. Vom Fahrersitz siehst du Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
+- Auch jedes parkende Auto lässt sich fahren. Vom Fahrersitz siehst du Lenkrad, Tacho und Karte (Kamera „aus den Augen“)
 - Jedes zweite Auto ist ein E-Auto, erkennbar am E auf dem Kennzeichen (die Auswahl ist erfunden)
 - Navigation zu Missionszielen und zu jedem Ort, den du im Menü wählst („Hinführen“): mit Pfeilen auf der Straße, der Route auf der Minikarte und Abbiegehinweisen mit Straßennamen
-- Verkehr, der sich an die Tempolimits hält, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan, in denen du mitfahren kannst
+- Verkehr, der sich an die Tempolimits hält und hupt, wenn du vor ihm auf die Straße läufst, und die Busse 60, 81, 83, 223 und 233 nach dem echten Fahrplan, in denen du mitfahren kannst
 
 ### Tiere, Leute und Geräusche
 
