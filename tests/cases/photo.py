@@ -75,3 +75,35 @@ for sheet in ("photo", "rep"):
         ph.set_viewport_size({"width": w, "height": h}); ph.wait_for_timeout(100); ph.screenshot(path=str(OUT / f"{sheet}_card_{w}.png"))
         check(f"buttons of {sheet} fit {w}x{h}", ph.evaluate("""s => [...$(s).querySelectorAll('button:not(.off)')].every(b => { b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; })""", sheet))
 check("phone saves the picture", ph.evaluate("$('reC').classList.contains('off') && !$('reS').classList.contains('off')"))
+
+# Photo commissions: a picture of the right thing at the right time of day and in the right weather. They are in the menu, on the map and can be guided to
+E("S.pf = {}; save(); score(); document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mMis]")
+check("five photo commissions are listed", E("$('pfList').children.length") == 5 and E("[...$('pfList').querySelectorAll('b')].every(b => b.textContent.length > 8)"), E("$('pfList').textContent")[:80])
+check("they stand on the map", E("$('mIn').querySelectorAll('.pin.ph').length") == 5, E("$('mIn').querySelectorAll('.pin.ph').length"))
+check("and are counted", "Fotos 0/5" in E("$('mSum').textContent"), E("$('mSum').textContent"))
+check("a commission leads there", E("(guide(leadTo('f0')), !!dest && dest.n === tr(SHOTS[0].n) && dest.r === 6)"), E("dest && dest.n"))
+E("guide(null); menu()")
+
+# the church in the evening light: the right place, the right time and the thing in the picture
+E("[P.x, P.z] = [-120, 24]; P.y = H(P.x, P.z); P.a = -Math.PI / 2; tod = .79; live = false; setWx('klar'); sim(.3)")
+E("document.exitPointerLock(); freeze(); camP.set(P.x + 1, P.y + 2, P.z); yaw = -Math.PI / 2; pitch = 0; free30(.1)")
+check("the church in the evening light applies", E("(photoHit() || {}).id") == "kir", E("(photoHit() || {}).id"))
+E("tod = .5; free30(.1)"); check("at noon it does not", E("photoHit()") is None)
+E("tod = .79; yaw = Math.PI / 2; free30(.1)"); check("looking away does not", E("photoHit()") is None)
+E("[P.x, P.z] = [300, 300]; P.y = H(P.x, P.z); sim(.1)"); check("the camera alone is not enough", E("photoHit()") is None)
+E("[P.x, P.z] = [-120, 24]; P.y = H(P.x, P.z); camP.set(P.x + 1, P.y + 2, P.z); yaw = -Math.PI / 2; pitch = 0; free30(.1); photo()")
+pg.wait_for_selector("#photo:not(.off)", timeout=30000)
+check("the picture fulfils the commission", E("[S.pf.kir, $('score').textContent]")[0] == 1 and "Fotos 1/5" in E("$('score').textContent"), E("$('score').textContent"))
+tall = E("card.h"); pg.screenshot(path=str(OUT / "photo_commission.png")); E("photoEnd(); photo()"); pg.wait_for_selector("#photo:not(.off)", timeout=30000)
+check("the postcard names the commission once", E("card.h") < tall, [tall, E("card.h")])
+E("photoEnd(); freeEnd()")
+
+# the bridge in the rain: the weather is asked for as well
+E("[P.x, P.z] = [-37.8, 42]; P.y = H(P.x, P.z); tod = .5; live = false; setWx('klar'); sim(.2); document.exitPointerLock(); freeze(); camP.set(P.x, P.y + 2, P.z); yaw = 0; pitch = 0; free30(.2)")
+check("dry weather does not do for the bridge", E("photoHit()") is None)
+E("setWx('regen'); free30(.3)"); check("in the rain it does", E("(photoHit() || {}).id") == "ems", E("(photoHit() || {}).id"))
+E("setWx('schnee'); free30(.3)"); check("snow is not rain", E("photoHit()") is None)
+E("freeEnd(); sim(.1); document.exitPointerLock(); paused || menu()"); pg.click("[data-t=mMis]")
+check("the menu shows the commission as taken", "1/5" in E("$('mSum').textContent"), E("$('mSum').textContent"))
+check("the map shows it too", E("!![...$('mIn').querySelectorAll('.pin.got')].find(p => p.getAttribute('aria-label') === tr(SHOTS[0].n))"), E("[...$('mIn').querySelectorAll('.pin.got')].map(p => p.getAttribute('aria-label'))"))
+pg.screenshot(path=str(OUT / "photo_commissions.png"))

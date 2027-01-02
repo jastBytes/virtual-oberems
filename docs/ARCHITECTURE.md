@@ -27,7 +27,7 @@
 | `fire.js` | Fire engine, gate of the station, mission „Feueralarm“: burning house, hose, water, siren |
 | `fireworks.js` | Fireworks on New Year's Eve: when, where, picture, light, sound |
 | `skid.js` | Sliding tyres: marks on the ground, smoke, dust, spray, snow |
-| `game.js` | Player, vehicles, traffic, missions, clock, sun and moon, camera, input, HUD, main loop |
+| `game.js` | Player, vehicles, traffic, missions, photo commissions, clock, sun and moon, camera, input, HUD, main loop |
 | `diag.js` | Diagnosis for devices that lose the graphics, opened with `?diagnose` |
 | `flights.js` | Ten camera flights (`FLIGHT`) with their time, weather and cast, behind the start screen and for the benchmark |
 | `bench.js` | Benchmark from the menu: measures, reloads into the economy mode, writes the report |
