@@ -658,8 +658,53 @@ def rodFence():
 def playgrounds(): towerA(); towerB(); carousel(); swing("swingA", 3.2, 1.5, 2.45, False); swing("swingB", 3.5, 1.55, 2.3, True); rocker4(); butterfly(); wobble(); stage(); beam(); lattice(); rodFence()
 def furniture(): signs(); trough(); well6(); wellBox(); logBench(); slatBin(); ring(); books(); post(); bank(); hydrant(); bin_(); bike(); board()
 
+# ---- road blocks (block.js). The barrier, its foot and the lamp follow street pictures from Hamburg on Panoramax (see README.md), measured on a flattened view of one panel, scale: 2 m wide and 1 m high as in the catalogues. Cone: size from catalogues. Work light and torch: guesses
+RB_RED, RB_WHITE, RB_YEL, RB_ORANGE, RUBBER2, BALLOON = "#b3130f", "#e4e6e4", "#eda800", "#d8340f", "#2a2d2f", "#f4f2ea"
+def barrier():
+    """Panel of plastic, x = along, the front with the film looks to +z, the back is the same. Stripes of 20 cm, at the ends 10 cm"""
+    N = "barrier"; B = .003 if not low else 0; rail = lambda z0, z1, t: box(N, RB_WHITE, (1.93, t, z1 - z0), (0, 0, (z0 + z1) / 2), B and .006, steps=1)
+    rail(.0, .058, .05); rail(.158, .205, .045); rail(.605, .655, .045); rail(.92, 1.0, .05)
+    for z0, z1 in ((.05, .165), (.65, .925)):
+        X = [-.965, -.87] + [-.87 + .1933 * i for i in range(1, 9)] + [.87, .965]
+        for i, (a, b) in enumerate(zip(X, X[1:])): box(N, RB_WHITE if i % 2 else RB_RED, (b - a, .032, z1 - z0), ((a + b) / 2, 0, (z0 + z1) / 2))
+    # the field with the slots: bars at 45 degrees, in the middle a handle, at the end a plain corner
+    box(N, RB_WHITE, (1.93, .026, .06), (0, 0, .235)); box(N, RB_WHITE, (1.93, .026, .03), (0, 0, .595))
+    for i in range(-2, 11):
+        x = -.91 + .19 * i; top = .475 if i in (3, 4, 9) else .59; P = [(x + d + (z - .25) * .95, z) for d, z in ((-.095, .25), (0, .25), (0, top), (-.095, top))]; P = [(min(max(a, -.93), .93), z) for a, z in P]
+        if max(a for a, z in P) - min(a for a, z in P) > .03: slab(N, RB_WHITE, P[::-1], -.013, .013)
+    box(N, RB_WHITE, (.34, .026, .05), (-.02, 0, .495)); box(N, RB_WHITE, (.28, .026, .12), (.79, 0, .53))
+    for s in (-1, 1): box(N, RB_WHITE, (.045, .026, .4), (s * .945, 0, .41)); lathe(N, RB_WHITE, [(.02, -.07), (.02, 1.02), (.014, 1.035), (0, 1.038)], seg(14), AT(s * .98, 0, 0))
+def foot2():
+    """Foot of recycled rubber, 80 x 40 x 12 cm, the long side across the barrier"""
+    N = "rubberFoot"; taper = lambda p: setattr(p, "xy", (p.x * (.9 if p.z > .05 else 1), p.y * (.94 if p.z > .05 else 1)))
+    box(N, RUBBER2, (.4, .8, .1), (0, 0, .05), .014, steps=1, shape=taper)
+    if not low: [box(N, "#101113", (w, d, .012), (0, y, .0955)) for w, d, y in ((.16, .13, .22), (.16, .13, -.22), (.07, .06, .1), (.07, .06, -.1), (.07, .06, 0))]
+def warnLamp(N, body, lens):
+    """Lamp on the barrier: lens of 18 cm, beside it the case of the battery with the handle. y = 0 is the top of the barrier"""
+    M = AT(0, 0, .2) @ Matrix.Rotation(pi / 2, 4, "X"); n = seg(26)
+    lathe(N, body, [(.07, -.045), (.095, -.035), (.1, .03), (.1, .042), (.09, .042)], n, M); lathe(N, lens, [(.09, .036), (.085, .05), (.05, .062), (0, .066)], n, M)
+    box(N, body, (.1, .085, .15), (.1, .02, .075), .012, steps=1); box(N, BLACK, (.04, .05, .07), (-.01, .01, .03), .004, steps=1)
+    low or tube(N, body, bend([(.03, .045, .28), (.12, .045, .3), (.13, .035, .13)], .05, 5), .009, 6)
+def cone75():
+    """75 cm high"""
+    N = "cone"; n = seg(24); box(N, RB_ORANGE, (.4, .4, .035), (0, 0, .0175), .01, steps=1); r = lambda z: .15 - (z - .03) * .165
+    for a, b, c in ((.03, .2, RB_ORANGE), (.2, .34, RB_WHITE), (.34, .48, RB_ORANGE), (.48, .6, RB_WHITE), (.6, .75, RB_ORANGE)): bm = [(r(a), a), (r(b), b)]; lathe(N, c, bm + ([(r(b) - .008, b + .004)] if b > .7 else []), n)
+def workLight():
+    """Balloon that shines all around, on a tripod, with a generator. balloon = the shining part"""
+    N = "workLight"; n = seg(14); lathe(N, ZINC, [(.024, .5), (.024, 2.1), (.017, 2.12), (.017, 3.55), (.06, 3.56), (.06, 3.62)], n)
+    for i in range(3): a = i * 2 * pi / 3 + .5; rod(N, ZINC, (.03 * cos(a), .03 * sin(a), 1.15), (.75 * cos(a), .75 * sin(a), .02), .015, 6 if low else 8); low or rod(N, ZINC, (.03 * cos(a), .03 * sin(a), .55), (.42 * cos(a), .42 * sin(a), .53), .009, 6)
+    G = AT(1.15, .1, 0); box(N, "#a8201c", (.62, .44, .34), (0, 0, .3), .03, G); box(N, BLACK, (.5, .46, .2), (.02, 0, .27), .02, G, 1)
+    for x in (-.3, .3):
+        for y in (-.21, .21): box(N, DARK, (.025, .025, .55), (x, y, .29), 0, G)
+    for y in (-.21, .21): box(N, DARK, (.625, .025, .025), (0, y, .56), 0, G)
+    m = 6 if low else 12; lathe("balloon", BALLOON, [(.55 * sin(t) if 0 < i < m else 0, 3.95 - .36 * cos(t)) for i in range(m + 1) for t in [i * pi / m]], seg(28))
+def torch():
+    """In the hand of the police: 26 cm long, y = 0 and z = 0 is where the hand holds it, it shines to +z"""
+    M = Matrix.Rotation(pi / 2, 4, "X"); lathe("torch", BLACK, [(0, -.1), (.016, -.1), (.016, .09), (.026, .12), (.027, .158), (.022, .158)], seg(16), M); lathe("torch", "#e9ecef", [(.022, .153), (0, .155)], seg(16), M)
+def roadBlocks(): barrier(); foot2(); warnLamp("lampRed", RB_YEL, "#c8140e"); cone75(); workLight(); torch()
+
 def build():
-    mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture(); playgrounds()
+    mast("", 4); mast("L", 6.5); head(); old(); signal(); stop(); furniture(); playgrounds(); roadBlocks()
 build(); low = True; build(); MODEL.pop("signalOn_s")  # the lit fields are the same everywhere
 
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()

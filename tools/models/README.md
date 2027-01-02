@@ -1,6 +1,6 @@
 # Vehicles, people, animals and street lamps
 
-Makes `game/cars.bin`, `game/car_*.bin`, `game/people.bin`, `game/people_s.bin` (phones), `game/people0.webp` to `people10_n.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` and `game/cars.js` read the files.
+Makes `game/cars.bin`, `game/car_*.bin`, `game/people.bin`, `game/people_s.bin` (phones), `game/people0.webp` to `people12_n.webp`, `game/animals.bin` and `game/street.bin`. The results are committed, the game does not need these scripts. `game/models.js` and `game/cars.js` read the files.
 
 ```bash
 # people: Microsoft Rocketbox (MIT) as raw material, reworked in Blender. Loads 1 GB the first time
@@ -31,7 +31,7 @@ The dog and the cat are the fox with another head, tail and legs (`pet` in `anim
 
 The people take three steps (`people.sh`): `people.mjs` reads skeleton, movements and full meshes; `people_tex.py` reads and repaints the pictures; `blender/people.py` rounds the shapes, sets strands of hair on heads and beards (`HAIR`), bakes the shade below collars and hems with Cycles, takes soot off a face and writes two pictures for each person. 11000 triangles and the strands for desktops, 5200 without strands for phones. The skeleton has no face bones.
 
-The last two people are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used.
+The two people with `suit: 1` are the turnout gear for „Feueralarm“: two Rocketbox firemen, repainted by `people_tex.py` after photos on the website of the fire brigade of Glashütten (stripes, label on the back, plain helmet). The woman wears a breathing apparatus. No part of the photos is used. The two with `suit: 2` are the police at the road blocks: `police()` in `people_tex.py` paints an American policeman and a security woman dark blue, with a yellow vest that says POLIZEI, and takes away the American labels. The pistol of the man is left out. The cut of the clothes is that of the originals, so the uniform is a likeness, not a copy of the one in Hesse.
 
 ## Vehicles
 
@@ -39,14 +39,17 @@ The last two people are the turnout gear for „Feueralarm“: two Rocketbox fir
 
 ```bash
 make cars   # writes game/cars.bin and game/car_*.bin, installs Blender when it is missing
+make cars ONLY=pol,polvan   # only these, the bytes of the others stay as they are (another processor rounds a little differently)
 python3 tools/models/blender/vehicles.py --look pictures --only hatch --view front,seat   # pictures for judging the shapes
 ```
 
-`cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `fire.py` and `truck.py` what stands behind the cab of the fire engine and the tipper, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor is made in the game (`realTractor` in `game/cars.js`), only its cabin comes from here.
+`cars.py` holds the vehicles as numbers: outline from above, heights, windows, joints, lamps, places in the cabin. `body.py` turns them into skins with everything cut in, `parts.py` makes wheels, seats, steering wheel and dashboard, `shape.py` the tools for that, `fire.py` and `truck.py` what stands behind the cab of the fire engine and the tipper, `police.py` livery and light bar of the police, `vehicles.py` the three levels of detail, the shade in the corners and the files. The outside of the tractor is made in the game (`realTractor` in `game/cars.js`), only its cabin comes from here.
 
 `glider.py` makes the glider: hull, wings and tail as skins over smooth sections, everything that moves as a part of its own, and the cockpit. Not after a certain type: the sizes are usual for a single-seater of 15 m, shape, colours, the mark OE and the lettering are invented. `EYE`, `DIALS`, `MAP` and the other places at the top of the cockpit are read by the game or repeated in `PANEL` (`game/cars.js`). Views for `--look --only glider`: front, rear, nose, tail, top, seat, down, look, door.
 
 `fire.py` adds everything behind the cab of the fire engine: crew cabin, shutters, roof, rear, arches and the lettering as faces. Its measures were solved from four photos of the LF 10 KatS on the website of the fire brigade of Oberems (positions of the cameras and of the points together). The scale rests on a distance of the axles of 3.86 m, which is assumed; two photos agree on the lengths within about 5 cm. Guessed: the inside of the cabin, the underside and what stands on the roof where no photo shows it. Left out: coat of arms, makers' names and number plate. No part of the photos is used. Lamps that flash are added in `game/fire.js`.
+
+`police.py` makes police cars of Hesse out of the estate and the van (`POL`, `POLVAN` in `cars.py`, the same bodies in other proportions). Two photos from Wikimedia Commons were used for measuring, one per vehicle (see `CREDITS.md`), each with its camera solved: the remaining error was 0.2 % of the picture width for the van and about 1 % of the width of the car for the estate. Measured: stripes, lettering, doors and light bar on the side and the rear, outline. The scale rests on usual sizes; POLIZEI came out 69 cm long and 14 cm high on both. Guessed or simplified: the front (seen only small), the bonnet, the cabin, the lamps and the roof. Left out: coat of arms and police star, makers' names and number plates. No part of the photos is used. What flashes and the display are added in `game/block.js`.
 
 ## Street lamps, crossing lights, bus stops, traffic signs, wells, street furniture and playgrounds
 
@@ -66,6 +69,8 @@ The standards themselves cost money and were not read, only what makers and tend
 
 The sign of the bus stops (`stop`) follows a photo of the stop “Am Pol” towards the north. The proportions of board, mast and cases are measured in it, the scale is guessed: the timetables are taken as A3, the lower edge of the board as 2.2 m above the ground. Invented: back, clamps, hinges and foot, and that all stops look the same. The game paints the faces (`places.js`), without the logos.
 
+
+What stands at a road block (`barrier`, `rubberFoot`, `lampRed`, `cone`, `workLight`, `balloon`, `torch`) follows two street pictures from Hamburg on Panoramax ([1](https://api.panoramax.xyz/#focus=pic&pic=4ce6651a-cb64-4b0c-b99f-81135f5f2e5b), [2](https://api.panoramax.xyz/#focus=pic&pic=8d980fc6-25a1-44c9-a353-4a39b22dccef), mbuege, CC BY-SA 4.0): one panel was flattened to 2 x 1 m, the usual size in catalogues. Measured on it: the film of 25 cm with stripes of 20 cm (10 cm at the ends), the lower film of 9 cm, the slots at 45 degrees every 19 cm, the handle, the rails. Foot, shape of the lamp and thickness were seen, not measured; the lens has the usual 18 cm. The cone has the usual 75 cm. Work light and torch are guesses. Makers' names are left out, no part of the pictures is used.
 Traffic signs (`signRound`, `signTri`, `signOct`, `signDia`, `signZone`, `signTown`) are posts with bare plates, the game paints the faces (`sign` in `places.js`), drawn by ourselves. The sizes are from the [catalogue of Swarco Dambach](https://swarco.com/sites/default/files/public/documents/2021-06/03%20Dambach-Katalog%202021_StVO-Verkehrzeichen.pdf): speed limit 600 mm, give way 900 mm, stop 900 mm, priority road 600 x 600 mm on its corner, zone 840 x 840 mm, place name 1260 x 840 mm. So is the profile around the edge. The lower edge at 2 m, the distance to the road and the tube of 60 mm are common practice, the rule itself was not read. Invented: the clamps, the height and the two posts of the place name, how the real signs in Oberems are fixed. The back of the place name only shows the name struck out, the next place that belongs above it is left out.
 
 The three wells follow photos of Karsten Ratzke (Karsten11) on Wikimedia Commons, taken in 2010 and later. No part of them is used.

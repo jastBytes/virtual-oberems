@@ -1,10 +1,10 @@
 // Fire brigade: fire engine, gate of the station, and the mission with a burning house. The engine follows photos of the real LF 10 KatS of Oberems; the calls are invented
 'use strict';
-// ---- fire engine: a vehicle like the others (cars.js), here only the blue lights: two on the cab, one at the rear, two in the grille; glow and a pool on the ground while they flash
+// ---- fire engine: a vehicle like the others (cars.js), here only the blue lights: two on the cab, one at the rear, two in the grille
 function realFireEngine() {
-  const g = realCar('fire', '#b9141c'), dome = new THREE.LatheGeometry([[.1, 0], [.1, .14], [.09, .16], [0, .165]].map(p => new THREE.Vector2(...p)), 20), bar = new THREE.BoxGeometry(.16, .04, .03), gl = new THREE.SpriteMaterial({ map: glowTex(), color: LC(0x3d74ff), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }); g.blue = new THREE.MeshBasicMaterial({ color: 0x1238a8 }); g.flash = [];
-  for (const [x, y, z, n] of [[.72, 2.97, 2.71, 0], [-.72, 2.97, 2.71, 1], [.33, 3.17, -3.76, 0], [.55, 1.37, 3.285, 1], [-.55, 1.37, 3.285, 0]]) { const top = y > 2, o = new THREE.Mesh(top ? dome : bar, g.blue), s = new THREE.Sprite(gl); o.position.set(x, y, z); if (top) o.scale.set(.72, .85, .72); s.position.set(x, y + (top ? .1 : .02), z + Math.sign(z) * .12); s.scale.setScalar(top ? 2.6 : 1); s.visible = false; s.n = n; g.add(o, s); g.flash.push(s); }
-  const pg = new THREE.PlaneGeometry(17, 17); pg.rotateX(-Math.PI / 2); g.pool = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: glowTex(), color: LC(0x2a5cff), transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); g.pool.position.y = .25; g.pool.renderOrder = 3; g.pool.visible = false; g.add(g.pool); return g;
+  const g = realCar('fire', '#b9141c'), dome = new THREE.LatheGeometry([[.1, 0], [.1, .14], [.09, .16], [0, .165]].map(p => new THREE.Vector2(...p)), 20), bar = new THREE.BoxGeometry(.16, .04, .03); g.blue = new THREE.MeshBasicMaterial({ color: 0x1238a8 });
+  for (const [x, y, z, n] of [[.72, 2.97, 2.71, 0], [-.72, 2.97, 2.71, 1], [.33, 3.17, -3.76, 0], [.55, 1.37, 3.285, 1], [-.55, 1.37, 3.285, 0]]) { const top = y > 2, o = new THREE.Mesh(top ? dome : bar, g.blue); o.position.set(x, y, z); if (top) o.scale.set(.72, .85, .72); g.add(o); blueGlow(g, x, y + (top ? .1 : .02), z + Math.sign(z) * .12, top ? 2.6 : 1, n); }
+  return bluePool(g, 17);
 }
 
 // ---- station gate, fire, hose and water -----------------------------------------
@@ -52,13 +52,12 @@ function makeFire(scene, late, LF10) {
     const a = by(A, .1, .52, e.y - .02), b = by(N1, -.12, .5, P.y + 1.05), n = N2.copy(nozzle.position).addScaledVector(dir, -.2); for (let i = 1; i <= HN - HG; i++) { const t = i / (HN - HG), u = 1 - t; HP[HG + i].set(0, 0, 0).addScaledVector(e, u * u * u).addScaledVector(a, 3 * u * u * t).addScaledVector(b, 3 * u * t * t).addScaledVector(n, t * t * t); }
     for (let i = all ? 0 : HG - 1; i <= HN; i++) { const q = HP[i], t = N1.subVectors(HP[Math.min(i + 1, HN)], HP[Math.max(i - 1, 0)]).normalize(), l = Math.hypot(t.x, t.z) || 1, r = .035, X = -t.z / l * r, Z = t.x / l * r, U = -t.y * t.x / l * r, V = l * r, W = -t.y * t.z / l * r; hp.set([q.x + X, q.y, q.z + Z, q.x + U, q.y + V, q.z + W, q.x - X, q.y, q.z - Z, q.x - U, q.y - V, q.z - W], i * 12); }
     hg.attributes.position.needsUpdate = true; hg.computeVertexNormals(); };
-  // both hands hold the nozzle, after the walk has moved the bones: the elbow hangs below the line from shoulder to hand
-  let bones = {}; const V = Array.from({ length: 6 }, () => new THREE.Vector3()), Q = [0, 1, 2].map(() => new THREE.Quaternion());
+  // both hands hold the nozzle, after the walk has moved the bones
+  let bones = {}; const HV = new THREE.Vector3();
   // turnout gear: a figure of its own that takes the place of the player's from the alarm until the smoke is gone. Its picture is loaded near the station
-  const who = RM.P.h.who, suitN = () => who.findIndex(w => w.suit && w.sex === who[PLAYER].sex), suits = {};
-  const wear = on => { const n = suitN(); if (on && !RM.manT[n].image) return void RM.man(n).catch(() => {}); const g = on ? suits[n] = suits[n] || realPerson(n) : P.own; if (g !== P.g) { dress(g); bones = {}; who.forEach((w, i) => { if (w.suit && !(on && i === n)) RM.drop(i); }); } if (!bones.Head) g.traverse(b => { if (b.isBone) bones[b.name.replace('Bip01_', '')] = b; }); };
-  const turnTo = (b, child, to) => { b.getWorldPosition(V[0]); child.getWorldPosition(V[1]); V[1].sub(V[0]).normalize(); V[2].copy(to).sub(V[0]).normalize(); Q[0].setFromUnitVectors(V[1], V[2]); b.getWorldQuaternion(Q[1]).premultiply(Q[0]); b.parent.getWorldQuaternion(Q[2]).invert(); b.quaternion.copy(Q[1].premultiply(Q[2])); b.updateMatrixWorld(true); };
-  const reach = (k, dir, along) => { const u = bones[k + '_UpperArm'], f = bones[k + '_Forearm'], h = bones[k + '_Hand']; if (!u || !f || !h) return; const s = u.getWorldPosition(V[3]), a = f.getWorldPosition(V[4]).distanceTo(s), b = h.getWorldPosition(V[5]).distanceTo(V[4]), to = V[5].copy(nozzle.position).addScaledVector(dir, along), d = Math.min(s.distanceTo(to), (a + b) * .98), m = (a * a - b * b + d * d) / (2 * d), e = Math.sqrt(Math.max(0, a * a - m * m)); const el = V[4].copy(to).sub(s).normalize(), y = el.y; el.multiplyScalar(m - y * -e).add(s); el.y -= e; turnTo(u, f, el); turnTo(f, h, to); };
+  const who = RM.P.h.who, suitN = () => who.findIndex(w => w.suit === 1 && w.sex === who[PLAYER].sex), suits = {};
+  const wear = on => { const n = suitN(); if (on && !RM.manT[n].image) return void RM.man(n).catch(() => {}); const g = on ? suits[n] = suits[n] || realPerson(n) : P.own; if (g !== P.g) { dress(g); bones = {}; who.forEach((w, i) => { if (w.suit === 1 && !(on && i === n)) RM.drop(i); }); } if (!bones.Head) bones = bonesOf(g); };
+  const reach = (k, dir, along) => reachTo(bones, k, HV.copy(nozzle.position).addScaledVector(dir, along));
   // siren, water from the hose, crackling and roaring of the fire
   const sound = () => { if (!AC || !SOUND) return; if (!au) { if (!sir && !stage) return; const p = SOUND.place(MIX); au = { p, ...Object.fromEntries(['siren', 'hose', 'fire', 'roar'].map(k => [k, SOUND.loop(k, k === 'fire' || k === 'roar' ? p.n : MIX)])) }; }
     const now = AC.currentTime, d = house && stage ? Math.hypot(camP.x - house.x, camP.z - house.z) : 1e9, near = dead < total ? clamp(1 - d / 60, 0, 1) : 0; if (near) au.p.at(house.x, H(house.x, house.z) + 5, house.z); glide(au.siren.g.gain, sir === 1 && ride === LF10 ? .2 : 0, now, .03); glide(au.hose.g.gain, water ? .15 : 0, now); glide(au.fire.g.gain, near * .12, now); glide(au.roar.g.gain, near * .12, now); };
@@ -77,8 +76,7 @@ function makeFire(scene, late, LF10) {
     update(dt, me, fire) {
       // the gate opens for whoever stands in front of it or in the hall, and for the alarm
       const m = loc(me), ft = loc(LF10), near = m[0] > 0 && m[0] < 12 && m[1] > -6 && m[1] < 13 && !(ride && ride.air), want = near || cur && cur.fire && inside(ft) || ft[1] > 1.2 && ft[1] < 10.5 && Math.abs(ft[0] - 5) < 4 ? 1 : 0; if (open !== want) gate(clamp(open + (want ? dt : -dt) * .55, 0, 1)); api.seen(); if (near) RM.man(suitN()).catch(() => {}); wear(!!house);
-      // blue light: double flash, left and right in turn
-      const f = LF10.g, t = T * 2.1 % 1, on = k => { const q = (t + k * .5) % 1; return q < .11 || q > .2 && q < .31; }; for (const s of f.flash) s.visible = sir > 0 && on(s.n); f.pool.visible = sir > 0 && (on(0) || on(1)) && NIGHT_ > .1; f.blue.color.set(sir && (on(0) || on(1)) ? 0x6fa0ff : 0x1238a8);
+      LF10.g.blue.color.set(blueFlash(LF10.g, sir > 0) ? 0x6fa0ff : 0x1238a8);
       water = 0; tg = null; const H0 = api.hose; hose.visible = nozzle.visible = H0; if (!H0) hb = [];
       if (H0) { const dx = P.x - LF10.x, dz = P.z - LF10.z, d = Math.hypot(dx, dz); if (d > 58) { P.x = LF10.x + dx / d * 58; P.z = LF10.z + dz / d * 58; }
         // aim: the burning place closest to the direction of view

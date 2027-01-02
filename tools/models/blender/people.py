@@ -20,6 +20,7 @@ SHEET = 2048, 1536
 # Places on the sheet: x, y, width, height
 VILLAGER = dict(body=(0, 0, 1024, 1024), opacity=(0, 1024, 1024, 512), head=(1024, 0, 1024, 1024), strands=(1024, 1024, 1024, 512))
 SUIT = dict(body=(0, 0, 1024, 1536), helmet=(1024, 0, 1024, 640), mask=(1024, 640, 1024, 384), head=(1024, 1024, 640, 512), opacity=(1664, 1024, 384, 384), flashlight=(1664, 1408, 128, 128))
+COP = dict(body=(0, 0, 1024, 1536), head=(1024, 0, 1024, 1024), equipment=(1024, 1024, 512, 512), hat=(1536, 1024, 512, 512))
 NEAR, FAR = 11000, 5200  # triangles without the strands, desktops and phones
 # Strands: avatar -> length, how far they stand off, number, way they lie (tie = towards the knot at the back), length in the beard
 HAIR = {"Male_Adult_07": (.016, .5, 700, "up", 0), "Female_Adult_07": (.034, .1, 220, "tie", 0), "Male_Adult_05": (.015, .4, 700, "down", 0), "Female_Adult_14": (.045, .12, 260, "down", 0), "Male_Adult_03": (.024, .4, 800, "down", 0),
@@ -175,7 +176,7 @@ def sheets(src, who, C, bare, ao, n, out):
         rough[at] = r
         m = picture(src, who, part, "normal")  # the helmet stays smooth, its relief shows the badge that is painted over
         if m and part != "helmet": nx[at], ny[at] = (np.asarray(Image.fromarray(q.astype("f4")).resize((w, h), Image.BOX)) for q in relief(m))
-    k = 1 - .8 * (1 - np.clip(up * 1.08, 0, 1)); x, y, w, h = C['opacity']; k[y:y + h, x:x + w] = .75;  k = k[..., None] ** np.where(sk[..., None] > .3, [.88, 1.02, 1.05], 1.)  # shade on skin is red
+    k = 1 - .8 * (1 - np.clip(up * 1.08, 0, 1)); x, y, w, h = C.get('opacity', (0, 0, 0, 0)); k[y:y + h, x:x + w] = .75;  k = k[..., None] ** np.where(sk[..., None] > .3, [.88, 1.02, 1.05], 1.)  # shade on skin is red
     col[..., :3] *= k
     if name in HAIR:
         x, y, w, h = C["strands"]; q = strandPicture(name, face(src, who), w, h).resize((w, h), Image.LANCZOS); col[y:y + h, x:x + w] = q; rough[y:y + h, x:x + w] = .7; a = np.linspace(1.08, .8, h)[:, None, None]; col[y:y + h, x:x + w, :3] *= a  # darker at the root
@@ -205,7 +206,7 @@ def thin(p, n, uv, s, w, tris):
 
 
 def person(job):
-    src, raw, out, n, draw = job; R = Raw(raw); h = R.h; q = h["who"][n]; C = SUIT if q.get("suit") else VILLAGER; name = q["id"]; put = lambda A, B: [np.concatenate(t) for t in zip(A, B)]
+    src, raw, out, n, draw = job; R = Raw(raw); h = R.h; q = h["who"][n]; C = {1: SUIT, 2: COP}.get(q.get("suit"), VILLAGER); name = q["id"]; put = lambda A, B: [np.concatenate(t) for t in zip(A, B)]
     A = [R.get(q[k], T, c) for k, T, c in (("pos", "<f4", 3), ("nrm", "<f4", 3), ("uv", "<f4", 2), ("si", "<u4", 4), ("sw", "<f4", 4), ("part", "<u4", 1))]; F = R.get(q["i"], "<u4", 3); fine = np.array([p == "opacity" for p in q["parts"]])[A[5][F[:, 0]]]; F, fine = (F[~fine], fine[~fine]) if name in BALD else (F, fine)
     p, nn, u, s, w, k = rounded(A[0], F[~fine], *A[1:]); solid = p, nn, placed(u, k, q["parts"], C), s, w
     cards = [A[i][F[fine].ravel()] for i in range(6)]; cards[2] = placed(cards[2], cards[5], q["parts"], C); cards = cards[:5]  # hair and visors as they are

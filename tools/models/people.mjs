@@ -6,7 +6,8 @@ globalThis.window = globalThis; globalThis.document = { createElementNS: () => (
 const THREE = await import('three'), { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
 const [SRC, OUT] = process.argv.slice(2), A = SRC + '/Assets/';
 export const WHO = ['Adults/Male_Adult_07', 'Adults/Female_Adult_07', 'Adults/Male_Adult_05', 'Adults/Female_Adult_14', 'Adults/Male_Adult_03', 'Adults/Female_Adult_04', 'Professions/Delivery_Male_01', 'Adults/Female_Adult_09', 'Adults/Male_Adult_12',
-  'Professions/Fire_Male_05', 'Professions/Fire_Female_03']; // the last two are the uniforms of the player at the fire alarm, no villagers
+  'Professions/Fire_Male_05', 'Professions/Fire_Female_03', // turnout gear of the player at the fire alarm, no villagers
+  'Professions/Police_Male_03', 'Professions/Security_Female_01']; // police at the road blocks (game/block.js)
 const CLIPS = { Idle: ['static', 'idle_neutral_01', 3], Walk: ['xy', 'walk_neutral', 1], Run: ['xy', 'run_neutral', 1] };
 const side = ['Clavicle', 'UpperArm', 'Forearm', 'Hand', ...[0, 1, 2, 3, 4].flatMap(i => ['Finger' + i, 'Finger' + i + '1']), 'Thigh', 'Calf', 'Foot', 'Toe0'];
 const BONES = ['Bip01', ...['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].map(n => 'Bip01_' + n), ...['L', 'R'].flatMap(s => side.map(n => `Bip01_${s}_${n}`))];
@@ -24,14 +25,14 @@ for (const s of ['m', 'f']) for (const [name, [dir, file, step]] of Object.entri
   console.log(s + name, F.length, 'frames', t.toFixed(2), 's', head.clips[s + name].v, 'm/s');
 }
 for (const w of WHO) {
-  const id = w.split('/')[1], suit = id.startsWith('Fire'), o = load(`${A}Avatars/${w}/Export/${id}.fbx`); let m; o.traverse(x => { if (x.isSkinnedMesh && (!m || x.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = x; });
+  const id = w.split('/')[1], suit = id.startsWith('Fire') ? 1 : /^(Police|Security)/.test(id) ? 2 : 0, o = load(`${A}Avatars/${w}/Export/${id}.fbx`); let m; o.traverse(x => { if (x.isSkinnedMesh && (!m || x.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = x; });
   const bone = Object.fromEntries(m.skeleton.bones.map(b => [b.name, b])); o.traverse(b => { if (b.isBone) bone[b.name] = b; });
   const up = b => { while (!BONES.includes(b.name)) b = b.parent; return BONES.indexOf(b.name); }, map = m.skeleton.bones.map(up); head.parent = BONES.map(n => n === 'Bip01' ? -1 : up(bone[n].parent));
   // bind pose = the pose of the file. Bones that are left out (face, finger tips) hand their weight to the next one kept
   const W = BONES.map(n => bone[n].matrixWorld), rest = BONES.map((n, i) => { const l = head.parent[i] < 0 ? W[i].clone() : W[head.parent[i]].clone().invert().multiply(W[i]), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); l.decompose(p, q, s); return [...p.toArray().map(x => r5(x / 100)), ...q.toArray().map(r5)]; });
   const g = m.geometry, Ps = g.attributes.position, Ns = g.attributes.normal, Us = g.attributes.uv, Si = g.attributes.skinIndex, Sw = g.attributes.skinWeight, mats = [].concat(m.material), seen = new Map(), V = [], I = [], v = new THREE.Vector3(), nv = new THREE.Vector3(), M = new THREE.Matrix4(), T = new THREE.Matrix4();
   const groups = g.groups.length ? g.groups : [{ start: 0, count: Ps.count, materialIndex: 0 }]; let out = 0; const names = [];
-  for (const { start, count, materialIndex } of groups) { const part = mats[materialIndex].name.split('_').pop(); if (!names.includes(part)) names.push(part); // body, head, opacity (hair), helmet ...
+  for (const { start, count, materialIndex } of groups) { const part = mats[materialIndex].name.split('_').pop().replace('equpiment', 'equipment'); if (part === 'pistol') continue; if (!names.includes(part)) names.push(part); // body, head, opacity (hair), helmet ...
     for (let i = start; i < start + count; i++) {
       v.fromBufferAttribute(Ps, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld);
       M.set(...Array(16).fill(0)); for (let k = 0; k < 4; k++) { const wt = Sw.getComponent(i, k); if (!wt) continue; const b = Si.getComponent(i, k); T.multiplyMatrices(m.skeleton.bones[b].matrixWorld, m.skeleton.boneInverses[b]); for (let e = 0; e < 16; e++) M.elements[e] += T.elements[e] * wt; } M.multiply(m.bindMatrix);
@@ -40,7 +41,7 @@ for (const w of WHO) {
       let u = Us.getX(i), t = 1 - Us.getY(i); if (u < -.001 || u > 1.001 || t < -.001 || t > 1.001) out++; u = Math.min(.998, Math.max(.002, u)); t = Math.min(.998, Math.max(.002, t));
       const key = [v.x.toFixed(2), v.y.toFixed(2), v.z.toFixed(2), nv.x.toFixed(1), nv.y.toFixed(1), nv.z.toFixed(1), u.toFixed(4), t.toFixed(4), materialIndex].join(); if (!seen.has(key)) { seen.set(key, V.length); V.push([v.x / 100, v.y / 100, v.z / 100, nv.x, nv.y, nv.z, u, t, L.map(l => +l[0]), L.map(l => l[1] / sum), names.indexOf(part)]); } I.push(seen.get(key)); } }
   const f = (T, g) => put(T.from(V.flatMap(g)));
-  head.who.push({ id, sex: id.includes('Female') ? 'f' : 'm', ...(suit && { suit: 1 }), dir: w, parts: names, rest, i: put(Uint32Array.from(I)), pos: f(Float32Array, a => a.slice(0, 3)), nrm: f(Float32Array, a => a.slice(3, 6)), uv: f(Float32Array, a => a.slice(6, 8)), si: f(Uint32Array, a => a[8]), sw: f(Float32Array, a => a[9]), part: f(Uint32Array, a => a[10]) });
+  head.who.push({ id, sex: id.includes('Female') ? 'f' : 'm', ...(suit && { suit }), dir: w, parts: names, rest, i: put(Uint32Array.from(I)), pos: f(Float32Array, a => a.slice(0, 3)), nrm: f(Float32Array, a => a.slice(3, 6)), uv: f(Float32Array, a => a.slice(6, 8)), si: f(Uint32Array, a => a[8]), sw: f(Float32Array, a => a[9]), part: f(Uint32Array, a => a[10]) });
   console.log(id, I.length / 3, 'triangles', V.length, 'vertices', names.join(' '), 'uv outside', out);
 }
 let h = Buffer.from(JSON.stringify(head)); h = Buffer.concat([h, Buffer.alloc(-h.length & 3, 32)]); const len = Buffer.alloc(4); len.writeUInt32LE(h.length); fs.writeFileSync(OUT, Buffer.concat([len, h, ...parts])); console.log('bytes', 4 + h.length + size);

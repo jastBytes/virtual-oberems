@@ -3,7 +3,7 @@
 plan = outline of the body seen from above (x, z), top = height of the shoulder along the car, bottom = of its lower edge, front, side, rear = how far
 the skin lies inside that outline at each height. base and roof = lower and upper edge of the windows, from the middle of the windscreen round to the middle of the rear window."""
 import math
-import fire, truck
+import fire, police, truck
 from shape import *
 from parts import wheel
 
@@ -280,4 +280,39 @@ SUV = dict(HATCH, w=1.90, r=.39, arch=.46, axles=(1.36, -1.32), track=.80, tyre=
     top_=[], mirror=(.86, 1.19, .66), mirrorsize=(.17, .20, .10), mirrorcol=(MATTE, PLASTIC), handles=[(-.05, .97), (-.86, .97)], lens=[(.665, .88)], lensr=.07, plates=dict(front=(.60, 0), rear=(.60, 0), off=.13), more=suv_more,
     inside=dict(w=.76, floor=.53, front=1.15, back=-1.85, dash=(.56, 1.14), screen=1.05, x=.38, eye=(-.10, 1.52), wheel=(.27, 1.10, .42), seat=(.84, -.10), bench=(.87, -1.0), doors=[(.80, -.16), (-.25, -.92)], mirror=(.52, 1.69), seats=(.10, .085, .065)))
 
-ALL = dict(hatch=HATCH, estate=ESTATE, hybrid=HYBRID, sport=SPORT, suv=SUV, van=VAN, bus=BUS, fire=FIRE, truck=TRUCK)
+# ---- police of Hesse, silver with blue and yellow foil: an estate and a van with windows. Stripes measured in photos, see police.py
+_line = lambda *p: (lambda f: lambda z: float(f(z)))(table([(a, b) for a, b in sorted(p)]))
+_z = police.zone; _neon = dict(col=police.NEON)
+POL = warp(ESTATE, [(-2.36, -2.57), (-1.95, -2.12), (-1.38, -1.42), (-1.05, -1.09), (-.22, -.25), (.3, .27), (.68, .67), (1.42, 1.42), (1.93, 1.94), (2.29, 2.34)], [(0, 0), (.6, .61), (.985, 1.01), (1.425, 1.465)], [(0, 0), (.5, .51), (.905, .925)])
+_top, _sq, _bot = _line((1.9, .77), (1.34, .83), (.25, .90), (-.79, .945), (-1.72, .985), (-2.5, 1.0)), _line((1.9, .69), (.74, .775), (-.68, .825), (-1.71, .86), (-2.5, .875)), _line((1.3, .42), (.73, .44), (-.25, .475), (-1.2, .495))
+POL_ = POL["wall"]
+POL["wall"] = [police.band(1.86, -2.5, lambda z: _sq(z) + .03, _top, police.NEON, 16), police.band(1.80, -2.34, lambda z: .44 if z > -1.8 else .62, lambda z: _sq(z) + .04, police.BLUE, 16), *police.squares(.98, -2.22, _sq, .036),
+    *police.squares(1.02, -1.02, _bot, .036), police.band(1.03, -1.03, lambda z: _bot(z) - .095, _bot, police.NEON),
+    _z(S(-2.28, .80), S(-1.86, .60), S(-1.90, .42), S(-2.25, .44), S(-2.42, .68), R(.72, .74), R(.72, .82), S(-2.40, .80), **_neon),
+    _z(R(-.1, .44), R(.74, .46), R(.74, 1.0), R(-.1, 1.0)), _z(R(.40, .94), R(.74, .94), S(-2.38, .94), S(-2.38, 1.01), R(.74, 1.01), R(.37, 1.0), **_neon), _z(R(-.12, .94), R(.12, .94), R(.085, 1.0), R(-.085, 1.0), **_neon), *police.row(.10, .35, .965, .028),
+    _z(R(.51, .83), R(.74, .83), R(.74, .62), R(.63, .62), **_neon), _z(R(-.28, .70), R(.28, .70), R(.36, .55), R(.41, .44), R(-.41, .44), R(-.36, .55), **_neon), *police.row(.38, .60, .60, .026), *POL_[:10],
+    area(R(-.1, .85), R(.60, .85), S(-2.30, .845), S(-2.14, .90), S(-2.16, .925), R(.62, .935), R(-.1, .925), r=.01, col=DARK, kind=GLOSS), area(R(.33, .875), R(.64, .868), S(-2.34, .862), S(-2.22, .90), S(-2.32, .915), R(.64, .915), R(.33, .905), r=.008, col=RED, kind=TAIL), area(R(-.1, .889), R(.34, .889), R(.34, .895), R(-.1, .895), r=0, col=(.8, .02, .03), kind=TAIL, lod=1),
+    area(R(.58, .40), R(.74, .41), R(.74, .435), R(.58, .425), r=.008, col=RED, kind=TAIL, lod=0), *POL_[15:17], gap(R(0, .53), R(.56, .53), R(.66, .60), R(.69, .80)), *POL_[18:]]
+POL["deck"] = [dict(at=[(-.1, 2.6), (.62, 2.6), (.60, 1.9), (.52, 1.2), (.50, .6), (-.1, .6)], col=police.BLUE, kind=GLOSS), dict(at=[(.63, 2.4), (.80, 2.2), (.90, 1.2), (.90, .9), (.76, 1.0), (.66, 1.7)], col=police.NEON, kind=GLOSS)] + POL["deck"]
+POL.update(more=police.pol_more, bar=(1.05, 1.52, -.16), spokes=5, r=.34, arch=.375, track=.79, plates=dict(front=(.52, 0), rear=(.76, .06)))
+
+POLVAN = warp(VAN, [(-2.7, -2.645), (-1.62, -1.6), (.42, .16), (1.72, 1.6), (2.16, 1.98), (2.7, 2.495)], None, [(0, 0), (.99, .955)])
+_top, _sq, _bot = _line((1.9, .945), (1.6, .99), (1.05, 1.075), (.54, 1.11), (.05, 1.145), (-.42, 1.17), (-1.18, 1.205), (-2.55, 1.265)), _line((1.9, .87), (1.05, 1.0), (.05, 1.06), (-.98, 1.11), (-2.55, 1.18)), _line((1.5, .75), (1.05, .76), (.05, .79), (-.98, .81), (-2.55, .88))
+POLVAN.update(w=1.92, r=.335, arch=.385, axles=(1.6, -1.6), track=.82, more=police.polvan_more, bar=(1.2, 1.925, .02), g=.70, dome=.05, roofedge=.07,
+    top=[(2.495, .90), (2.3, .965), (2.0, 1.03), (1.6, 1.08), (1.05, 1.12), (.05, 1.175), (-1.2, 1.235), (-2.65, 1.295)], bottom=[(2.495, .24), (1.6, .25), (-1.6, .28), (-2.65, .34)],
+    base=[(0, 1.98), (.46, 1.93), (.76, 1.78), (.86, 1.52), (.905, .17), (.91, -.9), (.905, -2.25), (.84, -2.50), (.45, -2.575), (0, -2.585)], roof=[(0, .80), (.42, .77), (.62, .68), (.70, .52), (.745, .12), (.755, -.9), (.75, -2.14), (.69, -2.36), (.38, -2.42), (0, -2.43)], rooftop=[(.9, 1.74), (.6, 1.80), (.2, 1.845), (-1, 1.88), (-2.5, 1.855)],
+    wall=[police.band(1.95, -2.56, lambda z: _sq(z) + .03, _top, police.NEON, 16), police.band(2.02, -2.56, lambda z: _bot(z) if z < 1.5 else .70, lambda z: _sq(z) + .05, police.BLUE, 16), *police.squares(1.76, -2.42, _sq, .033), *police.squares(1.24, -2.42, _bot, .03), police.band(1.30, -2.45, lambda z: _bot(z) - .083, _bot, police.NEON),
+          _z(R(-.1, .45), R(.80, .45), R(.80, 1.25), S(-2.5, 1.26), S(-2.5, 1.27), R(-.1, 1.27)), _z(R(.35, 1.22), R(.57, 1.24), R(.70, .98), R(.715, .84), R(.69, .55), R(.52, .855), **_neon), _z(R(-.02, 1.22), R(.02, 1.22), R(.18, .855), R(-.18, .855), **_neon), _z(R(-.285, .68), R(.285, .68), R(.315, .61), R(.375, .45), R(-.375, .45), R(-.315, .61), **_neon),
+          *police.row(.10, .36, 1.175), *police.row(.58, .78, 1.20, .04, 2), *police.row(.42, .60, .485, .03, 2), area(R(-.34, .68), R(.34, .68), R(.43, .85), R(-.43, .85), r=.01, col=WHITE, kind=PAINT, depth=.015, rim=WHITE, rimkind=PAINT),
+          area(F(-.1, .10), F(.8, .10), S(1.88, .1), S(1.96, .60), F(.80, .63), F(.5, .58), F(-.1, .58), r=0, col=PLASTIC, kind=MATTE), area(S(1.24, .1), S(-1.2, .1), S(-1.2, .33), S(1.24, .32), r=0, col=PLASTIC, kind=MATTE), area(R(-.1, .1), R(.8, .1), S(-2.00, .1), S(-2.01, .60), S(-2.16, .78), S(-2.48, .84), R(.80, .84), R(.74, .84), R(.70, .47), R(-.1, .46), r=0, col=PLASTIC, kind=MATTE),
+          area(F(-.50, .27), F(.50, .27), F(.53, .40), F(-.53, .40), r=.03, col=DARK, kind=MATTE, depth=.05, rim=DARK), area(F(.60, .32), F(.73, .33), F(.73, .43), F(.61, .42), r=.03, col=DARK, kind=GLOSS, depth=.03), area(F(-.47, .65), F(.47, .65), F(.53, .77), F(.48, .84), F(-.48, .84), F(-.53, .77), r=.03, col=DARK, kind=GLOSS, depth=.035), *[area(F(-.50, y), F(.50, y), F(.50, y + .018), F(-.50, y + .018), r=0, col=(.10, .10, .105), kind=GLOSS, depth=.012, lod=1) for y in (.69, .74, .79)],
+          *headlamp([F(.56, .68), F(.74, .685), S(2.11, .73), S(1.98, .86), S(1.97, .93), S(2.16, .93), F(.73, .88), F(.58, .81)], [F(.58, .695), F(.74, .70), S(2.12, .745), S(2.03, .80), S(2.06, .81), F(.78, .755), F(.74, .725), F(.58, .72)], None),
+          area(S(-2.44, .85), S(-2.56, .85), R(.86, .85), R(.735, .85), R(.735, 1.17), R(.80, 1.235), S(-2.56, 1.25), S(-2.44, 1.25), r=.01, col=RED, kind=TAIL), area(S(-2.46, .91), R(.76, .91), R(.76, .955), S(-2.46, .955), r=0, col=(.8, .8, .8), kind=TAIL, lod=1),
+          gap(S(1.24, 1.12), S(1.22, .92), S(1.09, .78), S(1.07, .40), S(.19, .40), S(.17, .43), S(.17, 1.16)), gap(S(.12, 1.16), S(.12, .40), S(-.96, .40), S(-.98, .43), S(-.98, 1.21)), gap(R(-.1, .855), R(.72, .855), lod=1), gap(R(.72, .48), R(.725, 1.24)), gap(F(0, .60), F(.53, .60), F(.58, .65)), gap(S(1.97, .93), S(1.72, 1.0), S(1.5, 1.02)), gap(S(-.98, 1.03), S(-2.38, 1.06), w=.02)],
+    deck=[dict(at=[(-.1, 2.7), (.50, 2.7), (.52, 2.2), (.66, 1.7), (-.1, 1.5)], col=police.BLUE, kind=GLOSS), dict(at=[(.53, 2.55), (.74, 2.45), (.86, 1.95), (.86, 1.7), (.74, 1.82), (.60, 2.1)], col=police.NEON, kind=GLOSS)] + POLVAN["deck"],
+    cabin=[dict(pane=(-.9, 2.12, .02, .97), r=.05, col=DARK, kind=GLOSS), dict(pane=(2.45, 3.93, .03, .86), r=.08, col=DARK, kind=GLOSS), dict(pane=(-.9, 2.03, .05, .90), r=.07, tag="glass"), dict(pane=(2.53, 3.86, .06, .83), tag="glass", r=.07, lean=(.03, 0)), dict(span=(.06, -2.22, .03, .88), r=.08, col=DARK, kind=GLOSS), dict(span=(.02, -.94, .07, .84), r=.05, col=(.02, .024, .028), kind=GLASS), dict(span=(-1.01, -2.16, .07, .84), r=.07, col=(.02, .024, .028), kind=GLASS),
+           dict(pane=(7.02, 9.9, .85, .985), r=.01, **_neon, kind=GLOSS), dict(pane=(7.25, 9.9, .02, .83), r=.10, col=DARK, kind=GLOSS), dict(pane=(7.33, 9.9, .06, .80), r=.08, col=(.02, .024, .028), kind=GLASS), dict(line=[(4.0, 0), (4.0, .93)], col=DARK, kind=MATTE, lod=0), dict(line=[(7.0, 0), (7.0, .95), (9.2, .99)], col=DARK, kind=MATTE, lod=0)],
+    top_=[], mirror=(.87, 1.17, 1.24), mirrorsize=(.17, .24, .11), handles=[(.28, 1.03), (-.03, 1.03)], lens=[(.64, .775), (.73, .80)], plates=dict(front=(.50, 0), rear=(.765, .05)))
+POLVAN["inside"].update(mirror=(.94, 1.585), sill=1.13, eye=(.62, 1.46), dash=(1.40, 1.05), screen=1.72, wheel=(1.16, 1.03, .62), seat=(.82, .68), floor=.46)
+
+ALL = dict(hatch=HATCH, estate=ESTATE, hybrid=HYBRID, sport=SPORT, suv=SUV, van=VAN, bus=BUS, fire=FIRE, truck=TRUCK, pol=POL, polvan=POLVAN)
