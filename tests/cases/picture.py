@@ -3,14 +3,14 @@ pg = page(480, 300)  # the picture counts here, a small one will do
 E = pg.evaluate
 pg.click("#go"); E("live = false; tod = .4; [P.x, P.z] = [CHURCH.x + 5, CHURCH.z]; P.y = surf(P.x, P.z); sim(.2); quality(2)")
 
-# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away
-E("window.M1 = () => GU.uFM.value.elements.join(); sim(.1); draw(); window.A1 = M1(); P.x += 5; sim(.1); draw()")
+# Far shadows: the coarse map is drawn, stays while the player is near and follows when they are far away, at most three pictures later (never together with the fine map)
+E("window.M1 = () => GU.uFM.value.elements.join(); window.DRAW4 = () => { for (let i = 0; i < 4; i++) { sim(.1); draw(); } }; DRAW4(); window.A1 = M1(); P.x += 5; DRAW4()")
 check("far shadows stay for small steps", E("A1 === M1() && !GU.uFM.value.equals(new THREE.Matrix4())"))
-E("P.x += 300; sim(.1); draw()"); check("far shadows follow the player", E("A1 !== M1()"))
+E("P.x += 300; DRAW4()"); check("far shadows follow the player", E("A1 !== M1()"))
 
 # Fine shadows: when the player moves on, the map moves by whole pixels, otherwise the edges of all shadows jump
 got = E("""(() => { const at = () => { light(); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); const v = new THREE.Vector3(P.x0, H(P.x0, P.z0), P.z0).project(sun.shadow.camera), n = sun.shadow.mapSize.x / 2; return [v.x * n, v.y * n]; };
-  P.x0 = P.x; P.z0 = P.z; const x = P.x, z = P.z, y = P.y, a = at(), L = []; for (const [i, j, k] of [[5, 0, 0], [0, 9, 0], [-13, 7, 0], [21, -17, 9]]) { P.x = x + i; P.z = z + j; P.y = y + k; const b = at(); L.push(Math.hypot(b[0] - a[0], b[1] - a[1]) > 9, ...b.map((v, n) => Math.abs(v - a[n] - Math.round(v - a[n])) < .02)); } P.x = x; P.z = z; P.y = y; light(); return L; })()""")
+  P.x0 = P.x; P.z0 = P.z; const x = P.x, z = P.z, y = P.y, a = (SH.stale = true, at()) /* with the sun of this moment, like those after it */, L = []; for (const [i, j, k] of [[5, 0, 0], [0, 9, 0], [-13, 7, 0], [21, -17, 9]]) { P.x = x + i; P.z = z + j; P.y = y + k; const b = at(); L.push(Math.hypot(b[0] - a[0], b[1] - a[1]) > 9, ...b.map((v, n) => Math.abs(v - a[n] - Math.round(v - a[n])) < .02)); } P.x = x; P.z = z; P.y = y; light(); return L; })()""")
 check("fine shadows move by whole pixels", all(got), got)
 
 # Calm picture: on at normal quality, off when saving power, the camera matrix is left as it was, all triangles are still counted
