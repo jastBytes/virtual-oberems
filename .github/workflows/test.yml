@@ -41,6 +41,7 @@ jobs:
           - { name: missions, cases: missions models bench_phone }
           - { name: photo, cases: photo }
           - { name: photo_views, cases: photo_views }
+          - { name: glider, cases: glider }
           - { name: address, cases: address traffic }
     name: test (${{ matrix.name }})
     steps:

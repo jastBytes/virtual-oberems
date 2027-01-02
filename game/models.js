@@ -1,4 +1,4 @@
-// People, sheep, fox, squirrel and the glider, for the cars see cars.js. Cars, people, animals (also those of birds.js) street lamps, benches and rocks come from files made by tools/models/, loaded in index.html (REALM)
+// People, sheep, fox and squirrel, for cars and the glider see cars.js. Cars, people, animals (also those of birds.js) street lamps, benches and rocks come from files made by tools/models/, loaded in index.html (REALM)
 'use strict';
 const RM = (() => {
   const open = b => { const n = new DataView(b).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), get: (T, [at, len]) => new T(b, 4 + n + at, len) }; };
@@ -47,7 +47,7 @@ function realPerson(n) {
   return g;
 }
 
-// ---- sheep and glider: made here, without files ------------------------------------
+// ---- sheep: made here, without files ------------------------------------
 // Smooth table: rows [x, a, b, ...] -> f(x) = [a, b, ...] without overshooting
 const curve = T => x => { x = clamp(x, T[0][0], T[T.length - 1][0]); let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const A = T[i], B = T[i + 1], h = B[0] - A[0], t = (x - A[0]) / h, sl = (j, k) => j < 0 || j > T.length - 2 ? null : (T[j + 1][k] - T[j][k]) / (T[j + 1][0] - T[j][0]), tn = (p, q) => p === null ? q : q === null ? p : p * q <= 0 ? 0 : 2 * p * q / (p + q); return A.slice(1).map((a, n) => { const k = n + 1, m = sl(i, k), d0 = tn(sl(i - 1, k), m), d1 = tn(m, sl(i + 1, k)), b = B[k]; return a * (1 + 2 * t) * (1 - t) ** 2 + b * t * t * (3 - 2 * t) + h * (d0 * t * (1 - t) ** 2 - d1 * t * t * (1 - t)); }); };
 class Skin {
@@ -141,45 +141,3 @@ function realBeast(kind, K, coat) {
 const realFox = () => realBeast('fox', .0072);
 const COATS = { dog: [['#c9a56b', '#b98d50', '#e0cba2', '#3a2212', '#17120f'], ['#8a5328', '#17130f', '#a06a38', '#2c1a0e', '#0c0a09'], ['#e3dccf', '#7d4a26', '#ebe6dc', '#2c1a0e', '#17120f']], // light, black and tan, white and brown
   cat: [['#8d7c66', '#3a3028', '#c9bba5', '#8c9a3a', '#5a3a34'], ['#c98444', '#a35a24', '#e8d6bb', '#b98a2c', '#b77a68'], ['#1b1a1b', '#151415', '#1f1d1e', '#a9a035', '#0d0c0c'], ['#1d1b1c', '#181617', '#e6e1d8', '#9aa83c', '#b98278'], ['#8b8e92', '#5b5e63', '#d9d8d5', '#8fa05a', '#6b4a48']] }; // tabby, ginger, black, black and white, grey
-
-// The player in the seat, legs forward, only to be seen while flying
-function seatPlayer(g) {
-  const p = realPerson(PLAYER), b = p.children[0].skeleton.bones, X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), k = .93;
-  for (const s of ['L', 'R']) for (const [n, r] of [['Thigh', -1.3], ['Calf', .3], ['UpperArm', -.3], ['Forearm', -.6]]) { const o = b.find(q => q.name === `Bip01_${s}_${n}`); p.updateMatrixWorld(true); o.parent.getWorldQuaternion(Q); T.setFromAxisAngle(X, r); o.quaternion.premultiply(Q.clone().invert().multiply(T).multiply(Q)); }
-  p.updateMatrixWorld(true); b[0].getWorldPosition(v); p.scale.setScalar(k); p.rotation.x = -.45; v.multiplyScalar(k).applyEuler(p.rotation); p.position.set(-v.x, .28 - v.y, 1.47 - v.z); const o = g.pilot; p.visible = !!o && o.visible; if (o) { p.children[0].layers.mask = o.children[0].layers.mask; g.remove(o); } g.pilot = p; g.add(p);
-}
-
-// Single-seat glider, 15 m, not after a certain type. The mark OE on the fin is invented
-function realGlider() {
-  const g = new THREE.Group(), S = new Skin(), K = new Skin(), GS = new Skin(), W = LC('#ffffff'), blk = LC('#17181a'), grey = LC('#55585b'), TAU = 6.28319;
-  // picture, four rows: wing from above, wing from below, fuselage, fin on both sides and tailplane
-  const c = document.createElement('canvas'), w = c.width = LOWEND ? 1024 : 2048, h = c.height = w / 2, q = c.getContext('2d'), r4 = h / 4, line = (x0, y0, x1, y1, col = '#8d9092', t = w / 1024) => { q.strokeStyle = col; q.lineWidth = t; q.beginPath(); q.moveTo(x0 * w, y0 * r4); q.lineTo(x1 * w, y1 * r4); q.stroke(); }, red = '#c3301f';
-  q.fillStyle = '#e6e6e2'; q.fillRect(0, 0, w, h); q.fillStyle = red; q.fillRect(.83 * w, 0, .07 * w, 2 * r4); q.fillRect(.965 * w, 0, .035 * w, 2 * r4);
-  for (const y of [0, 1]) { line(.05, y + .8, .56, y + .8); line(.56, y + .8, .56, y + 1); line(.565, y + .78, .9, y + .78); line(.9, y + .78, .9, y + 1); line(.565, y + .78, .565, y + 1); line(.05, y + .8, .05, y + 1); } line(.3, .42, .47, .42, '#6f7274', w / 340); line(.3, .47, .47, .47, '#a9acad');
-  line(.2, 2.52, .74, 2.56, red, w / 170); line(.2, 2.6, .7, 2.62, '#2a2c2f', w / 700); for (const x of [.545, .5]) line(x, 2.9, x, 3, '#77797b'); line(.5, 2.9, .6, 2.9, '#77797b');
-  for (const k of [0, 1]) { const x = k * .25, fx = t => x + (k ? 1 - t : t) * .25; line(fx(.64), 3, fx(.64), 4); q.fillStyle = red; q.fillRect(x * w, 3 * r4, .25 * w, .16 * r4); q.fillStyle = '#1d1f22'; q.font = `700 ${.4 * r4}px "Baloo 2",sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.save(); q.translate(fx(.4) * w, 3.5 * r4); q.scale(1.25, 1); q.fillText('OE', 0, 0); q.restore(); } line(.5, 3.7, 1, 3.7);
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = LOWEND ? 2 : 8;
-  // fuselage: [z, top, bottom, half width]. The canopy is cut out along a line of the same grid
-  const F = curve([[-4.62, .705, .675, .004], [-4.56, .75, .62, .03], [-4.2, .77, .565, .062], [-3, .755, .5, .08], [-1.7, .765, .4, .105], [-.9, .82, .27, .155], [-.2, .92, .14, .235], [.4, 1.01, .08, .29], [1, 1.085, .06, .305], [1.6, 1.07, .07, .3], [2.2, .93, .12, .275], [2.7, .75, .2, .215], [2.9, .665, .262, .165], [3.02, .6, .325, .112], [3.1, .54, .385, .063], [3.14, .491, .431, .025], [3.15, .464, .458, .003]]), Z0 = .72, Z1 = 2.82, cut = z => z <= Z0 || z >= Z1 ? 0 : 1.32 * Math.sin(Math.PI * ((z - Z0) / (Z1 - Z0)) ** 1.12) ** .55;
-  const P = (z, a, k = 1) => { const [t, b, x] = F(z), e = v => Math.sign(v) * Math.abs(v) ** .92; return [e(Math.sin(a)) * x * k, (t + b) / 2 + e(Math.cos(a)) * (t - b) / 2 * k, z]; }, PN = (z, a) => { const e = .004, d = (p, q) => p.map((v, k) => v - q[k]), A = d(P(z, a + e), P(z, a - e)), B = d(P(Math.min(z + e, 3.15), a), P(z - e, a)); return [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]].map(v => -v); }, zs = []; for (let i = 0; i <= 26; i++) zs.push(lerp(-4.62, Z0, i / 26)); for (let i = 1; i <= 30; i++) zs.push(lerp(Z0, Z1, .5 - Math.cos(i / 30 * Math.PI) / 2)); for (let i = 1; i <= 10; i++) zs.push(lerp(Z1, 3.15, Math.sin(i / 10 * Math.PI / 2))); const nz = zs.length - 1;
-  S.grid(36, nz, (u, v) => { const z = zs[Math.round(v * nz)], o = cut(z), a = o + (TAU - 2 * o) * u; return { p: P(z, a), n: PN(z, a), u: [(z + 4.62) / 7.8, .505 + .24 * (1 - Math.abs(1 - a / Math.PI))], c: W }; });
-  const zc = v => lerp(Z0, Z1, .5 - Math.cos(v * Math.PI) / 2); GS.grid(20, 30, (u, v) => { const z = zc(v), o = cut(z); return { p: P(z, (u * 2 - 1) * o, .998), c: W }; });
-  K.grid(28, 30, (u, v) => { const z = zc(v), o = cut(z); return { p: P(z, o + (TAU - 2 * o) * u, .955), c: grey }; }, { inv: true }); for (const s of [-1, 1]) K.grid(1, 30, (u, v) => { const z = zc(v), o = cut(z); return { p: P(z, s * (o + (u ? .04 : -.07)), 1.004), c: LC('#3a3d40') }; });
-  for (const [z, inv] of [[Z0 + .1, false], [Z1 - .1, true]]) for (const back of [false, true]) K.grid(24, 1, (u, v) => { const p = P(z + (back ? .004 : 0), u * TAU, .95 * v + .001); return { p, c: blk }; }, { inv: back !== inv });
-  // cockpit: seat, instruments, stick
-  const box = (x, y, z, a, b, d, col, rx = 0) => { const B = new THREE.BoxGeometry(a, b, d); B.rotateX(rx); B.translate(x, y, z); const at = K.p.length / 3, e = B.attributes; K.p.push(...e.position.array); K.n.push(...e.normal.array); for (let i = 0; i < e.position.count; i++) { K.u.push(0, 0); K.c.push(col.r, col.g, col.b); } for (const i of B.index.array) K.ix.push(at + i); };
-  box(0, .3, 1.5, .42, .05, .62, LC('#2f3a46')); box(0, .52, 1.08, .42, .05, .62, LC('#2f3a46'), 1.05); box(0, .84, 1.02, .2, .15, .06, blk, -.4); box(0, .55, 2.2, .34, .26, .1, blk, -.25); box(0, .7, 2.24, .38, .03, .2, blk); box(0, .46, 1.83, .025, .3, .025, blk); for (const [x, y] of [[-.1, .6], [0, .6], [.1, .6], [-.05, .5], [.05, .5]]) box(x, y, 2.143 - (.6 - y) * .1, .075, .075, .004, LC('#c9ccc8'), -.25);
-  // wing sections: t = depth from the leading edge. Upper side first, then the lower one
-  const foil = (s, th, cam) => { const t = s * s, y = 5 * th * (.2969 * Math.abs(s) - .126 * t - .3516 * t * t + .2843 * t ** 3 - .1036 * t ** 4); return [t, (s < 0 ? y : -y) + cam * 4 * t * (1 - t)]; };
-  // [length along the wing, x, height, leading edge, chord, thickness, x and y of the direction across]
-  const wing = curve([[0, 0, .8, .72, 1.02, .15, 0, 1], [.35, .35, .815, .72, .96, .15, 0, 1], [4.4, 4.4, .99, .68, .76, .145, 0, 1], [6.4, 6.4, 1.1, .58, .52, .135, 0, 1], [7.15, 7.15, 1.15, .47, .36, .125, -.05, 1], [7.35, 7.34, 1.19, .4, .29, .12, -.5, .87], [7.45, 7.41, 1.27, .34, .25, .11, -.95, .3], [7.75, 7.46, 1.56, .16, .14, .1, -1, .1], [7.76, 7.46, 1.57, .15, .13, .004, -1, .1]]), ls = [0, .35, 1.2, 2.4, 3.6, 4.8, 5.8, 6.5, 7, 7.15, 7.25, 7.35, 7.4, 7.45, 7.6, 7.75, 7.76];
-  for (const k of [-1, 1]) S.grid(28, ls.length - 1, (u, v) => { const l = ls[Math.round(v * (ls.length - 1))], [x, y, z, ch, th, nx, ny] = wing(l), s = u * 2 - 1, [t, d] = foil(s, th, .025); return { p: [k * (x + nx * d * ch), y + ny * d * ch, z - t * ch], u: [l / 7.76, (s < 0 ? 0 : .25) + .004 + t * .242], c: W }; }, { sharp: true });
-  S.grid(24, 6, (u, v) => { const y = [.62, .8, 1.1, 1.4, 1.7, 1.83, 1.84][Math.round(v * 6)], f = (y - .62) / 1.2, ch = lerp(.98, .64, f), z = lerp(-3.62, -4.03, f), s = u * 2 - 1, [t, d] = foil(s, y > 1.835 ? .004 : .11, 0); return { p: [-d * ch, y, z - t * ch], u: [s < 0 ? .25 + (1 - t) * .25 : t * .25, .752 + (1 - clamp(f, 0, 1)) * .245], c: W }; }, { sharp: true });
-  S.grid(20, 12, (u, v) => { const x = [-1.3, -1.29, -1.2, -.9, -.6, -.3, 0, .3, .6, .9, 1.2, 1.29, 1.3][Math.round(v * 12)], a = Math.abs(x) / 1.3, ch = lerp(.52, .33, a * a), s = u * 2 - 1, [t, d] = foil(s, a > .995 ? .004 : .11, 0); return { p: [x, 1.85 + d * ch, -4.04 - a * a * .08 - t * ch], u: [.5 + (x + 1.3) / 5.2, .752 + t * .245], c: W }; }, { sharp: true });
-  K.grid(6, 1, (u, v) => ({ p: [Math.sin(u * TAU) * .006, 1.5 + Math.cos(u * TAU) * .006, -3.85 + v * .42], c: W }));
-  const paint = patch(new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: .35, clearcoat: .7, clearcoatRoughness: .08 }), 'glider', { fl: 'float dl=.6;material.specularColor*=dl;material.specularColorBlended*=dl;' }), add = (s, m) => { const o = new THREE.Mesh(s.make(), m); g.add(o); return o; }; add(S, paint).castShadow = true; add(K, LMat({ vertexColors: true, roughness: .6, side: THREE.DoubleSide }));
-  const glass = add(GS, new THREE.MeshPhysicalMaterial({ color: 0x101a20, transparent: true, opacity: .42, roughness: .04, clearcoat: 1, clearcoatRoughness: .03, depthWrite: false })); glass.material.onBeforeCompile = s => air(s); glass.renderOrder = 2;
-  // main wheel (drawn in during flight) and tail wheel
-  const T = new Skin(), tyre = (y, z, r, b) => { const R0 = curve([[0, .001, .5], [.3, .5, .5], [.42, .62, .8], [.5, .85, 1], [.62, 1, .7], [.75, 1, -.7], [1, .001, -.9]]); T.grid(24, 14, (u, v) => { const [k, x] = R0(v); return { p: [x * b, y + Math.cos(u * TAU) * r * k, z + Math.sin(u * TAU) * r * k], c: k < .55 ? LC('#a9adb0') : blk }; }); }; tyre(.03, .3, .18, .06); g.gear = add(T, LMat({ vertexColors: true, roughness: .8 })); g.gear.castShadow = true; const T2 = new Skin(); T2.ball(0, .555, -4.18, .07, blk, [0], [.3, 1, 1]); add(T2, g.gear.material);
-  seatPlayer(g); g.W = []; g.sit = true; return g;
-}

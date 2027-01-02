@@ -76,7 +76,7 @@ three: ## Rebuild game/three-r188.js
 	cd tools/three && npm ci && npm run bundle
 
 BLENDER := tools/models/.venv
-cars: $(BLENDER)/ready ## Rebuild the vehicles (game/cars.bin, game/car_*.bin) in Blender
+cars: $(BLENDER)/ready ## Rebuild the vehicles and the glider (game/cars.bin, game/car_*.bin) in Blender
 	$(BLENDER)/bin/python tools/models/blender/vehicles.py game
 
 street: $(BLENDER)/ready ## Rebuild street lamps, crossing lights, bus stop signs, traffic signs, wells, street furniture and playgrounds (game/street.bin) in Blender. BLEND=file.blend also saves the scene
