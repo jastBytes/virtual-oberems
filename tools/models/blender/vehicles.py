@@ -12,7 +12,7 @@ from shape import *
 from body import Body
 import cars, glider, parts
 
-STEEL = {"van", "fire", "truck"}
+STEEL = {"van", "fire", "truck", "polvan"}
 
 
 def plates(s, b):
@@ -91,7 +91,7 @@ def look(names, folder):
         L(ramp([.75, .08, .1, .04, .2, .25, .35]), b.inputs["Roughness"]); L(ramp([0, 0, 0, 0, 0, 1, 0]), b.inputs["Metallic"]); L(ramp([0, 1, 0, 1, 1, 0, 1]), b.inputs["Coat Weight"]); L(a.outputs[0], b.inputs["Emission Color"]); L(ramp([0, .3, 1.2, 0, 0, 0, 0]), b.inputs["Emission Strength"]); return m
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); s.collection.objects.link(cam); s.camera = cam; s.render.resolution_x, s.render.resolution_y = 760, 440
     pathlib.Path(folder).mkdir(exist_ok=True)
-    col = dict(hatch=(.55, .035, .02), estate=(.03, .11, .33), hybrid=(.35, .36, .38), sport=(.8, .32, .015), suv=(.10, .13, .055), van=(.02, .22, .2), bus=(1, 1, 1), fire=(.5, .01, .02), truck=(.75, .25, .02))
+    col = dict(hatch=(.55, .035, .02), estate=(.03, .11, .33), hybrid=(.35, .36, .38), sport=(.8, .32, .015), suv=(.10, .13, .055), van=(.02, .22, .2), bus=(1, 1, 1), fire=(.5, .01, .02), truck=(.75, .25, .02), pol=(.48, .50, .52), polvan=(.48, .50, .52))
     sh = None
     def shoot(k, views, pane):
         for v, (p, t, f) in views.items():
@@ -119,6 +119,7 @@ def look(names, folder):
         L = S["plan"][0][1]; B = S.get("back", L); views = dict(corner=((3.2, 1.9, -B - 1.6), (1, 1.4, -B + .7), 40), behind=((-4.2, 3.6, -B - 5), (0, 1.5, -B + 1.6), 34), tall=((5.5, 2.6, L + 4.2), (0, 1.3, L - 2.2), 30), tail=((-5.5, 2.6, L + 4.2), (0, 1.3, L - 3), 30), front=((3.6, 1.5, L + 2.6), (0, .6, .3), 40), rear=((3.4, 1.6, -B - 2.6), (0, .65, -.2), 40), side=((8.5, 1.2, 0), (0, .68, 0), 60))
         if inner:
             x, y, z = inner["eye"]; views.update(seat=((x, y, z), (x - .04, y - .45, z + 3), 18), look=((x, y, z), (x - 3, y - 1.1, z + 1.2), 18), back=((x - .1, y, z), (x - 1.2, y - .6, z - 2.5), 18), door=((x, y, z), (x + 3, y - 1.2, z + 1), 18))
+        if args.cam: c = [float(v) for v in args.cam.split(",")]; views = dict(cam=(c[:3], c[3:6], c[6]))
         shoot(k, views, obs[1])
         for ob in obs: bpy.data.objects.remove(ob)
 
@@ -168,7 +169,8 @@ def places(k):
     lens = [at(b.at("F", x, y)) for x, y in s["lens"]]; red = [b.make(r)[0] for r in s["wall"] if r.get("kind") == TAIL and r["col"][0] > 2 * r["col"][1]]
     far = s["tail"] if "tail" in s else at(max(red, key=lambda p: np.ptp(p[:, 0]) * np.ptp(p[:, 1])).mean(0))
     o = dict(w=[[f * s["track"], s["r"], z] for z in s.get("wheels", s["axles"]) for f in (1, -1)], lamps=[r3(np.mean(lens, 0)), r3(far)], lens=[r3(p) for p in lens])
-    if k not in ("bus", "fire", "truck"): o["plates"] = [[round(float(v), 4) for v in p[1:]] for p in plates(s, b)]  # height, z, lean, front or rear: for the E of electric cars
+    if k not in ("bus", "fire", "truck", "pol", "polvan"): o["plates"] = [[round(float(v), 4) for v in p[1:]] for p in plates(s, b)]  # height, z, lean, front or rear: for the E of electric cars
+    if "bar" in s: o["bar"] = s["bar"]  # blue lights: width, height, z
     if k == "bus":
         o["panes"] = []
         for f, S in ((1, s), (-1, {**s, **s["right"]})):
@@ -201,10 +203,18 @@ def make(job):
     print(k, q, {n: m.count for n, m in o.items() if n != "inner"}, f"{time.time() - t:.0f} s", flush=True); return k, o
 
 
-def export(folder):
+def export(folder, names=None):
+    """All of them, or only some: the others stay in cars.bin as they are (another processor rounds differently, which changes every file a little)"""
     from multiprocessing import get_context
-    jobs = [(k, q) for k in [*cars.ALL, "glider"] for q in (0, 1, 2)] + [("tractor", 0), ("shared", 0)]; jobs.sort(key=lambda j: j[1])
-    far = File(); far.head["cars"] = {k: places(k) for k in cars.ALL}; far.head["cars"]["glider"] = {}
+    jobs = [(k, q) for k in names or [*cars.ALL, "glider"] for q in (0, 1, 2)] + [("shared", 0)] + ([] if names else [("tractor", 0)]); jobs.sort(key=lambda j: j[1])
+    far = File(); far.head["cars"] = {k: places(k) if k in cars.ALL else {} for k in names or [*cars.ALL, "glider"]}
+    if names:
+        old = (pathlib.Path(folder) / "cars.bin").read_bytes(); n = struct.unpack("<I", old[:4])[0]; head = json.loads(old[4:4 + n]); raw = old[4 + n:]; size = dict(pos=2, nrm=1, col=1)
+        for k, m in head["cars"].items():
+            for b in m.values() if k not in names else ():
+                if isinstance(b, dict) and "pos" in b:
+                    for t in ("pos", "nrm", "col", "i"): at, c = b[t]; b[t] = [far.put(np.frombuffer(raw, np.uint8, c * size.get(t, 2 if b["n"] < 65536 else 4), at))[0], c]
+        far.head["cars"] = {**head["cars"], **far.head["cars"]}
     sys.path[:] = [p for p in sys.path if "/bpy/" not in p]; os.environ["OPENBLAS_NUM_THREADS"] = "1"  # otherwise the new processes find the inner part of bpy first
     with get_context("spawn").Pool() as pool: done = sorted(pool.imap_unordered(make, jobs), key=lambda r: (r[0], sorted(r[1])))
     sh = next(o for k, o in done if k == "shared")
@@ -220,7 +230,7 @@ def export(folder):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("out", nargs="?"); a.add_argument("--only"); a.add_argument("--look"); a.add_argument("--view"); a.add_argument("--q", type=int, default=0); args = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("out", nargs="?"); a.add_argument("--only"); a.add_argument("--look"); a.add_argument("--view"); a.add_argument("--cam", help="x,y,z,tx,ty,tz,lens: one more view from a solved camera"); a.add_argument("--q", type=int, default=0); args = a.parse_args()
     names = args.only.split(",") if args.only else [*cars.ALL, "glider"]
     if args.look: look(names, args.look)
-    else: export(args.out)
+    else: export(args.out, args.only and names)
