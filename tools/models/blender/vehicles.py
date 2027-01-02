@@ -10,7 +10,7 @@ import bpy
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from shape import *
 from body import Body
-import cars, parts
+import cars, glider, parts
 
 STEEL = {"van", "fire", "truck"}
 
@@ -93,7 +93,19 @@ def look(names, folder):
     pathlib.Path(folder).mkdir(exist_ok=True)
     col = dict(hatch=(.55, .035, .02), estate=(.03, .11, .33), hybrid=(.35, .36, .38), sport=(.8, .32, .015), suv=(.10, .13, .055), van=(.02, .22, .2), bus=(1, 1, 1), fire=(.5, .01, .02), truck=(.75, .25, .02))
     sh = None
+    def shoot(k, views, pane):
+        for v, (p, t, f) in views.items():
+            if args.view and v not in args.view.split(","): continue
+            pane.hide_render = v in ("seat", "look", "back", "door", "down", "knees"); bg.inputs[1].default_value = 3 if pane.hide_render else 1
+            p, t = ((a, -c, b) for a, b, c in (p, t)); cam.location = p; cam.data.lens = f; cam.data.clip_start = .02; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); s.render.filepath = str(pathlib.Path(folder).resolve() / f"{k}_{v}.png"); bpy.ops.render.render(write_still=True)
     for k in names:
+        if k == "glider":
+            o, g, mv, wh = glider.build(args.q); print(k, "body", o.count, "glass", g.count, {n: m[0].count for n, m in mv.items()}, flush=True); o.join(wh)
+            for n, (m, p, _) in mv.items(): n.startswith("door") or o.join(m, glider.STICK if n == "stick" else p)
+            o = Mesh().join(o, (0, .15, 0)); obs = [to_blender("b", o)] + ([to_blender("g", g, (0, .15, 0))] if g.count else []); obs[0].data.materials.append(mat(False, (.8, .8, .78))); g.count and obs[1].data.materials.append(mat(True, None)); x, y, z = glider.EYE; y += .15
+            shoot(k, dict(front=((4.2, 2.3, 7), (0, .7, .6), 34), rear=((-4.5, 2.4, -7.2), (0, .9, -1.4), 34), nose=((1.9, 1.7, 3.4), (0, .8, 1.5), 36), below=((3, -2.5 + 4, 4.5), (0, .6, 0), 30), top=((.9, 2.3, .6), (0, .6, 1.6), 30), seat=((x, y, z), (x, y - .25, z + 2), 18), down=((x, y, z), (x, y - 1.1, z + 1.3), 18), look=((x, y, z), (x + 1, y - .9, z + 1), 18), door=((x, y, z), (x - 1, y - .9, z + 1), 18), tail=((-1.6, 1.9, -5.2), (0, 1.3, -3.2), 36)), obs[-1])
+            for ob in obs: bpy.data.objects.remove(ob)
+            continue
         o, g, wh, inner = model(k, args.q); s.view_settings.exposure = 0; print(k, "body", o.count, "glass", g.count, "wheel", wh.count, flush=True)
         S = cars.ALL[k]
         if inner:
@@ -107,10 +119,7 @@ def look(names, folder):
         L = S["plan"][0][1]; B = S.get("back", L); views = dict(corner=((3.2, 1.9, -B - 1.6), (1, 1.4, -B + .7), 40), behind=((-4.2, 3.6, -B - 5), (0, 1.5, -B + 1.6), 34), tall=((5.5, 2.6, L + 4.2), (0, 1.3, L - 2.2), 30), tail=((-5.5, 2.6, L + 4.2), (0, 1.3, L - 3), 30), front=((3.6, 1.5, L + 2.6), (0, .6, .3), 40), rear=((3.4, 1.6, -B - 2.6), (0, .65, -.2), 40), side=((8.5, 1.2, 0), (0, .68, 0), 60))
         if inner:
             x, y, z = inner["eye"]; views.update(seat=((x, y, z), (x - .04, y - .45, z + 3), 18), look=((x, y, z), (x - 3, y - 1.1, z + 1.2), 18), back=((x - .1, y, z), (x - 1.2, y - .6, z - 2.5), 18), door=((x, y, z), (x + 3, y - 1.2, z + 1), 18))
-        for v, (p, t, f) in views.items():
-            if args.view and v not in args.view.split(","): continue
-            obs[1].hide_render = v in ("seat", "look", "back", "door"); bg.inputs[1].default_value = 3 if obs[1].hide_render else 1
-            p, t = ((a, -c, b) for a, b, c in (p, t)); cam.location = p; cam.data.lens = f; cam.data.clip_start = .02; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); s.render.filepath = str(pathlib.Path(folder).resolve() / f"{k}_{v}.png"); bpy.ops.render.render(write_still=True)
+        shoot(k, views, obs[1])
         for ob in obs: bpy.data.objects.remove(ob)
 
 
@@ -177,6 +186,9 @@ def make(job):
     """One vehicle in all its levels, runs in a process of its own"""
     k, q = job; t = time.time()
     if k == "shared": o = {n: shade(m) for n, m in parts.shared().items()}
+    elif k == "glider":
+        b, g, mv, w = glider.build(q); o = {f"b{q}": shade(b, [w], 40 if q == 0 else 24), f"w{q}": shade(w)}
+        if q == 0: o["g0"] = g; o["inner"] = {**glider.inner(), "parts": {n: [[round(float(v), 4) for v in p], [round(float(v), 4) for v in d]] for n, (_, p, d) in mv.items()}}; o.update({n: shade(m, far=.1) for n, (m, *_) in mv.items()})
     elif k == "tractor": m, inner = parts.tractor(); o = dict(b0=shade(m), inner=inner)
     else:
         b, g, w, inner = model(k, q); around = []
@@ -191,16 +203,16 @@ def make(job):
 
 def export(folder):
     from multiprocessing import get_context
-    jobs = [(k, q) for k in cars.ALL for q in (0, 1, 2)] + [("tractor", 0), ("shared", 0)]; jobs.sort(key=lambda j: j[1])
-    far = File(); far.head["cars"] = {k: places(k) for k in cars.ALL}
+    jobs = [(k, q) for k in [*cars.ALL, "glider"] for q in (0, 1, 2)] + [("tractor", 0), ("shared", 0)]; jobs.sort(key=lambda j: j[1])
+    far = File(); far.head["cars"] = {k: places(k) for k in cars.ALL}; far.head["cars"]["glider"] = {}
     sys.path[:] = [p for p in sys.path if "/bpy/" not in p]; os.environ["OPENBLAS_NUM_THREADS"] = "1"  # otherwise the new processes find the inner part of bpy first
     with get_context("spawn").Pool() as pool: done = sorted(pool.imap_unordered(make, jobs), key=lambda r: (r[0], sorted(r[1])))
     sh = next(o for k, o in done if k == "shared")
     for k, o in done:
         if k == "shared": continue
         if "inner" in o:
-            m = o.pop("inner"); far.head["cars"].setdefault(k, {})["in"] = m; near = File(); near.head = {n[0]: near.mesh(x) for n, x in o.items()}  # b body and cabin, g glass, w wheel; parts of the cabin by name
-            for n in {p[0] for p in m["put"]} | ({"buswheel" if m.get("big") else "steering"}): near.head[n] = near.mesh(sh[n])
+            m = o.pop("inner"); far.head["cars"].setdefault(k, {})["in"] = m; near = File(); near.head = {n.rstrip("0"): near.mesh(x) for n, x in o.items()}  # b body and cabin, g glass, w wheel; parts of the cabin and what moves on the glider by name
+            for n in {p[0] for p in m["put"]} | ({"buswheel" if m.get("big") else "steering"} if "wheel" in m else set()): near.head[n] = near.mesh(sh[n])
             near.save(pathlib.Path(folder) / f"car_{k}.bin")
         else:
             for n, x in o.items(): far.head["cars"][k][n] = far.mesh(x)
@@ -209,6 +221,6 @@ def export(folder):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("out", nargs="?"); a.add_argument("--only"); a.add_argument("--look"); a.add_argument("--view"); a.add_argument("--q", type=int, default=0); args = a.parse_args()
-    names = args.only.split(",") if args.only else list(cars.ALL)
+    names = args.only.split(",") if args.only else [*cars.ALL, "glider"]
     if args.look: look(names, args.look)
     else: export(args.out)
