@@ -40,9 +40,9 @@ if (TRK) { const D = new Uint8Array(TKX * TKZ * 4), B = new Float32Array(TKX * T
   const t = new THREE.DataTexture(D, TKX, TKZ, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; GU.uTk = { value: t }; }
 const trackGround = s => TRK ? s.replace('diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.95)', `
 {vec2 tq=(p-vec2(${BX0}.,${BZ0}.))/2.;vec4 tk=texture2D(uTk,tq/vec2(${TKX}.,${TKZ}.));float tu=tk.g*8.02;if(tu<3.6&&dd<260.){vec4 tc=texelFetch(uTk,ivec2(tq),0);int k=int(tc.a*4.25+.5);float hw=tc.b*6.375,sd=abs(tk.r*255.-128.)/15.8,n1=texture2D(uN,p*.31).r-.5,n2=texture2D(uN,p*.083).g-.5;if(sd<tu-1.4)sd=tu;if(k==4){n1*=.25;n2*=.25;}
-float in1=smoothstep(hw+.5,hw-.35,sd+n1*.9+n2*.7)*smoothstep(260.,150.,dd),ru=1.-smoothstep(.18,.5,abs(sd-min(hw*.6,.8))+n1*.35);vec3 gs=mtl(p,8)*vec3(.075,.105,.028),ea=mtl(p,11)*vec3(.125,.088,.056),gv=mtl(p*1.7,7)*vec3(.2,.185,.158)*(.85+.5*n1),tcol=ea;
+float in1=smoothstep(hw+.5,hw-.35,sd+n1*.9+n2*.7)*smoothstep(260.,150.,dd);if(k>0&&in1>0.){float ru=1.-smoothstep(.18,.5,abs(sd-min(hw*.6,.8))+n1*.35);vec3 gs=mtl(p,8)*vec3(.075,.105,.028),ea=mtl(p,11)*vec3(.125,.088,.056),gv=mtl(p*1.7,7)*vec3(.2,.185,.158)*(.85+.5*n1),tcol=ea;
 if(k==1)tcol=mix(gv,mix(ea,gs,.5),smoothstep(.45,.1,sd+n1*.5)*step(1.1,hw)*(.35+n2)*.9);else if(k==2)tcol=ea*(.85+.3*ru);else if(k==3)tcol=mix(gs,ea,ru*clamp(.95+n2*.8,0.,1.));else if(k==4)tcol=mtl(p,7)*vec3(.085,.084,.083);
-if(k>0){diffuseColor.rgb=mix(diffuseColor.rgb,tcol,in1*.92);pv=mix(pv,k==4?1.:0.,in1);}}}
+diffuseColor.rgb=mix(diffuseColor.rgb,tcol,in1*.92);pv=mix(pv,k==4?1.:0.,in1);}}}
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.95)`) : s;
 // Field names of the land register (tools/pipeline/names.py), and the named rocks of OpenStreetMap
 const FLUR = D0.fn.map(([n, x, z, P]) => ({ n, x, z, P, B: P.map(p => [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))]) })), STONES = [['Großer Zacken', 1318, 834, 34], ['Kleiner Zacken', 1150, 755, 26], ['Beilstein', 1200, 392, 34], ['Hohenstein', -563, -948, 14]];
@@ -51,11 +51,11 @@ const CROP_R = LOWEND ? 14 : 31, TRAM = 18; // radius of the plants; the sprayer
 // The code of the fields goes in front of the snow of the ground material (GROUND_R in gfx.js)
 const FIELD_FH = 'uniform highp sampler2D uFi,uFp;uniform float uFn;';
 const fieldGround = s => { const o = s.replace('diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.95)', `
-{vec2 fq=(p-vec2(${BX0}.,${BZ0}.))/vec2(${(FN * FT).toFixed(1)},${(FM * FT).toFixed(1)});vec4 fn=texture2D(uN,p*.31),fo=texture2D(uN,p*.043);float fl=dot(mtl(p,11),vec3(.33)),fe=max(length(dFdx(p)),length(dFdy(p))),fd=texture2D(uFi,fq).g*16.-4.;
+{vec2 fq=(p-vec2(${BX0}.,${BZ0}.))/vec2(${(FN * FT).toFixed(1)},${(FM * FT).toFixed(1)});vec4 fn=texture2D(uN,p*.31),fo=texture2D(uN,p*.043);float fe=max(length(dFdx(p)),length(dFdy(p))),fd=texture2D(uFi,fq).g*16.-4.;
 if(fq.x>0.&&fq.y>0.&&fq.x<1.&&fq.y<1.&&fd>-.6){int fi=int(texelFetch(uFi,ivec2(fq*vec2(${FN}.,${FM}.)),0).r*255.+.5);vec4 fa=texelFetch(uFp,ivec2(fi,0),0),fb=texelFetch(uFp,ivec2(fi,1),0),fc=texelFetch(uFp,ivec2(fi,2),0);
 float u=p.x*cos(fc.x)-p.y*sin(fc.x),wo=(fo.r-.5)*.5,ro=.5+.5*cos((u+wo*.12)*6.28319/fc.y),rv=1.-smoothstep(.22,.6,fe/fc.y);float nn=fn.a*.6+fn.r*.5-.55,cv=fa.a,pm=mix(cv,smoothstep(.75-cv,1.25-cv,ro+nn*.7),rv);vec3 so=fb.rgb*(.82+.5*nn+.3*(fo.g-.5));vec3 fcol;
 if(fb.a<.5)fcol=so*mix(1.,.62+.62*ro,rv*fa.a*1.6)*(1.+.12*sin(u*2.0944)*(1.-smoothstep(.8,2.,fe)));
-else{vec3 pl=fa.rgb*mix(1.,fl,.55)*(.9+.4*(fo.r-.5));if(abs(fb.a-2.)<.5)pl*=1.+.07*sign(sin(u*.5236))*(1.-smoothstep(3.,8.,fe));fcol=mix(so,pl,pm);
+else{float fl=dot(mtl(p,11),vec3(.33));vec3 pl=fa.rgb*mix(1.,fl,.55)*(.9+.4*(fo.r-.5));if(abs(fb.a-2.)<.5)pl*=1.+.07*sign(sin(u*.5236))*(1.-smoothstep(3.,8.,fe));fcol=mix(so,pl,pm);
 float tw=fd<9.?abs(fd-9.):abs(mod(u,${TRAM}.)-9.),tr=clamp((.2+fe*.5-abs(tw-.9))/max(fe,.07),0.,1.)*min(1.,.4/max(fe,.4));if(abs(fb.a-2.)>.5)fcol=mix(fcol,so*.9,tr*.75*smoothstep(.05,.2,fc.z));
 float nr2=uFn*(1.-smoothstep(${(CROP_R * .45).toFixed(1)},${(CROP_R * .92).toFixed(1)},dd));if(fb.a>2.5)fcol=mix(fcol,so*vec3(.75,.95,.6),nr2*.85);fcol*=1.-.5*nr2*smoothstep(.2,.8,fc.z);}
 float fm=smoothstep(-.55,.6,fd+(fn.r-.5)*.5+(fo.r-.5)*1.3);diffuseColor.rgb=mix(diffuseColor.rgb,fcol*fc.w*(.94+.24*(mc-.5)),fm);pv*=1.-fm;tn=mix(tn,vec3(.5,.5,.8),fm*.55);}}

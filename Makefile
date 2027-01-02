@@ -9,7 +9,7 @@ PY := $(VENV)/bin/python
 export CHROME ?= $(wildcard /opt/pw-browsers/chromium)
 
 .DEFAULT_GOAL := help
-.PHONY: help play setup check syntax names lang lint test test-world view views bench-views readme readme-copy cars three street people people-look sounds pipeline
+.PHONY: help play setup check syntax names lang lint test test-world view views bench-views compare readme readme-copy cars three street people people-look sounds pipeline
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -61,6 +61,9 @@ people-look: ## Pictures of everybody in the game: tests/out/people_*.jpg, optio
 
 bench-views: ## Pictures of the camera flights of the benchmark: tests/out/bench_*.jpg, optional SCENE="Dorf,Wald"
 	$(MAKE) test CASES=bench_views
+
+compare: ## Same picture as on main, and how much faster? tests/out/compare.jpg. Optional SCENE="Dorf,Wald", BASE=commit, PHONE=1
+	$(MAKE) test CASES=compare
 
 readme: ## Pictures of README.md: tests/out/readme_*.jpg, look at them before readme-copy
 	$(MAKE) test CASES=readme
